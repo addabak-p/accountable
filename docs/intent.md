@@ -14,7 +14,7 @@ Accountable is a business management system: a sales CRM that will grow into a f
 - **Organizations**: the companies we do business with. Open one to see its contacts, its deals and a timeline that keeps the activities of its deleted contacts.
 - **Contacts**: the people we deal with, including leads and customers, with a filter by status. Open one to see their organization and a timeline of everything that has happened with them.
 - **Deals**: the potential sales, with each one's stage, value and close date. Open one to see its details and its timeline. A deal still open after its expected close date stands out, in the table and on its pipeline card.
-- **Pipeline**: the deals as cards on a board, one column per stage. Drag a card to another column to change the deal's stage, or within a column to change its place; a card can be dropped anywhere in a column, and it stays where it was dropped. A new deal can be added straight into a column, at that stage. The board shows the total value and expected revenue of the deals still open, each column shows its own, and the figures change as soon as a card moves.
+- **Pipeline**: the deals as cards on a board, one column per stage. Drag a card to another column to change the deal's stage, or within a column to change its place; a card can be dropped anywhere in a column, and it stays where it was dropped. A new deal can be added straight into a column, at that stage. The board shows the total value and expected revenue of the deals still open, each column shows its own, and the figures change as soon as a card moves. If the board is slow with many deals, the Won and Lost columns may show only their newest 200 cards, with a "Show all" link.
 
 Every table has a search box, columns you can sort by clicking their headings, a way to add a new record, and edit and delete on each row. That's how we add a new deal, a new lead or a new customer. Deleting asks first, and says what will happen to the records linked to the one being deleted. Adding a contact whose email, or an organization whose name, already exists shows a warning, but can still be saved.
 
@@ -30,7 +30,7 @@ From any contact or deal you can log an activity (a note, call or email) and giv
 
 The pipeline board has all six stages as columns, Won and Lost included, so dragging a card to Won or Lost closes the deal. A deal moved to Won or Lost gets today as its close date, which can still be edited afterwards.
 
-Every deal keeps a stage history, an audit trail that records each change of stage with its from stage, to stage and date of change. The history is never edited or deleted by hand. Moving a Won or Lost deal back to an open stage, by dragging or from the keyboard, first tells the user that the deal will be reopened and its close date cleared, and asks them to confirm. If they confirm, the move is recorded in the history and the close date is cleared; if they don't, nothing changes.
+Every deal keeps a stage history, an audit trail that records each change of stage with its from stage, to stage and date of change. The history is never edited or deleted by hand. Moving a Won or Lost deal back to an open stage, by dragging or from the keyboard, first tells the user that the deal will be reopened and its close date cleared, and asks them to confirm. It also lets them give a new expected close date, which is optional. If they confirm, the move is recorded in the history and the close date is cleared, then set to the new expected close date if they gave one; if they don't confirm, nothing changes.
 
 The dashboard's monthly charts cover the last 12 months. An upcoming follow-up is one due in the next 7 days and not done yet. An overdue follow-up is past its date and not done.
 
@@ -62,7 +62,7 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 - Every change is kept: it's still there after a browser refresh, and every time the app starts it shows every change made before.
 - One documented command resets the data to the sample data, to start again from scratch.
 - It handles up to about 5,000 contacts and 2,000 deals, and search, sort and the board still feel instant.
-- It works in the current desktop versions of Chrome, Edge, Firefox and Safari.
+- It works in the current desktop version of Chrome. Edge, Firefox and Safari can be added later.
 - Accessibility basics: everything works from the keyboard, including a way to change a deal's stage without dragging. Text has readable contrast and form fields have labels.
 - Not in the MVP: sign-in, user accounts or several users; a dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data; restoring or purging deleted records.
 
@@ -76,11 +76,10 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 6. The dashboard's figures match the data, and they reflect a deal marked won or a new follow-up.
 7. Every screen is sharp, modern and professional, and follows the brand. The dashboard is visually stunning, with a line chart, a bar chart and a visual of the pipeline.
 8. With about 5,000 contacts and 2,000 deals loaded, search, sort and the board still respond instantly.
-9. Before it's called done, someone has used it end to end in a real browser, the way a salesperson would: every section and every action above, each screen checked by eye, with no errors in the browser's console. Passing tests is necessary, but it isn't enough. The project owner does this check and signs off the MVP.
+9. Before it's called done, it has been used end to end in a real browser, the way a salesperson would: every section and every action above, each screen checked by eye, with no errors in the browser's console. Passing tests is necessary, but it isn't enough. The agent does this check first and fixes what it finds. Then the project owner does the same check and signs off the MVP.
 
 ## Open questions
 
 - Sign-in, several people sharing the same data, and a record of who did what are for a later intent.
 - Making Accountable available to people beyond the computer it runs on is for later too.
 - Purging soft-deleted records, and any way to view or restore them, is for a later intent.
-- A reopened deal has no close date. Should the user be asked for a new expected close date when it's reopened?

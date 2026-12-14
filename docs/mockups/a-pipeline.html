@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Mockup A: Pipeline · Accountable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="a.css">
+<script src="common.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="fill">
+    <div class="top">
+      <div>
+        <h1>Pipeline</h1>
+        <p class="sub">Drag a card to change its stage, or use Move to… from the keyboard.</p>
+      </div>
+      <div class="summary">
+        <div class="s"><div class="l">Open pipeline</div><div class="v mono" id="sv"></div></div>
+        <div class="s"><div class="l">Expected revenue</div><div class="v mono" id="se"></div></div>
+        <button class="btn primary" id="add"></button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="search" id="search"></div>
+      <span class="chip" id="late"></span>
+    </div>
+    <div class="board" id="board"></div>
+  </main>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+$('side').innerHTML = `<div class="brand"><span class="mark">A</span>Accountable</div>
+  <nav class="nav">${NAV.map(n => `<a href="${n.key === 'dashboard' ? 'a-dashboard.html' : '#'}" class="${n.key === 'pipeline' ? 'on' : ''}">${icon(n.key)}${n.name}</a>`).join('')}</nav>
+  <div class="foot">Running on this computer.<br>Data saved locally.</div>`;
+$('add').innerHTML = icon('plus', 16) + 'Add deal';
+$('sv').textContent = money(OPEN_VALUE);
+$('se').textContent = money(OPEN_EXPECTED);
+$('search').innerHTML = icon('search', 16) + 'Search deals, organizations, contacts';
+$('late').innerHTML = `<span class="badge alert">Late</span>${LATE_COUNT} deals past their close date`;
+
+const card = (d, extra = '') => `<div class="card ${extra}" tabindex="0">
+  <div class="t">${d.name}${icon('more', 16)}</div>
+  <div class="o">${d.org}</div>
+  <div class="b"><span class="val mono">${money(d.value)}</span>
+    <span class="date">${d.late ? '<span class="badge alert">Late</span>' : ''}<span class="mono">${fmtShort(d.close)}</span></span></div>
+  <div class="who"><span class="av">${initials(d.contact)}</span>${d.contact}</div>
+</div>`;
+
+$('board').innerHTML = STAGES.map(s => {
+  const t = totals(s.key);
+  const ds = DEALS.filter(d => d.stage === s.key);
+  let cards = ds.map((d, i) => card(d, s.key === 'proposal' && i === 1 ? 'lifted' : '')).join('');
+  if (s.key === 'negotiation') cards = cards.replace(/(<div class="card)/, '<div class="slot" aria-hidden="true"></div>$1');
+  return `<section class="col" aria-label="${s.name}">
+    <div class="ch">
+      <div class="n"><span class="dot" style="background:${s.color}"></span>${s.name}<span class="count mono">${t.count}</span></div>
+      <div class="tot"><span>Total <b class="mono">${money(t.value)}</b></span><span>Expected <b class="mono">${money(t.expected)}</b></span></div>
+    </div>
+    <div class="add">${icon('plus', 14)}Add deal</div>
+    <div class="cards">${cards}</div>
+  </section>`;
+}).join('');
+</script>
+</body>
+</html>

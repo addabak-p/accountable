@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Mockup C: Dashboard · Accountable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="c.css">
+<script src="common.js"></script>
+</head>
+<body>
+<header class="bar" id="bar"></header>
+<main>
+  <div class="head">
+    <div><h1>Dashboard</h1><p class="serif">Monday, December 14</p></div>
+    <button class="btn ghost" id="log"></button>
+  </div>
+
+  <section class="row k4" id="kpis"></section>
+
+  <section class="panel" style="margin-bottom:18px">
+    <div class="ph"><h2>Pipeline</h2><span class="note">Open deals by stage now · Won and Lost over the last 12 months · <a href="c-pipeline.html">Open board →</a></span></div>
+    <div class="flow" id="flow"></div>
+  </section>
+
+  <section class="row r75">
+    <div class="panel">
+      <div class="ph"><h2>Revenue won per month</h2><span class="note">Last 12 months · <span class="mono" id="rev12"></span></span></div>
+      <div id="line"></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h2>Deals won per month</h2><span class="note"><span class="mono" id="won12"></span> deals</span></div>
+      <div id="bars"></div>
+    </div>
+  </section>
+
+  <section class="row r55">
+    <div class="panel">
+      <div class="ph"><h2>Sales funnel</h2><span class="note">Last 12 months</span></div>
+      <div class="hf" id="hf"></div>
+      <p class="caption">Value of deals that reached each stage in the last 12 months.</p>
+    </div>
+    <div class="panel">
+      <div class="ph"><h2>Follow-ups</h2><span class="note">Overdue and next 7 days</span></div>
+      <table class="ft" id="ft"></table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="ph"><h2>Recent activity</h2><a href="#" style="font-size:13px;font-weight:500">Show all</a></div>
+    <div class="tl" id="tl"></div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+$('bar').innerHTML = `<div class="logo"><span class="m">A</span>Accountable</div>
+  <nav class="tabs">${NAV.map(n => `<a href="${n.key === 'pipeline' ? 'c-pipeline.html' : '#'}" class="${n.key === 'dashboard' ? 'on' : ''}">${icon(n.key, 17)}${n.name}</a>`).join('')}</nav>
+  <div class="right"><div class="search">${icon('search', 16)}Search</div><button class="btn primary">${icon('plus', 16)}Add deal</button></div>`;
+$('log').innerHTML = icon('note', 16) + 'Log activity';
+
+const mini = OPEN.map(k => `<span style="flex:${totals(k).value};background:${stage(k).color}"></span>`).join('');
+$('kpis').innerHTML = `
+  <div class="panel kpi"><span class="l">Revenue won this month</span><span class="v mono">${money(REVENUE[11])}</span><span class="c"><span class="mono">${money(REVENUE[10])}</span> in November</span><div class="spark" id="sp1"></div></div>
+  <div class="panel kpi"><span class="l">Deals won this month</span><span class="v mono">${WON_COUNT[11]}</span><span class="c">${WON_COUNT[10]} in November</span><div class="spark" id="sp2"></div></div>
+  <div class="panel kpi"><span class="l">Open pipeline</span><span class="v mono">${money(OPEN_VALUE)}</span><span class="c">${openDeals.length} open deals <span class="badge alert">${LATE_COUNT} Late</span></span><div class="mini">${mini}</div></div>
+  <div class="panel kpi"><span class="l">Expected revenue</span><span class="v mono">${money(OPEN_EXPECTED)}</span><span class="c">Value × probability, open deals</span><div class="mini">${OPEN.map(k => `<span style="flex:${totals(k).expected};background:${stage(k).color}"></span>`).join('')}</div></div>`;
+
+const maxOpen = Math.max(...OPEN.map(k => totals(k).value));
+const tile = (k, cls = '') => { const s = stage(k), t = totals(k), closed = !OPEN.includes(k);
+  return `<div class="st ${closed ? 'closed' : ''} ${cls}"><div class="top"><span class="dot" style="background:${s.color}"></span>${s.name}<span class="n">${t.count} deals</span></div>
+    <div class="v mono">${money(t.value)}</div>
+    <div class="e">${closed ? (k === 'won' ? 'Won in the last 12 months' : 'Lost in the last 12 months') : `Expected <span class="mono">${money(t.expected)}</span>`}</div>
+    ${closed ? '' : `<div class="fill"><i style="width:${(t.value / maxOpen) * 100}%;background:${s.color}"></i></div>`}</div>`; };
+$('flow').innerHTML = ['new', 'qualified', 'proposal'].map(k => tile(k)).join('') + tile('negotiation', 'last') + `<div class="split">Closed</div>` + tile('won') + tile('lost');
+
+$('rev12').textContent = money(REVENUE.reduce((a, b) => a + b, 0));
+$('won12').textContent = WON_COUNT.reduce((a, b) => a + b, 0);
+
+const fmax = FUNNEL[0].value;
+$('hf').innerHTML = FUNNEL.map((f, i) => { const s = stage(f.key);
+  return `<div class="r"><span class="n">${s.name}</span><div class="track"><div class="b mono" style="width:${(f.value / fmax) * 100}%;background:${s.color};color:${s.text}">${shortMoney(f.value)}</div></div><span class="meta">${f.count} deals${i ? ` <span class="conv">${pct(f.count, FUNNEL[i - 1].count)}</span>` : ''}</span></div>`; }).join('');
+
+const tr = (f, over) => `<tr><td class="ic">${icon(f.type, 16)}</td><td><div>${f.text}</div><div class="on">on <a href="#">${f.on}</a></div></td><td class="d">${over ? '<span class="badge alert">Overdue</span> ' : ''}<span class="mono ${over ? '' : 'up'}">${f.due}</span></td><td style="text-align:right;width:118px"><button class="btn ghost small">${icon('check', 13)}Mark done</button></td></tr>`;
+$('ft').innerHTML = `<tr class="grp"><td colspan="4">Overdue · ${FOLLOW_UPS.overdue.length}</td></tr>${FOLLOW_UPS.overdue.map(f => tr(f, true)).join('')}<tr class="grp"><td colspan="4">Upcoming · ${FOLLOW_UPS.upcoming.length}</td></tr>${FOLLOW_UPS.upcoming.slice(0, 4).map(f => tr(f, false)).join('')}`;
+
+$('tl').innerHTML = RECENT.slice(0, 5).map(r => `<div class="te"><div class="w">${r.type === 'stage' ? `<span class="sdots"><i style="background:${stage(r.from).color}"></i><i style="background:${stage(r.to).color}"></i></span>` : icon(r.type, 15)}<span>${r.when}</span></div><div class="t">${r.text}</div><div class="m">${r.who ? r.who + ' · ' : ''}<a href="#">${r.on}</a></div></div>`).join('');
+
+renderAllCharts(() => {
+  lineChart($('line'), { values: REVENUE, labels: MONTHS, color: '#118AB2', height: 250 });
+  barChart($('bars'), { values: WON_COUNT, labels: MONTHS.map(m => m[0]), color: '#F78C6B', height: 250, highlight: 11 });
+  sparkline($('sp1'), { values: REVENUE, color: '#05A87D' });
+  sparkline($('sp2'), { values: WON_COUNT, color: '#F78C6B' });
+});
+</script>
+</body>
+</html>

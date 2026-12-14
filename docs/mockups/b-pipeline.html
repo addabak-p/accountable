@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Mockup B: Pipeline · Accountable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="b.css">
+<script src="common.js"></script>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" id="rail"></nav>
+  <main class="fill">
+    <div class="top">
+      <div>
+        <h1>Pipeline</h1>
+        <p style="margin:4px 0 0;color:var(--muted)">Drag cards between stages. Each card has a Move to… menu for the keyboard.</p>
+      </div>
+      <div class="actions">
+        <div class="stats" id="stats"></div>
+        <button class="btn primary" id="add"></button>
+      </div>
+    </div>
+    <div class="board" id="board"></div>
+  </main>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+$('rail').innerHTML = `<div class="logo">A</div>` + NAV.map(n => `<a href="${n.key === 'dashboard' ? 'b-dashboard.html' : '#'}" class="${n.key === 'pipeline' ? 'on' : ''}"><span class="i">${icon(n.key, 20)}</span>${n.name}</a>`).join('');
+$('add').innerHTML = icon('plus', 16) + 'Add deal';
+$('stats').innerHTML = `<div class="stat"><div class="l">Open pipeline</div><div class="v mono">${money(OPEN_VALUE)}</div></div>
+  <div class="stat"><div class="l">Expected revenue</div><div class="v mono">${money(OPEN_EXPECTED)}</div></div>
+  <div class="stat"><div class="l">Past close date</div><div class="v"><span class="badge alert">${LATE_COUNT} Late</span></div></div>`;
+
+const card = (d, s) => `<div class="card" tabindex="0">
+  <div class="t">${d.name}</div>
+  <div class="o">${d.org}</div>
+  <div class="row"><span class="val mono">${money(d.value)}</span><span class="mono">${d.prob}%</span></div>
+  ${OPEN.includes(d.stage) ? `<div class="meter"><i style="width:${d.prob}%;background:${s.color}"></i></div>` : ''}
+  <div class="row"><span><span class="av">${initials(d.contact)}</span>${d.contact}</span><span>${d.late ? '<span class="badge alert">Late</span> ' : ''}<span class="mono">${fmtShort(d.close)}</span></span></div>
+</div>`;
+
+$('board').innerHTML = STAGES.map(s => {
+  const t = totals(s.key);
+  return `<section class="col" style="background:${s.color}26" aria-label="${s.name}">
+    <div class="h"><span class="n">${s.name}</span><span class="cnt mono">${t.count}</span></div>
+    <div class="sum"><span class="v mono">${money(t.value)}</span>Expected <span class="mono">${money(t.expected)}</span></div>
+    <div class="cards">${DEALS.filter(d => d.stage === s.key).map(d => card(d, s)).join('')}</div>
+    <div class="addc">${icon('plus', 14)}Add deal</div>
+  </section>`;
+}).join('');
+</script>
+</body>
+</html>

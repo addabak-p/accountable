@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Mockup D: Dashboard · Accountable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="d.css">
+<script src="common.js"></script>
+<script src="d-search.js"></script>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" id="rail" aria-label="Sections"></nav>
+  <main>
+    <div class="top">
+      <div>
+        <h1>Dashboard</h1>
+        <p class="serif" style="margin:4px 0 0">Monday, December 14</p>
+      </div>
+      <div class="actions">
+        <div class="search" id="gsearch" role="search">
+          <span id="sicon"></span>
+          <input type="search" placeholder="Search deals, organizations, contacts" aria-label="Search deals, organizations and contacts">
+          <kbd>/</kbd>
+          <div class="results" role="listbox"></div>
+        </div>
+        <button class="btn quiet" id="log"></button>
+        <button class="btn primary" id="add"></button>
+      </div>
+    </div>
+
+    <section class="grid kpis" id="kpis"></section>
+
+    <section class="grid row2">
+      <div class="panel">
+        <div class="head"><h2>Revenue won</h2><span class="note">Last 12 months · <span class="mono" id="rev12"></span></span></div>
+        <div id="line"></div>
+      </div>
+      <div class="panel">
+        <div class="head"><h2>Deals won</h2><span class="note">Per month</span></div>
+        <div id="bars"></div>
+      </div>
+    </section>
+
+    <section class="grid row3">
+      <div class="panel">
+        <div class="head"><h2>Sales funnel</h2><span class="note">Last 12 months</span></div>
+        <div class="funnel" id="funnel"></div>
+        <p class="caption">Value of deals that reached each stage in the last 12 months.</p>
+      </div>
+      <div class="panel">
+        <div class="head"><h2>Open pipeline</h2><a href="d-pipeline.html" style="font-size:13px;font-weight:500">Open board →</a></div>
+        <div class="big mono" id="openv"></div>
+        <div class="sub" style="font-size:13px" id="opens"></div>
+        <div class="stack" id="stack"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </section>
+
+    <section class="grid row4">
+      <div class="panel">
+        <div class="head"><h2>Follow-ups</h2><span class="note">Overdue and next 7 days</span></div>
+        <div class="list" id="fu"></div>
+      </div>
+      <div class="panel">
+        <div class="head"><h2>Recent activity</h2><a href="#" style="font-size:13px;font-weight:500">Show all</a></div>
+        <div class="list" id="recent"></div>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+$('rail').innerHTML = `<div class="logo">A</div>` + NAV.map(n => `<a href="${n.key === 'pipeline' ? 'd-pipeline.html' : '#'}" class="${n.key === 'dashboard' ? 'on' : ''}" ${n.key === 'dashboard' ? 'aria-current="page"' : ''}><span class="i">${icon(n.key, 20)}</span>${n.name}</a>`).join('');
+$('sicon').innerHTML = icon('search', 16);
+$('log').innerHTML = icon('note', 16) + 'Log activity';
+$('add').innerHTML = icon('plus', 16) + 'Add deal';
+setupGlobalSearch($('gsearch'));
+
+const tiles = [
+  { l: 'Revenue won this month', c: '#05A87D', v: money(REVENUE[11]), cmp: `<b class="mono">${money(REVENUE[10])}</b> in November` },
+  { l: 'Deals won this month', c: '#FFC145', v: WON_COUNT[11], cmp: `<b class="mono">${WON_COUNT[10]}</b> in November` },
+  { l: 'Open pipeline', c: '#118AB2', v: money(OPEN_VALUE), cmp: `<b class="mono">${openDeals.length}</b> open deals · <span class="badge alert">${LATE_COUNT} Late</span>` },
+  { l: 'Expected revenue', c: '#F78C6B', v: money(OPEN_EXPECTED), cmp: 'Value × probability of open deals' },
+];
+$('kpis').innerHTML = tiles.map(t => `<div class="panel kpi"><div class="label"><span class="dot" style="background:${t.c}"></span>${t.l}</div><div class="value mono">${t.v}</div><div class="cmp">${t.cmp}</div></div>`).join('');
+$('rev12').textContent = money(REVENUE.reduce((a, b) => a + b, 0));
+
+const fmax = FUNNEL[0].value;
+$('funnel').innerHTML = FUNNEL.map((f, i) => {
+  const s = stage(f.key);
+  const conv = i ? `<div class="fconv">${pct(f.count, FUNNEL[i - 1].count)} of deals moved on</div>` : '';
+  return `${conv}<div class="frow"><span class="name">${s.name}</span><div class="track"><div class="bar" style="width:${Math.max(28, (f.value / fmax) * 100)}%;background:${s.color};color:${s.text}">${f.count} deals</div></div><span class="val mono">${shortMoney(f.value)}</span></div>`;
+}).join('');
+
+$('openv').textContent = money(OPEN_VALUE);
+$('opens').innerHTML = `${openDeals.length} open deals · expected revenue <span class="mono">${money(OPEN_EXPECTED)}</span>`;
+$('stack').innerHTML = OPEN.map(k => `<span title="${stage(k).name}: ${money(totals(k).value)}" style="flex:${totals(k).value};background:${stage(k).color}"></span>`).join('');
+$('legend').innerHTML = OPEN.map(k => { const t = totals(k), s = stage(k); return `<div class="item"><span class="sw" style="background:${s.color}"></span><div><div class="n">${s.name}</div><div class="c">${t.count} deals · ${pct(t.value, OPEN_VALUE)}</div></div><div class="v mono">${money(t.value)}</div></div>`; }).join('');
+
+const fuRow = (f, over) => `<div class="li"><span class="ico">${icon(f.type, 16)}</span><div><div class="t">${f.text}</div><div class="m">on <a href="#">${f.on}</a></div></div><div class="r">${over ? `<span class="badge alert">Overdue</span><span class="mono">${f.due}</span>` : `<span class="mono due-up">${f.due}</span>`}<button class="btn quiet small">${icon('check', 14)}Mark done</button></div></div>`;
+$('fu').innerHTML = `<div class="group">Overdue · ${FOLLOW_UPS.overdue.length}</div>${FOLLOW_UPS.overdue.map(f => fuRow(f, true)).join('')}
+  <div class="group" style="margin-top:14px">Upcoming · ${FOLLOW_UPS.upcoming.length}</div>${FOLLOW_UPS.upcoming.map(f => fuRow(f, false)).join('')}`;
+
+$('recent').innerHTML = RECENT.slice(0, 9).map(r => r.type === 'stage'
+  ? `<div class="li"><span class="ico"><span class="sdots"><i style="background:${stage(r.from).color}"></i><i style="background:${stage(r.to).color}"></i></span></span><div><div class="t">${r.text}</div><div class="m"><a href="#">${r.on}</a></div></div><div class="r">${r.when}</div></div>`
+  : `<div class="li"><span class="ico">${icon(r.type, 16)}</span><div><div class="t">${r.text}</div><div class="m">${r.who} · <a href="#">${r.on}</a></div></div><div class="r">${r.when}</div></div>`).join('');
+
+renderAllCharts(() => {
+  lineChart($('line'), { values: REVENUE, labels: MONTHS, color: '#118AB2', height: 250 });
+  barChart($('bars'), { values: WON_COUNT, labels: MONTHS.map(m => m[0]), color: '#FFC145', height: 250, highlight: 11 });
+});
+</script>
+</body>
+</html>

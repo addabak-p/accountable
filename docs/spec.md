@@ -142,14 +142,19 @@ Nothing is ever permanently deleted. Deleting sets `deleted_at` on the record. A
   - a Late badge (R12) when it applies
   - the main contact's name
 - R34. Drag a card to another column to change its stage, or within a column to change its place.
+  - Dragging works with a real mouse or trackpad: press on a card, move it, and let go. While dragging, the card fades in place, the column under the pointer is outlined in Cerulean, and a Cerulean line shows where the card will land. (The first mockups were static pictures and couldn't be dragged. Mockup D's board can, and the app must.)
   - It stays exactly where it was dropped, including after a refresh.
   - The move shows at once. If saving fails, the card goes back and an error message shows.
   - Dropping a Won or Lost card on an open column asks first (R15).
 - R35. Keyboard: each card can be focused.
   - Space picks it up, the arrow keys move it, Space drops it and Escape cancels.
   - Each card also has a "Move to…" menu with the six stages.
-- R36. The board header shows the total value and expected revenue of open deals. Each column header shows its count, total value and expected revenue. All of these update as soon as a card moves.
-- R37. Each column has a "+ Add deal" button that opens the new-deal form with that stage chosen. The new card goes to the top of the column.
+- R36. The board header shows "Open pipeline" and "Expected revenue" as a small label above a large JetBrains Mono figure, next to the Add deal button (as in mockup A). Each column header shows its count, total value and expected revenue. All of these update as soon as a card moves.
+- R37. There is one "Add deal" button, at the top right of the board, and none in the columns. It opens the new-deal form with a Stage field (default New). The new card goes to the top of its stage's column.
+- R55. **Board search.** A search box above the board, with the Late count next to it, filters the cards as you type. It matches the deal name, organization or main contact and ignores case.
+  - While it filters, each column count shows "3 of 8", a note says "Showing 4 of 55 deals", and an empty column says "No matching deals".
+  - Column and board totals always cover all deals, not just the ones shown.
+  - Filtered cards can still be dragged and moved.
 - R38. Clicking a card opens the deal page.
 
 ### 1.8 Dashboard
@@ -168,6 +173,11 @@ Nothing is ever permanently deleted. Deleting sets `deleted_at` on the record. A
   - Upcoming: due from today to 7 days from now, and not done.
   - Each item has a Mark done button and a link to its contact, deal or organization (concern 3).
 - R45. Recent activity: the latest 10 activities and stage changes.
+- R54. **Dashboard search.** A search box at the top right of the dashboard, next to Log activity and Add deal, finds deals, organizations and contacts as you type.
+  - It matches names, and also organization names and emails, ignoring case. The matching text is highlighted.
+  - Results are grouped under Deals (up to 4), Organizations (up to 3) and Contacts (up to 3). Each shows a second line of context, such as "Halden Logistics · Proposal", and deals also show their value.
+  - `/` focuses the box, the arrow keys move through the results, Enter opens the chosen record and Escape closes the list. If nothing matches, it says so.
+  - Deleted records never appear.
 - R46. Every figure is calculated from current, non-deleted data. A deal marked Won or a new follow-up shows the next time the dashboard is displayed.
 
 ### 1.9 Accessibility
@@ -294,9 +304,9 @@ All paths start with `/api`. Lists return every non-deleted row, without paging.
 
 ### 2.5 Screens and layout
 
-- **App shell**:
-  - A left sidebar, 232px wide and white, with the Accountable wordmark at the top.
-  - Below it are the five sections with icons. The active one is a Sea Green pill with Midnight text.
+- **App shell** (the rail from mockup B):
+  - A narrow navigation rail on the left, 88px wide, in Midnight (`#073B4C`), with a Sea Green "A" mark at the top.
+  - Below it are the five sections, each an icon with a short label under it in Sea Mist. The active one has a Sea Green rounded square behind its icon, and its label is white.
   - The main area sits on the `#F0F4F5` page background, with a page title and the main action at the top right.
 - **Tables**:
   - Each table sits on a white rounded panel, with search and filters on top and a sticky header row.
@@ -310,11 +320,15 @@ All paths start with `/api`. Lists return every non-deleted row, without paging.
   - Overdue shows in Raspberry, upcoming in Cerulean and done in slate.
   - Stage changes show smaller, with the two stage color dots. A reopen reads "Reopened: moved from Won to Proposal".
   - On the organization timeline, an entry from a deleted contact shows "Jane Doe, deleted" in muted text.
-- **Pipeline**:
-  - Six columns, 280px wide, scrolling sideways, each with its own vertical scroll.
-  - Each column header shows a stage color dot, the stage name, the count, the total and the expected revenue.
-  - Cards are white and rounded with a soft shadow. A dragged card lifts with a bigger shadow.
-- **Dashboard**:
+- **Pipeline** (the board from mockup B, with mockup A's header and search):
+  - Header: the title and a one-line hint on the left. On the right, Open pipeline and Expected revenue (R36), then the only Add deal button (R37).
+  - Below the header: the search box (R55) and a "Late" chip with the number of late deals.
+  - Six columns, 264px wide, scrolling sideways, each with its own vertical scroll. Each column is a rounded panel tinted with its stage color at about 15%.
+  - Each column header shows the stage name and count, with the total value in large JetBrains Mono and the expected revenue under it.
+  - Cards are white and rounded. They show the name, organization, value, probability as a number and a thin bar in the stage color (open stages only), the main contact with initials, and the close date or a Late badge. A ⋯ button on each card opens the "Move to…" menu (R35).
+  - While dragging, the card fades in place, the target column is outlined in Cerulean and a Cerulean line marks the drop point. After a move, a toast says what happened, for example "Moved Route planning from Proposal to Negotiation".
+- **Dashboard** (mockup A's layout, plus search):
+  - Header: the title, and the date in Instrument Serif. On the right, the search box (R54), Log activity and Add deal.
   - Row 1: four KPI tiles.
   - Row 2: the revenue line chart (wide) and the deals-won bar chart.
   - Row 3: the funnel and the pipeline visual.
@@ -326,6 +340,23 @@ All paths start with `/api`. Lists return every non-deleted row, without paging.
 - **Delete and reopen dialogs**: the title asks the question, the body lists the consequences as short lines, and the confirm button says what it does ("Delete contact", "Reopen deal"). Delete buttons are Raspberry with white text.
 - **Empty states**: short plain lines, such as "No deals at this stage" or "No follow-ups due this week".
 - **Errors**: a toast at the bottom right for failed saves, plus the field messages from R8.
+
+### 2.5a Chosen design: mockup D
+
+The project owner compared three mockups (A, B and C in `docs/mockups/`) and chose a combination, built as **mockup D**, and approved it on 2026-12-14. It is the reference for the look of the app:
+
+- `docs/mockups/d-dashboard.html` and `d-dashboard.png`: the dashboard. `d-dashboard-search.png` shows the search results.
+- `docs/mockups/d-pipeline.html` and `d-pipeline.png`: the pipeline board, with working drag and drop, the "Move to…" menu, board search and the reopen dialog. `d-pipeline-reopen.png` shows the reopen dialog.
+
+The decisions are:
+
+- the left rail from mockup B
+- the dashboard from mockup A, with a search box added (R54)
+- the board from mockup B, with mockup A's search box (R55) and mockup A's Open pipeline and Expected revenue figures (R36)
+- one Add deal button at the top of the board, and none in the columns (R37)
+- drag and drop must work with a real mouse (R34)
+
+Mockups A, B and C are kept for reference only.
 
 ### 2.6 Visual design (from the brand skill)
 
@@ -402,6 +433,8 @@ All paths start with `/api`. Lists return every non-deleted row, without paging.
 - **Security**: see 3.3.
 - **End to end (Playwright, Chrome)**: one test per success criterion 1–6, plus:
   - a keyboard-only stage change and a keyboard reopen
+  - dragging with real mouse steps (press, move in steps, release) between columns and within a column, then checking the new stage, the position after a refresh and the updated totals (R34, R36)
+  - the board search and the dashboard search, including "n of m" counts and the keyboard keys (R54, R55)
   - each delete dialog, then a check that the record is gone from every screen
   - a speed check on the large seed for criterion 8
   - a check that the browser console has no errors on each screen

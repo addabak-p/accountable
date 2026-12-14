@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Mockup D: Pipeline · Accountable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="d.css">
+<script src="common.js"></script>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" id="rail" aria-label="Sections"></nav>
+  <main class="fill">
+    <div class="top">
+      <div>
+        <h1>Pipeline</h1>
+        <p class="sub">Drag a card to change its stage, or use its ⋯ menu from the keyboard.</p>
+      </div>
+      <div class="summary">
+        <div class="s"><div class="l">Open pipeline</div><div class="v mono" id="sv"></div></div>
+        <div class="s"><div class="l">Expected revenue</div><div class="v mono" id="se"></div></div>
+        <button class="btn primary" id="add"></button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <label class="search"><span id="sicon"></span><input id="q" type="search" placeholder="Search deals, organizations, contacts" aria-label="Search the board"></label>
+      <span class="chip" id="late"></span>
+      <span class="hint" id="hint"></span>
+    </div>
+    <div class="board" id="board"></div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+$('rail').innerHTML = `<div class="logo">A</div>` + NAV.map(n => `<a href="${n.key === 'dashboard' ? 'd-dashboard.html' : '#'}" class="${n.key === 'pipeline' ? 'on' : ''}" ${n.key === 'pipeline' ? 'aria-current="page"' : ''}><span class="i">${icon(n.key, 20)}</span>${n.name}</a>`).join('');
+$('add').innerHTML = icon('plus', 16) + 'Add deal';
+$('sicon').innerHTML = icon('search', 16);
+
+// Board state: DEALS order within a stage is the card order (stands in for `position`).
+DEALS.forEach((d, i) => (d.id = i + 1));
+const isLate = (d) => OPEN.includes(d.stage) && d.close && d.close < TODAY;
+const sum = (ds, f) => ds.reduce((a, d) => a + f(d), 0);
+let query = '';
+let dragId = null;
+
+const matches = (d) => !query || [d.name, d.org, d.contact].some(t => t.toLowerCase().includes(query));
+
+function cardHtml(d) {
+  const s = stage(d.stage);
+  return `<article class="card" draggable="true" tabindex="0" data-id="${d.id}" aria-label="${d.name}, ${s.name}, ${money(d.value)}">
+    <button class="menu" data-menu="${d.id}" aria-label="Move ${d.name} to another stage">${icon('more', 16)}</button>
+    <div class="t">${d.name}</div>
+    <div class="o">${d.org}</div>
+    <div class="row"><span class="val mono">${money(d.value)}</span><span class="mono">${d.prob}%</span></div>
+    ${OPEN.includes(d.stage) ? `<div class="meter"><i style="width:${d.prob}%;background:${s.color}"></i></div>` : ''}
+    <div class="row"><span><span class="av">${initials(d.contact)}</span>${d.contact}</span>
+      <span>${isLate(d) ? '<span class="badge alert">Late</span> ' : ''}${d.close ? `<span class="mono">${fmtShort(d.close)}</span>` : '<span class="nodate">No close date</span>'}</span></div>
+  </article>`;
+}
+
+function render() {
+  const open = DEALS.filter(d => OPEN.includes(d.stage));
+  $('sv').textContent = money(sum(open, d => d.value));
+  $('se').textContent = money(sum(open, d => d.value * d.prob / 100));
+  const late = open.filter(isLate).length;
+  $('late').innerHTML = `<span class="badge alert">Late</span>${late} deals past their close date`;
+  const shown = DEALS.filter(matches).length;
+  $('hint').textContent = query ? `Showing ${shown} of ${DEALS.length} deals` : '';
+
+  $('board').innerHTML = STAGES.map(s => {
+    const all = DEALS.filter(d => d.stage === s.key);
+    const vis = all.filter(matches);
+    const value = sum(all, d => d.value), exp = sum(all, d => d.value * d.prob / 100);
+    return `<section class="col" data-stage="${s.key}" style="background:${s.color}26" aria-label="${s.name}">
+      <div class="h"><span class="n">${s.name}</span><span class="cnt mono">${query ? vis.length + ' of ' + all.length : all.length}</span></div>
+      <div class="sum"><span class="v mono">${money(value)}</span>Expected <span class="mono">${money(exp)}</span></div>
+      <div class="cards" data-stage="${s.key}">${vis.map(cardHtml).join('') || `<div class="empty">${query ? 'No matching deals' : 'No deals at this stage'}</div>`}</div>
+    </section>`;
+  }).join('');
+}
+
+// ---------- Moving cards ----------
+function applyMove(deal, to, beforeId, closeDate) {
+  const from = deal.stage;
+  DEALS.splice(DEALS.indexOf(deal), 1);
+  if (from !== to) {
+    deal.stage = to;
+    deal.prob = stage(to).prob;
+    if (to === 'won' || to === 'lost') deal.close = new Date(TODAY);
+    else if (from === 'won' || from === 'lost') deal.close = closeDate || null;
+  }
+  let idx;
+  if (beforeId) idx = DEALS.findIndex(d => d.id === beforeId);
+  else { // end of the column: after the last card of that stage
+    const last = DEALS.map(d => d.stage).lastIndexOf(to);
+    idx = last === -1 ? DEALS.findIndex(d => STAGES.findIndex(s => s.key === d.stage) > STAGES.findIndex(s => s.key === to)) : last + 1;
+    if (idx === -1) idx = DEALS.length;
+  }
+  DEALS.splice(idx, 0, deal);
+  render();
+  const msg = from === to ? `Moved ${deal.name} within ${stage(to).name}`
+    : `${(from === 'won' || from === 'lost') && OPEN.includes(to) ? 'Reopened' : 'Moved'} ${deal.name} from ${stage(from).name} to ${stage(to).name}`;
+  toast(msg);
+  const el = document.querySelector(`.card[data-id="${deal.id}"]`);
+  if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'nearest' }); }
+}
+
+function move(deal, to, beforeId) {
+  const reopening = (deal.stage === 'won' || deal.stage === 'lost') && OPEN.includes(to);
+  if (!reopening) return applyMove(deal, to, beforeId);
+  confirmReopen(deal, to).then(res => { if (res) applyMove(deal, to, beforeId, res.date); else render(); });
+}
+
+function confirmReopen(deal, to) {
+  return new Promise(resolve => {
+    const opener = document.activeElement;
+    const scrim = document.createElement('div');
+    scrim.className = 'scrim';
+    scrim.innerHTML = `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="rt">
+      <h3 id="rt">Reopen ${deal.name}?</h3>
+      <p>It will move from ${stage(deal.stage).name} to ${stage(to).name}, and its close date will be cleared.</p>
+      <label for="nd">New expected close date (optional)</label>
+      <input id="nd" type="date" min="2026-12-14">
+      <div class="help">Leave it empty and the deal shows "No close date".</div>
+      <div class="btns"><button class="btn quiet" data-x="cancel">Cancel</button><button class="btn info" data-x="ok">Reopen deal</button></div>
+    </div>`;
+    document.body.appendChild(scrim);
+    const input = scrim.querySelector('#nd');
+    input.focus();
+    const done = (ok) => {
+      scrim.remove();
+      document.removeEventListener('keydown', onKey, true);
+      if (opener && opener.focus) opener.focus();
+      resolve(ok ? { date: input.value ? new Date(input.value + 'T00:00:00') : null } : null);
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.stopPropagation(); done(false); }
+      if (e.key === 'Tab') { // keep focus inside the dialog
+        const f = [...scrim.querySelectorAll('input,button')];
+        const i = f.indexOf(document.activeElement);
+        e.preventDefault();
+        f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+      }
+    };
+    document.addEventListener('keydown', onKey, true);
+    scrim.addEventListener('click', (e) => {
+      if (e.target === scrim) done(false);
+      const x = e.target.closest('[data-x]');
+      if (x) done(x.dataset.x === 'ok');
+    });
+  });
+}
+
+let toastTimer;
+function toast(text) {
+  const t = $('toast');
+  t.textContent = text;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// ---------- Drag and drop (mouse) ----------
+const placeholder = document.createElement('div');
+placeholder.className = 'placeholder';
+
+function dropTarget(list, y) {
+  const cards = [...list.querySelectorAll('.card:not(.dragging)')];
+  return cards.find(c => { const r = c.getBoundingClientRect(); return y < r.top + r.height / 2; }) || null;
+}
+
+const board = $('board');
+board.addEventListener('dragstart', (e) => {
+  const card = e.target.closest('.card');
+  if (!card) return;
+  dragId = +card.dataset.id;
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', String(dragId));
+  requestAnimationFrame(() => card.classList.add('dragging'));
+});
+board.addEventListener('dragend', () => {
+  dragId = null;
+  placeholder.remove();
+  board.querySelectorAll('.dragging, .over').forEach(el => el.classList.remove('dragging', 'over'));
+});
+board.addEventListener('dragover', (e) => {
+  const col = e.target.closest('.col');
+  if (!col || dragId === null) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  board.querySelectorAll('.col.over').forEach(c => c !== col && c.classList.remove('over'));
+  col.classList.add('over');
+  const list = col.querySelector('.cards');
+  const before = dropTarget(list, e.clientY);
+  list.querySelector('.empty')?.remove();
+  if (before) list.insertBefore(placeholder, before); else list.appendChild(placeholder);
+});
+board.addEventListener('drop', (e) => {
+  const col = e.target.closest('.col');
+  if (!col || dragId === null) return;
+  e.preventDefault();
+  const next = placeholder.nextElementSibling;
+  const beforeId = next && next.classList.contains('card') ? +next.dataset.id : null;
+  const deal = DEALS.find(d => d.id === dragId);
+  placeholder.remove();
+  if (beforeId === deal.id) return render();
+  move(deal, col.dataset.stage, beforeId);
+});
+
+// ---------- Keyboard: the ⋯ menu ----------
+let menu = null;
+function closeMenu(refocus) { if (menu) { menu.remove(); menu = null; if (refocus) refocus.focus(); } }
+board.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-menu]');
+  if (!btn) return;
+  e.stopPropagation();
+  closeMenu();
+  const deal = DEALS.find(d => d.id === +btn.dataset.menu);
+  const r = btn.getBoundingClientRect();
+  menu = document.createElement('div');
+  menu.className = 'popmenu';
+  menu.setAttribute('role', 'menu');
+  menu.style.top = Math.min(r.bottom + 4, innerHeight - 300) + 'px';
+  menu.style.left = Math.min(r.left, innerWidth - 200) + 'px';
+  menu.innerHTML = `<div class="ttl">Move to</div>` + STAGES.map(s => `<button role="menuitem" data-to="${s.key}" ${s.key === deal.stage ? 'disabled' : ''}><span class="dot" style="background:${s.color}"></span>${s.name}</button>`).join('');
+  document.body.appendChild(menu);
+  menu.querySelector('button:not([disabled])').focus();
+  menu.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-to]');
+    if (!b) return;
+    closeMenu();
+    const firstInCol = DEALS.find(d => d.stage === b.dataset.to);
+    move(deal, b.dataset.to, firstInCol ? firstInCol.id : null);
+  });
+  menu.addEventListener('keydown', (ev) => {
+    const items = [...menu.querySelectorAll('button:not([disabled])')];
+    const i = items.indexOf(document.activeElement);
+    if (ev.key === 'ArrowDown') { items[(i + 1) % items.length].focus(); ev.preventDefault(); }
+    if (ev.key === 'ArrowUp') { items[(i - 1 + items.length) % items.length].focus(); ev.preventDefault(); }
+    if (ev.key === 'Escape') closeMenu(btn);
+  });
+});
+document.addEventListener('click', (e) => { if (menu && !menu.contains(e.target)) closeMenu(); });
+
+// ---------- Search ----------
+$('q').addEventListener('input', (e) => { query = e.target.value.trim().toLowerCase(); render(); });
+
+render();
+</script>
+</body>
+</html>

@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from . import db, errors, security
+from .routers import activities, contacts, dashboard, deals, organizations
 
 log = logging.getLogger("accountable")
 
@@ -34,6 +35,9 @@ def create_app() -> FastAPI:
     @app.get("/api/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    for module in (organizations, contacts, deals, activities, dashboard):
+        app.include_router(module.router)
 
     return app
 

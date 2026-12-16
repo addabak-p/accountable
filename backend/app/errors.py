@@ -68,10 +68,25 @@ def error_response(status: int, error: str, fields: dict[str, str] | None = None
     return JSONResponse(error_body(error, fields, **extra), status_code=status)
 
 
+# Model-level checks raise these codes; they become messages on named fields.
+MODEL_ERRORS = {
+    "NEEDS_LINK": {
+        "organization_id": "Choose an organization or a main contact",
+        "main_contact_id": "Choose an organization or a main contact",
+    },
+    "ONE_LINK": {"contact_id": "Choose a contact or a deal"},
+}
+
+
 def _field_message(err: dict[str, Any]) -> str:
     kind = err.get("type", "")
-    if kind == "missing":
+    ctx = err.get("ctx") or {}
+    if kind == "missing" or (err.get("input", "") is None and kind.endswith("_type")):
         return "Required"
+    if kind in ("string_too_short", "too_short") and ctx.get("min_length") == 1:
+        return "Required"
+    if kind in ("string_too_long", "too_long"):
+        return f"Use {ctx.get('max_length', 0):,} characters or fewer"
     if kind == "extra_forbidden":
         return "Unknown field"
     message = str(err.get("msg", "Invalid value"))
@@ -84,9 +99,14 @@ def _field_message(err: dict[str, Any]) -> str:
 def validation_fields(errors: list[dict[str, Any]]) -> dict[str, str]:
     fields: dict[str, str] = {}
     for err in errors:
+        message = _field_message(err)
+        if message in MODEL_ERRORS:
+            for key, text in MODEL_ERRORS[message].items():
+                fields.setdefault(key, text)
+            continue
         loc = [str(p) for p in err.get("loc", ()) if p not in ("body", "query", "path")]
         key = ".".join(loc) or "body"
-        fields.setdefault(key, _field_message(err))
+        fields.setdefault(key, message)
     return fields
 
 

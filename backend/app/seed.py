@@ -398,7 +398,7 @@ def build_sample(today: date, now: datetime, seed: int = 7) -> Builder:
     # Named contacts take the organization of their first deal.
     won_contacts = {d[2] for d in DEALS if d[3] == "won"}
     contacts_by_name: dict[str, dict] = {}
-    for deal_name, org_name, contact_name, *_ in DEALS:
+    for _deal_name, org_name, contact_name, *_ in DEALS:
         if contact_name and contact_name in NAMED_CONTACTS and contact_name not in contacts_by_name:
             status = "customer" if contact_name in won_contacts else "qualified"
             contacts_by_name[contact_name] = b.add_contact(contact_name, orgs_by_name[org_name], NAMED_CONTACTS[contact_name], status)

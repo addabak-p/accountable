@@ -11,36 +11,36 @@ When a requirement is built or its test passes, update the Status column (`plann
 | ID | Requirement | Phase | Proof | Status |
 |---|---|---|---|---|
 | R1 | `npm run dev` on Mac/Linux/Windows, opens on dashboard, offline | P0 | `c1-start.spec.ts`; checklist | built |
-| R2 | One SQLite file, changes survive refresh and restart | P1, P2 | `c2-crud.spec.ts` (refresh + restart) | planned |
+| R2 | One SQLite file, changes survive refresh and restart | P1, P2 | `c2-crud.spec.ts` (refresh + restart) | built |
 | R3 | `npm run seed` with `yes` prompt, `--yes`, auto-seed new DB | P1 | `test_seed.py`; `c2-crud.spec.ts` (reset) | proven |
 | R4 | Tests use their own DB | P0 | `conftest.py`, `e2e/fixtures.ts` use temp `ACCOUNTABLE_DB`; `test_seed.py` asserts `data/` untouched | proven |
 | R5 | Light mode, 1280px+, works at 1024px | P3 | checklist (screenshots at 1440 and 1024) | planned |
 | R6 | Current desktop Chrome | P0 | all e2e run with Chrome channel (`playwright.config.ts`) | built |
 | R7 | Search/sort < 100 ms, board < 1 s, smooth drag at 5k/2k | P5, P7 | `c8-speed.spec.ts` | planned |
-| R8 | Required fields checked in form and API, message by field | P2, P4 | `test_validation.py`; form tests | planned |
-| R9 | Deal needs organization or main contact | P1, P2, P4 | `test_deals.py`; `DealForm.test.tsx` | planned |
-| R10 | Duplicate email / org name warns, can still save | P2, P4 | `test_organizations.py`, `test_contacts.py`; `c2-crud.spec.ts` | planned |
-| R11 | Stage probabilities, reset on stage change, manual kept | P2, P5 | `test_deals.py`; `c4-pipeline-drag.spec.ts` | planned |
+| R8 | Required fields checked in form and API, message by field | P2, P4 | `test_validation.py`; form tests | built |
+| R9 | Deal needs organization or main contact | P1, P2, P4 | `test_deals.py`; `DealForm.test.tsx` | built |
+| R10 | Duplicate email / org name warns, can still save | P2, P4 | `test_organizations.py`, `test_contacts.py`; `c2-crud.spec.ts` | built |
+| R11 | Stage probabilities, reset on stage change, manual kept | P2, P5 | `test_deals.py`; `c4-pipeline-drag.spec.ts` | built |
 | R12 | Late rule | P3 | `late.test.ts`; `c4-pipeline-drag.spec.ts` | planned |
-| R13 | Won/Lost sets close date to today | P2 | `test_deals.py`; `c4-pipeline-drag.spec.ts` | planned |
-| R14 | Stage history on every change, create row, no edit/delete | P2, P4 | `test_deals.py`, `test_board_move.py` | planned |
-| R15 | Reopen dialog, optional new date, `409` if unconfirmed | P2, P4, P5 | `test_deals.py`; `ReopenDialog.test.tsx`; `c4-pipeline-keyboard.spec.ts` | planned |
-| R16 | Won ↔ Lost is not a reopen | P2 | `test_deals.py` | planned |
+| R13 | Won/Lost sets close date to today | P2 | `test_deals.py`; `c4-pipeline-drag.spec.ts` | proven |
+| R14 | Stage history on every change, create row, no edit/delete | P2, P4 | `test_deals.py`, `test_board_move.py` | proven |
+| R15 | Reopen dialog, optional new date, `409` if unconfirmed | P2, P4, P5 | `test_deals.py`; `ReopenDialog.test.tsx`; `c4-pipeline-keyboard.spec.ts` | built |
+| R16 | Won ↔ Lost is not a reopen | P2 | `test_deals.py` | proven |
 | R17 | Every delete asks first | P4 | `c2-deletes.spec.ts` | planned |
-| R18 | Organization delete rules | P2, P4 | `test_deletes.py`; `c2-deletes.spec.ts` | planned |
-| R19 | Contact delete rules | P2, P4 | `test_deletes.py`; `c2-deletes.spec.ts` | planned |
-| R20 | Deal delete rules | P2, P4 | `test_deletes.py`; `c2-deletes.spec.ts` | planned |
-| R21 | Activity delete with short confirm | P2, P4 | `test_deletes.py`; `c5-timeline.spec.ts` | planned |
-| R22 | Deletes in one transaction | P2 | `test_deletes.py` (forced failure mid-delete) | planned |
+| R18 | Organization delete rules | P2, P4 | `test_deletes.py`; `c2-deletes.spec.ts` | built |
+| R19 | Contact delete rules | P2, P4 | `test_deletes.py`; `c2-deletes.spec.ts` | built |
+| R20 | Deal delete rules | P2, P4 | `test_deletes.py`; `c2-deletes.spec.ts` | built |
+| R21 | Activity delete with short confirm | P2, P4 | `test_deletes.py`; `c5-timeline.spec.ts` | built |
+| R22 | Deletes in one transaction | P2 | `test_deletes.py` (forced failure mid-delete) | proven |
 | R23 | Table search, sort, Add, Edit, Delete | P3, P4 | `c2-crud.spec.ts` | planned |
 | R24 | Row click opens record page | P4 | `c3-links.spec.ts` | planned |
-| R25 | Contacts status filter | P2, P4 | `test_contacts.py`; `c3-links.spec.ts` | planned |
+| R25 | Contacts status filter | P2, P4 | `test_contacts.py`; `c3-links.spec.ts` | built |
 | R26 | Late badge in Deals table | P4 | `c2-crud.spec.ts` | planned |
 | R27 | Table columns, "None" for empty links | P4 | `c2-crud.spec.ts`; checklist | planned |
-| R28 | Organization page and timeline | P2, P4 | `test_timelines.py`; `c3-links.spec.ts` | planned |
-| R29 | Contact page and timeline | P2, P4 | `test_timelines.py`; `c3-links.spec.ts` | planned |
-| R30 | Deal page, stage control, history table | P4 | `test_timelines.py`; `c5-timeline.spec.ts` | planned |
-| R31 | Log, edit, delete, mark done activities | P2, P4 | `c5-timeline.spec.ts` | planned |
+| R28 | Organization page and timeline | P2, P4 | `test_timelines.py`; `c3-links.spec.ts` | built |
+| R29 | Contact page and timeline | P2, P4 | `test_timelines.py`; `c3-links.spec.ts` | built |
+| R30 | Deal page, stage control, history table | P4 | `test_timelines.py`; `c5-timeline.spec.ts` | built |
+| R31 | Log, edit, delete, mark done activities | P2, P4 | `c5-timeline.spec.ts` | built |
 | R32 | Six columns in order | P5 | `c4-pipeline-drag.spec.ts` | planned |
 | R33 | Card content | P5 | `c4-pipeline-drag.spec.ts`; checklist | planned |
 | R34 | Real-mouse drag, kept position, optimistic with rollback | P5 | `c4-pipeline-drag.spec.ts` (incl. failed save rolls back) | planned |
@@ -48,14 +48,14 @@ When a requirement is built or its test passes, update the Status column (`plann
 | R36 | Board and column totals update on move | P5 | `boardTotals.test.ts`; `c4-pipeline-drag.spec.ts` | planned |
 | R37 | One Add deal button, stage chosen, card at top | P5 | `c4-pipeline-drag.spec.ts` | planned |
 | R38 | Card click opens deal page | P5 | `c4-pipeline-drag.spec.ts` | planned |
-| R39 | KPI tiles | P2, P6 | `test_dashboard.py`; `c6-dashboard.spec.ts` | planned |
-| R40 | Revenue line chart, 12 months | P2, P6 | `test_dashboard.py`; `c6-dashboard.spec.ts` | planned |
-| R41 | Deals-won bar chart, 12 months | P2, P6 | `test_dashboard.py`; `c6-dashboard.spec.ts` | planned |
-| R42 | Funnel from stage history, with caption | P2, P6 | `test_dashboard.py`; `c6-dashboard.spec.ts` | planned |
+| R39 | KPI tiles | P2, P6 | `test_dashboard.py`; `c6-dashboard.spec.ts` | built |
+| R40 | Revenue line chart, 12 months | P2, P6 | `test_dashboard.py`; `c6-dashboard.spec.ts` | built |
+| R41 | Deals-won bar chart, 12 months | P2, P6 | `test_dashboard.py`; `c6-dashboard.spec.ts` | built |
+| R42 | Funnel from stage history, with caption | P2, P6 | `test_dashboard.py`; `c6-dashboard.spec.ts` | built |
 | R43 | Stacked pipeline bar linking to board | P6 | `c6-dashboard.spec.ts` | planned |
-| R44 | Overdue and upcoming follow-ups, Mark done | P2, P6 | `test_dashboard.py`; `followups.test.ts`; `c5-timeline.spec.ts` | planned |
-| R45 | Recent activity, latest 10 | P2, P6 | `test_dashboard.py` | planned |
-| R46 | Figures from current, non-deleted data | P2, P6 | `test_soft_delete_reads.py`; `c6-dashboard.spec.ts` | planned |
+| R44 | Overdue and upcoming follow-ups, Mark done | P2, P6 | `test_dashboard.py`; `followups.test.ts`; `c5-timeline.spec.ts` | built |
+| R45 | Recent activity, latest 10 | P2, P6 | `test_dashboard.py` | built |
+| R46 | Figures from current, non-deleted data | P2, P6 | `test_soft_delete_reads.py`; `c6-dashboard.spec.ts` | built |
 | R47 | Full keyboard use, visible focus | P3, P7 | `c4-pipeline-keyboard.spec.ts`; P7 keyboard walk-through; checklist | planned |
 | R48 | Visible labels, errors linked to fields | P3, P4 | form tests (label and `aria-describedby`) | planned |
 | R49 | Contrast 4.5:1 / 3:1 | P3, P7 | P7 contrast check of tokens, recorded in `STATUS.md` | planned |
@@ -74,14 +74,14 @@ When a requirement is built or its test passes, update the Status column (`plann
 | S2 | No CORS, foreign `Origin` → `403` | P1 | `test_security.py` | proven |
 | S3 | Trusted host → `400` | P1 | `test_security.py` | proven |
 | S4 | JSON bodies only → `415` | P1 | `test_security.py` | proven |
-| S5 | Website http/https only | P2, P3, P4 | `test_validation.py`; `safeHref.test.ts`; `security.spec.ts` | planned |
+| S5 | Website http/https only | P2, P3, P4 | `test_validation.py`; `safeHref.test.ts`; `security.spec.ts` | built |
 | S6 | No unsafe HTML, CSP header | P0, P3, P7 | `security.spec.ts` (CSP); P7 check: no `dangerouslySetInnerHTML` in `frontend/src` | planned |
-| S7 | SQLAlchemy Core with bound parameters, no raw SQL | P1, P2 | `test_security.py` scans `backend/app` for `text(` and `exec_driver_sql` | built |
-| S8 | Pydantic lengths, ranges, unknown fields | P2 | `test_validation.py` | planned |
+| S7 | SQLAlchemy Core with bound parameters, no raw SQL | P1, P2 | `test_security.py` scans `backend/app` for `text(` and `exec_driver_sql` | proven |
+| S8 | Pydantic lengths, ranges, unknown fields | P2 | `test_validation.py` | proven |
 | S9 | Errors don't leak details | P1 | `test_security.py` | proven |
 | S10 | DB file git-ignored | P0 | P8 `git check-ignore data/accountable.db` | built |
 | S11 | No internet traffic | P3, P7 | outside-request watcher in `e2e/fixtures.ts` (every spec) | planned |
-| S12 | Logs hold no record contents | P2 | `test_security.py` (captured logs after CRUD contain no names, emails or notes) | planned |
+| S12 | Logs hold no record contents | P2 | `test_security.py` (captured logs after CRUD contain no names, emails or notes) | proven |
 | S13 | No secrets, `.env` ignored | P0 | P8 `git check-ignore .env` | built |
 | S14 | Deleted data on disk noted | P8 | note in `STATUS.md` (already present) | planned |
 | S15 | Pinned versions, audits clean or noted | P0, P7 | `npm audit`, `uvx pip-audit` results in `STATUS.md` | planned |

@@ -175,3 +175,48 @@ def test_no_raw_sql_in_the_backend():
                 if lines:
                     offenders.append(f"{path.name}: {lines}")
     assert offenders == []
+
+
+# ---------- on the real routes ----------
+
+
+def test_form_post_to_a_real_route_gets_415_and_saves_nothing(client, api):
+    response = client.post(
+        "/api/organizations", content=b"name=Evil", headers={"Content-Type": "application/x-www-form-urlencoded"}
+    )
+    assert response.status_code == 415
+    assert api.get("/api/organizations") == []
+
+
+def test_foreign_origin_cannot_write(client, api):
+    response = client.post("/api/organizations", json={"name": "Evil"}, headers={"Origin": "https://evil.example"})
+    assert response.status_code == 403
+    assert api.get("/api/organizations") == []
+
+
+def test_bodyless_writes_need_no_content_type(client, api):
+    org = api.org("Northwind")
+    assert client.delete(f"/api/organizations/{org['id']}").status_code == 204
+
+
+def test_logs_hold_no_record_contents(client, api, caplog):
+    secrets = ["Jane Secretname", "jane.secret@northwind.example", "Private note about pricing", "Hidden Org Ltd"]
+    with caplog.at_level(logging.DEBUG):
+        org = api.org("Hidden Org Ltd", notes="Private note about pricing")
+        jane = api.contact("Jane Secretname", email="jane.secret@northwind.example", organization_id=org["id"])
+        api.get("/api/contacts/duplicates?email=jane.secret@northwind.example")
+        deal = api.deal("Secret deal", main_contact_id=jane["id"])
+        api.activity("Private note about pricing", deal_id=deal["id"])
+        client.post("/api/contacts", json={"name": "Jane Secretname", "email": "not-an-email"})
+        client.post("/api/deals", json={"name": "Hidden Org Ltd"})
+        api.get("/api/dashboard")
+        api.delete(f"/api/contacts/{jane['id']}")
+    server_logs = "\n".join(r.getMessage() for r in caplog.records if not r.name.startswith("httpx"))
+    for secret in secrets:
+        assert secret not in server_logs
+
+
+def test_validation_errors_do_not_echo_input(client):
+    response = client.post("/api/contacts", json={"name": "Jane", "email": "<script>alert(1)</script>"})
+    assert response.status_code == 422
+    assert "<script>" not in response.text

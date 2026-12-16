@@ -6,6 +6,10 @@
 2. In this folder, run `npm install` once.
 3. Run `npm run dev`, then open http://127.0.0.1:5173 in Chrome.
 
+The app keeps its data in `data/accountable.db`. On first start it fills a new database with the sample data.
+
+To start again from the sample data, run `npm run seed` and type `yes` when asked. It replaces every record. `npm run seed -- --yes` skips the question, and `npm run seed:large` loads 5,000 contacts and 2,000 deals for speed testing.
+
 `npm test` runs every test (backend, frontend and end to end) on a database of its own.
 
 ## Progress
@@ -22,7 +26,9 @@
 - 2026-12-14: `docs/plan.md` written: the files that will change, nine phases of work (skeleton, data and security, backend API, frontend foundation, tables and pages, pipeline, dashboard, hardening, sign-off), the risks and the tests that prove each requirement. No code yet.
 - 2026-12-14: `docs/traceability.md` added: every R, S, concern and success criterion mapped to its phase and proof, with a status column. It showed tests missing from the plan for R26, R34 (rollback), R38, R48, R50, R51, S6, S7, S12 and concern 4, now added to `docs/plan.md`.
 - 2026-12-14: Phase 0 (skeleton) done. `npm run dev` starts FastAPI on 127.0.0.1:8000 and Vite on 127.0.0.1:5173 (with the `/api` proxy and the CSP header); the page shows "backend OK". `npm test` runs pytest, Vitest and Playwright (Chrome, own ports 8765/5199 and a temp database).
+- 2026-12-15: Phase 1 (data, security, seed) done. `backend/app/db.py` has the five tables with their CHECKs (including R9 on live deals and one link per activity), partial indexes, foreign keys and the live-rows helpers. `security.py` adds the trusted host check (S3) and the origin and JSON-body check (S2, S4). Unexpected errors return a plain 500 and log only the error type and the code location (S9, S12). The access log drops query strings (S12). `seed.py` loads the mockup D sample data relative to today (R52), asks for `yes` (R3), auto-seeds a new database and has `--large` (R53). `e2e/fixtures.ts` resets the test database and fails any spec on a console error or an outside request. 59 pytest tests pass.
 
 ## Security notes
 
-Note on data privacy: deleted records are soft-deleted, so they stay readable in the database file until purging is added in a later intent.
+- The app listens on 127.0.0.1 only, so other computers can't reach it. Anyone who can use this computer can use the app: there's no sign-in yet (S1).
+- Deleted records are soft-deleted, so they stay readable in the database file until purging is added in a later intent (S14).

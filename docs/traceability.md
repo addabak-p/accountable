@@ -10,12 +10,12 @@ When a requirement is built or its test passes, update the Status column (`plann
 
 | ID | Requirement | Phase | Proof | Status |
 |---|---|---|---|---|
-| R1 | `npm run dev` on Mac/Linux/Windows, opens on dashboard, offline | P0 | `c1-start.spec.ts`; checklist | planned |
+| R1 | `npm run dev` on Mac/Linux/Windows, opens on dashboard, offline | P0 | `c1-start.spec.ts`; checklist | built |
 | R2 | One SQLite file, changes survive refresh and restart | P1, P2 | `c2-crud.spec.ts` (refresh + restart) | planned |
-| R3 | `npm run seed` with `yes` prompt, `--yes`, auto-seed new DB | P1 | `test_seed.py`; `c2-crud.spec.ts` (reset) | planned |
-| R4 | Tests use their own DB | P0 | `conftest.py`, `e2e/fixtures.ts` use temp `ACCOUNTABLE_DB`; `test_seed.py` asserts `data/` untouched | planned |
+| R3 | `npm run seed` with `yes` prompt, `--yes`, auto-seed new DB | P1 | `test_seed.py`; `c2-crud.spec.ts` (reset) | proven |
+| R4 | Tests use their own DB | P0 | `conftest.py`, `e2e/fixtures.ts` use temp `ACCOUNTABLE_DB`; `test_seed.py` asserts `data/` untouched | proven |
 | R5 | Light mode, 1280px+, works at 1024px | P3 | checklist (screenshots at 1440 and 1024) | planned |
-| R6 | Current desktop Chrome | P0 | all e2e run with Chrome channel (`playwright.config.ts`) | planned |
+| R6 | Current desktop Chrome | P0 | all e2e run with Chrome channel (`playwright.config.ts`) | built |
 | R7 | Search/sort < 100 ms, board < 1 s, smooth drag at 5k/2k | P5, P7 | `c8-speed.spec.ts` | planned |
 | R8 | Required fields checked in form and API, message by field | P2, P4 | `test_validation.py`; form tests | planned |
 | R9 | Deal needs organization or main contact | P1, P2, P4 | `test_deals.py`; `DealForm.test.tsx` | planned |
@@ -61,8 +61,8 @@ When a requirement is built or its test passes, update the Status column (`plann
 | R49 | Contrast 4.5:1 / 3:1 | P3, P7 | P7 contrast check of tokens, recorded in `STATUS.md` | planned |
 | R50 | Dialog focus trap, Escape, focus return | P3 | `Dialog.test.tsx`; `ReopenDialog.test.tsx` | planned |
 | R51 | Chart summaries and "Show as table" | P6 | `c6-dashboard.spec.ts` | planned |
-| R52 | Sample data contents, relative dates | P1 | `test_seed.py` | planned |
-| R53 | `npm run seed:large` | P1 | `test_seed.py`; used by `c8-speed.spec.ts` | planned |
+| R52 | Sample data contents, relative dates | P1 | `test_seed.py` | proven |
+| R53 | `npm run seed:large` | P1 | `test_seed.py`; used by `c8-speed.spec.ts` | proven |
 | R54 | Dashboard search | P6 | `c6-dashboard.spec.ts` | planned |
 | R55 | Board search with "n of m" | P5 | `boardTotals.test.ts`; `c4-board-search.spec.ts` | planned |
 
@@ -70,19 +70,19 @@ When a requirement is built or its test passes, update the Status column (`plann
 
 | ID | Requirement | Phase | Proof | Status |
 |---|---|---|---|---|
-| S1 | Listen on `127.0.0.1` only | P0 | P8 check from another computer; `STATUS.md` note | planned |
-| S2 | No CORS, foreign `Origin` → `403` | P1 | `test_security.py` | planned |
-| S3 | Trusted host → `400` | P1 | `test_security.py` | planned |
-| S4 | JSON bodies only → `415` | P1 | `test_security.py` | planned |
+| S1 | Listen on `127.0.0.1` only | P0 | P8 check from another computer; `STATUS.md` note | built |
+| S2 | No CORS, foreign `Origin` → `403` | P1 | `test_security.py` | proven |
+| S3 | Trusted host → `400` | P1 | `test_security.py` | proven |
+| S4 | JSON bodies only → `415` | P1 | `test_security.py` | proven |
 | S5 | Website http/https only | P2, P3, P4 | `test_validation.py`; `safeHref.test.ts`; `security.spec.ts` | planned |
 | S6 | No unsafe HTML, CSP header | P0, P3, P7 | `security.spec.ts` (CSP); P7 check: no `dangerouslySetInnerHTML` in `frontend/src` | planned |
-| S7 | SQLAlchemy Core with bound parameters, no raw SQL | P1, P2 | `test_security.py` scans `backend/app` for `text(` and `exec_driver_sql` | planned |
+| S7 | SQLAlchemy Core with bound parameters, no raw SQL | P1, P2 | `test_security.py` scans `backend/app` for `text(` and `exec_driver_sql` | built |
 | S8 | Pydantic lengths, ranges, unknown fields | P2 | `test_validation.py` | planned |
-| S9 | Errors don't leak details | P1 | `test_security.py` | planned |
-| S10 | DB file git-ignored | P0 | P8 `git check-ignore data/accountable.db` | planned |
+| S9 | Errors don't leak details | P1 | `test_security.py` | proven |
+| S10 | DB file git-ignored | P0 | P8 `git check-ignore data/accountable.db` | built |
 | S11 | No internet traffic | P3, P7 | outside-request watcher in `e2e/fixtures.ts` (every spec) | planned |
 | S12 | Logs hold no record contents | P2 | `test_security.py` (captured logs after CRUD contain no names, emails or notes) | planned |
-| S13 | No secrets, `.env` ignored | P0 | P8 `git check-ignore .env` | planned |
+| S13 | No secrets, `.env` ignored | P0 | P8 `git check-ignore .env` | built |
 | S14 | Deleted data on disk noted | P8 | note in `STATUS.md` (already present) | planned |
 | S15 | Pinned versions, audits clean or noted | P0, P7 | `npm audit`, `uvx pip-audit` results in `STATUS.md` | planned |
 

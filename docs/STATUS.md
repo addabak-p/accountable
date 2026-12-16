@@ -1,4 +1,14 @@
-No code has been written yet.
+# Status
+
+## How to run
+
+1. Install Node.js 24 or later (nodejs.org) and uv (docs.astral.sh/uv).
+2. In this folder, run `npm install` once.
+3. Run `npm run dev`, then open http://127.0.0.1:5173 in Chrome.
+
+`npm test` runs every test (backend, frontend and end to end) on a database of its own.
+
+## Progress
 
 - 2026-12-13: `docs/intent.md` updated after a second interview: soft delete (nothing is permanently deleted), new delete rules, optional organization on contacts and deals (a deal needs a contact or an organization), an organization timeline, a deal stage history (audit trail), reopening Won/Lost deals, duplicate warnings and owner sign-off.
 - 2026-12-13: `docs/spec.md` rewritten to match the updated intent: requirements R1–R53 and the design, with 16 concerns at the top that need a decision.
@@ -11,5 +21,8 @@ No code has been written yet.
 - 2026-12-14: The project owner approved mockup D as the final design. The greeting line was removed from its dashboard, leaving only the date under the title.
 - 2026-12-14: `docs/plan.md` written: the files that will change, nine phases of work (skeleton, data and security, backend API, frontend foundation, tables and pages, pipeline, dashboard, hardening, sign-off), the risks and the tests that prove each requirement. No code yet.
 - 2026-12-14: `docs/traceability.md` added: every R, S, concern and success criterion mapped to its phase and proof, with a status column. It showed tests missing from the plan for R26, R34 (rollback), R38, R48, R50, R51, S6, S7, S12 and concern 4, now added to `docs/plan.md`.
+- 2026-12-14: Phase 0 (skeleton) done. `npm run dev` starts FastAPI on 127.0.0.1:8000 and Vite on 127.0.0.1:5173 (with the `/api` proxy and the CSP header); the page shows "backend OK". `npm test` runs pytest, Vitest and Playwright (Chrome, own ports 8765/5199 and a temp database).
+
+## Security notes
 
 Note on data privacy: deleted records are soft-deleted, so they stay readable in the database file until purging is added in a later intent.

@@ -77,3 +77,8 @@ Thumbs.db
 logs/
 *.log
 tmp/
+
+# Accountable data (S10)
+data/
+*-wal
+*-journal

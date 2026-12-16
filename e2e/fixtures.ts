@@ -18,10 +18,14 @@ export function resetDatabase(large = false) {
 /**
  * Every spec starts on fresh sample data, and fails on any console error (criterion 9)
  * or any request that leaves 127.0.0.1 (S11).
+ *
+ * A test that expects an error, such as the 404 Chrome logs when an old link
+ * asks for a deleted record, names it with `test.use({ expectedConsoleErrors: [/.../] })`.
  */
-export const test = base.extend<{ watch: void }>({
+export const test = base.extend<{ watch: void; expectedConsoleErrors: RegExp[] }>({
+  expectedConsoleErrors: [[], { option: true }],
   watch: [
-    async ({ page }, use) => {
+    async ({ page, expectedConsoleErrors }, use) => {
       resetDatabase()
       const consoleErrors: string[] = []
       const outside: string[] = []
@@ -36,7 +40,8 @@ export const test = base.extend<{ watch: void }>({
       })
       await use()
       expect(outside, 'requests that left 127.0.0.1').toEqual([])
-      expect(consoleErrors, 'browser console errors').toEqual([])
+      const unexpected = consoleErrors.filter((text) => !expectedConsoleErrors.some((re) => re.test(text)))
+      expect(unexpected, 'browser console errors').toEqual([])
     },
     { auto: true },
   ],

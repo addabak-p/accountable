@@ -1,17 +1,15 @@
-import { useEffect, useState } from 'react'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { useState } from 'react'
+import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import { createQueryClient } from './api/queryClient'
+import { routes } from './routes'
 
 export default function App() {
-  const [status, setStatus] = useState('Checking the backend…')
-  useEffect(() => {
-    fetch('/api/health')
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then(() => setStatus('backend OK'))
-      .catch(() => setStatus('The backend is not running'))
-  }, [])
+  const [client] = useState(createQueryClient)
+  const [router] = useState(() => createBrowserRouter(routes))
   return (
-    <main>
-      <h1>Accountable</h1>
-      <p>{status}</p>
-    </main>
+    <QueryClientProvider client={client}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
   )
 }

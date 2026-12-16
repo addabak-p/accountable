@@ -1,0 +1,57 @@
+/* Accountable design tokens (spec 2.6, brand skill, mockup D).
+   Text tokens are chosen for at least 4.5:1 contrast on white and on --bg (R49):
+   brand colors that are too light for small text get a darker "-text" or
+   "-strong" partner. The brand color itself is kept for fills, marks and dots. */
+:root {
+  /* Surfaces */
+  --bg: #F0F4F5;
+  --panel: #FFFFFF;
+  --wash: #F5F8F9;
+  --line: #E6EDEF;
+  --field-border: #C9D6DA;
+
+  /* Ink */
+  --ink: #073B4C;             /* Midnight */
+  --ink-muted: #4C717E;       /* Midnight at about 72% on white: 4.8:1 on --bg */
+  --ink-faint: rgba(7, 59, 76, .45); /* icons and decoration only, never text */
+  --mist: #CDD8DB;            /* Sea Mist, text on Midnight */
+
+  /* Brand */
+  --primary: #06D6A0;         /* Sea Green: main buttons (Midnight text), active nav, New */
+  --primary-text: #047857;    /* Sea Green as text on light */
+  --secondary: #FFC145;       /* Marigold: Qualified, chart series 2 */
+  --secondary-text: #8A5A00;  /* Marigold as text: duplicate warnings */
+  --tertiary: #F78C6B;        /* Coral: Proposal, chart series 3 */
+  --info: #118AB2;            /* Cerulean: Negotiation, focus ring, outlines */
+  --info-text: #0B6E91;       /* Cerulean as text and under white text: 5.8:1 */
+  --alert: #EF476F;           /* Raspberry: chart marks and dots */
+  --alert-strong: #D6335C;    /* Raspberry under white text (badges, delete): 4.7:1 */
+  --won: #05A87D;
+  --lost: #8A9BA1;
+
+  /* Shape and depth */
+  --radius-panel: 14px;
+  --radius-card: 10px;
+  --radius-button: 8px;
+  --shadow: 0 1px 2px rgba(7, 59, 76, .05), 0 6px 20px rgba(7, 59, 76, .06);
+  --lift: 0 14px 34px rgba(7, 59, 76, .2), 0 2px 6px rgba(7, 59, 76, .08);
+
+  /* Type: 28, 22, 18, 15 and 13px, body 15px */
+  --font-sans: 'Instrument Sans', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --size-1: 28px;
+  --size-2: 22px;
+  --size-3: 18px;
+  --size-body: 15px;
+  --size-small: 13px;
+
+  --rail-width: 88px;
+}
+
+/* Dark mode values, defined for later and not switched on (spec 2.6). */
+:root[data-theme='dark'] {
+  --bg: #04232E;
+  --panel: #000000;
+  --ink: #CDD8DB;
+}

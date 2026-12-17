@@ -16,7 +16,7 @@ When a requirement is built or its test passes, update the Status column (`plann
 | R4 | Tests use their own DB | P0 | `conftest.py`, `e2e/fixtures.ts` use temp `ACCOUNTABLE_DB`; `test_seed.py` asserts `data/` untouched | proven |
 | R5 | Light mode, 1280px+, works at 1024px | P3 | checklist (screenshots at 1440 and 1024) | built |
 | R6 | Current desktop Chrome | P0 | all e2e run with Chrome channel (`playwright.config.ts`) | built |
-| R7 | Search/sort < 100 ms, board < 1 s, smooth drag at 5k/2k | P5, P7 | `c8-speed.spec.ts` | built |
+| R7 | Search/sort < 100 ms, board < 1 s, smooth drag at 5k/2k | P5, P7 | `c8-speed.spec.ts` | proven |
 | R8 | Required fields checked in form and API, message by field | P2, P4 | `test_validation.py`; form tests | proven |
 | R9 | Deal needs organization or main contact | P1, P2, P4 | `test_deals.py`; `DealForm.test.tsx` | proven |
 | R10 | Duplicate email / org name warns, can still save | P2, P4 | `test_organizations.py`, `test_contacts.py`; `c2-crud.spec.ts` | proven |
@@ -56,9 +56,9 @@ When a requirement is built or its test passes, update the Status column (`plann
 | R44 | Overdue and upcoming follow-ups, Mark done | P2, P6 | `test_dashboard.py`; `followups.test.ts`; `c5-timeline.spec.ts`; `c6-dashboard.spec.ts` | proven |
 | R45 | Recent activity, latest 10 | P2, P6 | `test_dashboard.py`; `c6-dashboard.spec.ts` | proven |
 | R46 | Figures from current, non-deleted data | P2, P6 | `test_soft_delete_reads.py`; `c6-dashboard.spec.ts` | proven |
-| R47 | Full keyboard use, visible focus | P3, P7 | `c4-pipeline-keyboard.spec.ts`; P7 keyboard walk-through; checklist | built |
+| R47 | Full keyboard use, visible focus | P3, P7 | `c4-pipeline-keyboard.spec.ts`; `keyboard.spec.ts` (P7 walk-through); checklist | proven |
 | R48 | Visible labels, errors linked to fields | P3, P4 | form tests (label and `aria-describedby`) | proven |
-| R49 | Contrast 4.5:1 / 3:1 | P3, P7 | P7 contrast check of tokens, recorded in `STATUS.md` | built |
+| R49 | Contrast 4.5:1 / 3:1 | P3, P7 | `contrast.test.ts` (every text, fill, mark and ring pairing); recorded in `STATUS.md` | proven |
 | R50 | Dialog focus trap, Escape, focus return | P3 | `Dialog.test.tsx`; `ReopenDialog.test.tsx` | proven |
 | R51 | Chart summaries and "Show as table" | P6 | `dashboard.test.ts`; `c6-dashboard.spec.ts` | proven |
 | R52 | Sample data contents, relative dates | P1 | `test_seed.py` | proven |
@@ -74,17 +74,17 @@ When a requirement is built or its test passes, update the Status column (`plann
 | S2 | No CORS, foreign `Origin` → `403` | P1 | `test_security.py` | proven |
 | S3 | Trusted host → `400` | P1 | `test_security.py` | proven |
 | S4 | JSON bodies only → `415` | P1 | `test_security.py` | proven |
-| S5 | Website http/https only | P2, P3, P4 | `test_validation.py`; `safeHref.test.ts`; `security.spec.ts` | built |
-| S6 | No unsafe HTML, CSP header | P0, P3, P7 | `security.spec.ts` (CSP); P7 check: no `dangerouslySetInnerHTML` in `frontend/src` | built |
+| S5 | Website http/https only | P2, P3, P4 | `test_validation.py`; `safeHref.test.ts`; `security.spec.ts` | proven |
+| S6 | No unsafe HTML, CSP header | P0, P3, P7 | `security.spec.ts` (CSP, and no `dangerouslySetInnerHTML`/`innerHTML` in `frontend/src`) | proven |
 | S7 | SQLAlchemy Core with bound parameters, no raw SQL | P1, P2 | `test_security.py` scans `backend/app` for `text(` and `exec_driver_sql` | proven |
 | S8 | Pydantic lengths, ranges, unknown fields | P2 | `test_validation.py` | proven |
 | S9 | Errors don't leak details | P1 | `test_security.py` | proven |
 | S10 | DB file git-ignored | P0 | P8 `git check-ignore data/accountable.db` | built |
-| S11 | No internet traffic | P3, P7 | outside-request watcher in `e2e/fixtures.ts` (every spec) | built |
+| S11 | No internet traffic | P3, P7 | outside-request watcher in `e2e/fixtures.ts` (every spec) | proven |
 | S12 | Logs hold no record contents | P2 | `test_security.py` (captured logs after CRUD contain no names, emails or notes) | proven |
 | S13 | No secrets, `.env` ignored | P0 | P8 `git check-ignore .env` | built |
 | S14 | Deleted data on disk noted | P8 | note in `STATUS.md` (already present) | planned |
-| S15 | Pinned versions, audits clean or noted | P0, P7 | `npm audit`, `uvx pip-audit` results in `STATUS.md` | planned |
+| S15 | Pinned versions, audits clean or noted | P0, P7 | `npm audit`, `uvx pip-audit` results in `STATUS.md` | proven |
 
 ## Concerns (decisions)
 

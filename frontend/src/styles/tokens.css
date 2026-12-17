@@ -25,7 +25,7 @@
   --info: #118AB2;            /* Cerulean: Negotiation, focus ring, outlines */
   --info-text: #0B6E91;       /* Cerulean as text and under white text: 5.8:1 */
   --alert: #EF476F;           /* Raspberry: chart marks and dots */
-  --alert-strong: #D6335C;    /* Raspberry under white text (badges, delete): 4.7:1 */
+  --alert-strong: #CB3057;    /* Raspberry for text and under white text: 4.6:1 on --bg, 5.1:1 under white */
   --won: #05A87D;
   --lost: #8A9BA1;
 

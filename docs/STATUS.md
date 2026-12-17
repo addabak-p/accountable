@@ -85,6 +85,39 @@ To start again from the sample data, run `npm run seed` and type `yes` when aske
     - `c6-dashboard.spec.ts` (6): KPI and month figures worked out independently from `/api/deals`; table views; funnel and pipeline against the API; winning a deal and logging a follow-up from the dashboard; search keys, grouping, no match and the deleted Jane Doe.
     - `c5-timeline.spec.ts` (+1): a follow-up stays on the dashboard until it's marked done.
   - **Results:** 203 pytest, 168 Vitest and 52 Playwright tests pass (`npm test`, about 3 minutes).
+- 2026-12-17: Phase 7 (speed, security and accessibility hardening) done.
+  - **Speed (R7, criterion 8):** `c8-speed.spec.ts` runs on `seed:large` (500 organizations, 5,000 contacts, 2,000 deals) in the development build that `npm run dev` serves.
+    - **How it's timed:** in the page, from the key or pointer event to the next frame after the page changed.
+    - **Search:** every keystroke 4–40 ms.
+    - **Sort:** 9–26 ms.
+    - **Board open:** 197–262 ms, from another page, including fetching all 2,000 deals.
+    - **Drag:** across the board, 95% of frames within 8 ms and no long tasks.
+    - The spec checks medians against the limits (100 ms, 1 s; for the drag, 95% of frames within 34 ms and no task of 100 ms or more), so one stall of this machine doesn't decide it. Every try is attached to the results.
+  - **Bug found and fixed (speed):** on Organizations, typing "k" took 105 ms.
+    - The search left 128 rows, under the table's 150-row virtualization threshold, so all 128 were drawn at once, each twice: React's StrictMode double render in the development build.
+    - The threshold is now 50 rows, and that keystroke takes 25 ms.
+  - **Bug found and fixed (sample data):** `seed:large` made emails with a space in them (`adam.andersen 1412@…`), because the name was split at its first space only. Every word of the name is now dotted (`adam.andersen.1412@…`). The normal sample's emails are unchanged. A seed test now checks every seeded email against the API's own rule.
+  - **Security (S5, S6, S11):** `security.spec.ts` checks:
+    - the Content-Security-Policy (`default-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, connections only to the app and the dev reload socket)
+    - that a `javascript:` website written straight into the database shows as plain text on the record page and in the table
+    - that `frontend/src` has no `dangerouslySetInnerHTML`, `innerHTML =`, `insertAdjacentHTML` or `document.write`
+    - Every spec still fails on any request off 127.0.0.1.
+  - **Contrast (R49):** `contrast.test.ts` reads `tokens.css` and the stage colors and checks 47 pairings. It found three problems, now fixed:
+    - `--alert-strong` (error text, Overdue follow-ups) was 4.2:1 on the page background. It's now `#CB3057`: 4.6:1 there, and 5.1:1 under white text on badges and delete buttons.
+    - The funnel's "n deals" labels sat straight on the stage colors: white on Cerulean is 3.96:1, Midnight on Won green 3.97:1, and no ink reaches 4.5:1 on Cerulean. They now sit on a small white chip inside each bar. The unused stage `text` colors were removed.
+    - Muted text on the board's tinted columns ("Expected …", "No deals at this stage") was 4.0–4.5:1. It's full Midnight now.
+  - **Keyboard (R47):** `keyboard.spec.ts` tabs through every screen, including the three record pages, and checks every stop is visible with a 2px focus ring. It also adds, finds, opens, edits and deletes an organization by keyboard alone. It found two problems, now fixed:
+    - The two dashboard charts take focus (Recharts 3 lets the arrow keys move through their points), but my Phase 6 CSS hid their outline. They show the Cerulean ring now.
+    - Pressing Enter in the organization form's website field submitted before the field lost focus, so "acme.com" failed with "Website must start with http:// or https://". The form now adds `https://` on submit too, with a unit test.
+  - **Audits (S15):** `npm audit` found 0 vulnerabilities (all packages, and runtime only). `uvx pip-audit` (2.10.1) on the locked Python packages from `uv export` found no known vulnerabilities.
+  - **Tests:** the plan's test lists now include `contrast.test.ts` and `keyboard.spec.ts`.
+  - **Results:** 205 pytest and 216 Vitest tests pass. 67 of 68 Playwright tests passed in the full run.
+    - The one failure, "drag within a column", hit a machine stall: the test is recorded at 4.5 hours, against a 60-second limit.
+    - During the stall the page lost its connection to the Vite dev server. Vite's client then tried to start a `blob:` SharedWorker to wait for the server, and the development CSP blocked it, which logged a console error.
+    - Rerun on its own, the test passed 3 times out of 3 (2.2 s each).
+  - **Decision (project owner, 2026-12-17):** the development CSP won't allow `blob:` workers (`worker-src 'self' blob:` was proposed and declined).
+    - **Known effect:** if the dev server stops or the computer sleeps while the app is open, Vite's reconnect worker is blocked and the console shows a CSP error. Refresh the page once the server is back.
+    - The production CSP is unaffected.
 
 ## Security notes
 

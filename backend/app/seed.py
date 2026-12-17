@@ -280,9 +280,10 @@ class Builder:
     def add_contact(self, name: str, org: dict | None, job: str | None, status: str) -> dict:
         self.used_names.add(name)
         created = self.days_ago(self.rng.randint(30, 400))
-        first, _, last = name.partition(" ")
-        local = f"{first}.{last}".lower().replace("'", "")
-        domain = _domain(org["name"]) if org else f"{first}{last}".lower().replace("'", "") + ".example"
+        # Every word of the name, dotted: "Adam Andersen 1412" -> adam.andersen.1412.
+        words = ["".join(ch for ch in w if ch.isalnum() or ch == "-") for w in name.lower().split()]
+        local = ".".join(w for w in words if w)
+        domain = _domain(org["name"]) if org else "".join(words) + ".example"
         row = {
             "id": len(self.contacts) + 1,
             "organization_id": org["id"] if org else None,

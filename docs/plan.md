@@ -198,6 +198,7 @@ Each phase ends with something runnable and its tests passing. Commit at the end
 - `late.test.ts`, `followups.test.ts`: late rule and overdue/upcoming grouping at the edges.
 - `safeHref.test.ts`: only `http(s)://` becomes a link; bare domain gets `https://`.
 - `boardTotals.test.ts`: column and board totals after a move and while filtered.
+- `contrast.test.ts`: every text, fill, chart-mark and focus-ring pairing from `tokens.css` and the stage colors meets R49.
 - `Dialog.test.tsx`, `ReopenDialog.test.tsx`: focus trap, Escape, focus return (R50).
 - Deal/contact/organization form tests: validation, visible labels and errors linked to fields (R48), R9 message, duplicate warning, contact picker lists the organization's contacts first (concern 4).
 
@@ -218,6 +219,7 @@ Every spec resets the test DB, fails on any console error, and fails on any requ
 | `c6-dashboard.spec.ts` | figures match the data; winning a deal and adding a follow-up change them; dashboard search keys and grouping; chart summaries and "Show as table" (R51) |
 | `c8-speed.spec.ts` | on `seed:large`: search and sort under 100 ms, board under 1 s |
 | `security.spec.ts` | CSP header present; `javascript:` website shown as plain text |
+| `keyboard.spec.ts` | P7 walk-through: every Tab stop on every screen is visible with a 2px ring; add, find, open, edit and delete by keyboard only (R47) |
 
 In P7, a check that `dangerouslySetInnerHTML` appears nowhere in `frontend/src` (S6).
 

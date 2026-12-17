@@ -44,8 +44,11 @@ export type DataColumn<T extends RowData> = ColumnDef<DataFeatures, T, any>
 
 export const columnHelper = <T extends RowData>() => createColumnHelper<DataFeatures, T>()
 
-/** Above this many rows only the visible ones are drawn. */
-export const VIRTUALIZE_AFTER = 150
+// Above this many rows only the rows on screen are drawn. Measured on
+// seed:large in the development build (what `npm run dev` serves): drawing
+// 128 organization rows at once took 105 ms, over R7's 100 ms; a virtualized
+// table draws about 40 rows (visible plus overscan) whatever the count.
+export const VIRTUALIZE_AFTER = 50
 const ROW_HEIGHT = 48
 
 export interface DataTableProps<T extends RowData> {

@@ -44,6 +44,14 @@ test('a bare domain gets https:// when the website field loses focus (S5)', asyn
   expect(website).toHaveValue('https://acme.com')
 })
 
+test('pressing Enter in the website field adds https:// too, and saves (S5, R47)', async () => {
+  const { api, user } = setup()
+  await user.type(screen.getByLabelText('Name'), 'Acme')
+  await user.type(screen.getByLabelText('Website (optional)'), 'acme.com{Enter}')
+  await waitFor(() => expect(api.writes()).toHaveLength(1))
+  expect(api.writes()[0]).toMatchObject({ body: { name: 'Acme', website: 'https://acme.com' } })
+})
+
 test('another scheme is refused with the same message as the API (S5)', async () => {
   const { api, user } = setup()
   await user.type(screen.getByLabelText('Name'), 'Acme')

@@ -222,6 +222,16 @@ def test_large_seed(engine):
     assert live_deals == 2000
 
 
+@pytest.mark.parametrize("large", [False, True])
+def test_seeded_emails_are_valid(engine, large):
+    # The API's own rule: names with more than two words once gave "adam.andersen 1412@…".
+    from backend.app.schemas import EMAIL_RE
+
+    seed.load_sample(engine, large=large)
+    bad = [c["email"] for c in rows(engine, contacts) if c["email"] is not None and not EMAIL_RE.match(c["email"])]
+    assert bad == []
+
+
 # ---------- the database rules ----------
 
 

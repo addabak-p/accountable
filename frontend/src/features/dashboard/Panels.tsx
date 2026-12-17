@@ -95,11 +95,11 @@ export function FunnelPanel({ funnel }: { funnel: Dashboard['funnel'] }) {
                     style={{
                       width: `${Math.max(28, (f.value_cents / top) * 100)}%`,
                       background: s.color,
-                      color: s.text,
                       boxShadow: `inset 0 0 0 1px ${s.edge}`,
                     }}
                   >
-                    {plural(f.count, 'deal')}
+                    {/* On a white chip: no ink reaches 4.5:1 on every stage color (R49). */}
+                    <span className="chip-label">{plural(f.count, 'deal')}</span>
                   </div>
                 </div>
                 <span className="val mono">{shortMoney(f.value_cents)}</span>

@@ -21,12 +21,14 @@ export function resetDatabase(large = false) {
  *
  * A test that expects an error, such as the 404 Chrome logs when an old link
  * asks for a deleted record, names it with `test.use({ expectedConsoleErrors: [/.../] })`.
+ * The speed specs load `seed:large` instead with `test.use({ sampleData: 'large' })`.
  */
-export const test = base.extend<{ watch: void; expectedConsoleErrors: RegExp[] }>({
+export const test = base.extend<{ watch: void; expectedConsoleErrors: RegExp[]; sampleData: 'normal' | 'large' }>({
   expectedConsoleErrors: [[], { option: true }],
+  sampleData: ['normal', { option: true }],
   watch: [
-    async ({ page, expectedConsoleErrors }, use) => {
-      resetDatabase()
+    async ({ page, expectedConsoleErrors, sampleData }, use) => {
+      resetDatabase(sampleData === 'large')
       const consoleErrors: string[] = []
       const outside: string[] = []
       page.on('console', (msg) => {

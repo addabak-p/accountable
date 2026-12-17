@@ -1,8 +1,9 @@
 // Add or edit an organization (R8, R10, S5). The name is checked for
 // duplicates when it loses focus; a bare domain gets https:// when the
-// website field loses focus.
+// website field loses focus, and again on submit, since pressing Enter in the
+// field submits without leaving it.
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useId, useState, type ReactNode } from 'react'
+import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
 import { z } from 'zod'
@@ -53,6 +54,7 @@ function OrganizationFormBody({ onOpenChange, organization, onSaved }: Organizat
   const {
     register,
     handleSubmit,
+    getValues,
     setValue,
     setError,
     formState: { errors },
@@ -83,7 +85,7 @@ function OrganizationFormBody({ onOpenChange, organization, onSaved }: Organizat
     }
   }
 
-  const onSubmit = handleSubmit(async (values) => {
+  const submit = handleSubmit(async (values) => {
     const data = {
       name: values.name.trim(),
       website: blankToNull(values.website),
@@ -99,6 +101,13 @@ function OrganizationFormBody({ onOpenChange, organization, onSaved }: Organizat
       applyApiErrors(error, setError, { name: 'name', website: 'website', industry: 'industry', notes: 'notes' })
     }
   })
+
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const typed = getValues('website')
+    const fixed = withScheme(typed)
+    if (fixed !== typed) setValue('website', fixed)
+    return submit(event)
+  }
 
   const nameField = register('name')
   const websiteField = register('website')

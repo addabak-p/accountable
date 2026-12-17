@@ -30,7 +30,8 @@ export default defineConfig({
       timeout: 120_000,
     },
     {
-      command: 'npx vite frontend',
+      // --bypass-lock: Vite allows one dev server per project; the tests' own one must run beside `npm run dev`.
+      command: 'npx vite frontend --bypass-lock',
       url: BASE_URL,
       env,
       reuseExistingServer: false,

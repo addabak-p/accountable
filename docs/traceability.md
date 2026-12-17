@@ -16,7 +16,7 @@ When a requirement is built or its test passes, update the Status column (`plann
 | R4 | Tests use their own DB | P0 | `conftest.py`, `e2e/fixtures.ts` use temp `ACCOUNTABLE_DB`; `test_seed.py` asserts `data/` untouched | proven |
 | R5 | Light mode, 1280px+, works at 1024px | P3 | checklist (screenshots at 1440 and 1024) | built |
 | R6 | Current desktop Chrome | P0 | all e2e run with Chrome channel (`playwright.config.ts`) | built |
-| R7 | Search/sort < 100 ms, board < 1 s, smooth drag at 5k/2k | P5, P7 | `c8-speed.spec.ts` | planned |
+| R7 | Search/sort < 100 ms, board < 1 s, smooth drag at 5k/2k | P5, P7 | `c8-speed.spec.ts` | built |
 | R8 | Required fields checked in form and API, message by field | P2, P4 | `test_validation.py`; form tests | proven |
 | R9 | Deal needs organization or main contact | P1, P2, P4 | `test_deals.py`; `DealForm.test.tsx` | proven |
 | R10 | Duplicate email / org name warns, can still save | P2, P4 | `test_organizations.py`, `test_contacts.py`; `c2-crud.spec.ts` | proven |
@@ -24,7 +24,7 @@ When a requirement is built or its test passes, update the Status column (`plann
 | R12 | Late rule | P3 | `late.test.ts`; `c4-pipeline-drag.spec.ts` | built |
 | R13 | Won/Lost sets close date to today | P2 | `test_deals.py`; `c4-pipeline-drag.spec.ts` | proven |
 | R14 | Stage history on every change, create row, no edit/delete | P2, P4 | `test_deals.py`, `test_board_move.py` | proven |
-| R15 | Reopen dialog, optional new date, `409` if unconfirmed | P2, P4, P5 | `test_deals.py`; `ReopenDialog.test.tsx`; `c4-pipeline-keyboard.spec.ts` | built |
+| R15 | Reopen dialog, optional new date, `409` if unconfirmed | P2, P4, P5 | `test_deals.py`; `ReopenDialog.test.tsx`; `c4-pipeline-keyboard.spec.ts`, `c4-pipeline-drag.spec.ts` | proven |
 | R16 | Won ↔ Lost is not a reopen | P2 | `test_deals.py` | proven |
 | R17 | Every delete asks first | P4 | `c2-deletes.spec.ts` | proven |
 | R18 | Organization delete rules | P2, P4 | `test_deletes.py`; `c2-deletes.spec.ts` | proven |
@@ -41,13 +41,13 @@ When a requirement is built or its test passes, update the Status column (`plann
 | R29 | Contact page and timeline | P2, P4 | `test_timelines.py`; `c3-links.spec.ts` | proven |
 | R30 | Deal page, stage control, history table | P4 | `test_timelines.py`; `c5-timeline.spec.ts` | proven |
 | R31 | Log, edit, delete, mark done activities | P2, P4 | `c5-timeline.spec.ts` | proven |
-| R32 | Six columns in order | P5 | `c4-pipeline-drag.spec.ts` | planned |
-| R33 | Card content | P5 | `c4-pipeline-drag.spec.ts`; checklist | planned |
-| R34 | Real-mouse drag, kept position, optimistic with rollback | P5 | `c4-pipeline-drag.spec.ts` (incl. failed save rolls back) | planned |
-| R35 | Keyboard move and Move to… menu | P5 | `c4-pipeline-keyboard.spec.ts` | planned |
-| R36 | Board and column totals update on move | P5 | `boardTotals.test.ts`; `c4-pipeline-drag.spec.ts` | planned |
-| R37 | One Add deal button, stage chosen, card at top | P5 | `c4-pipeline-drag.spec.ts` | planned |
-| R38 | Card click opens deal page | P5 | `c4-pipeline-drag.spec.ts` | planned |
+| R32 | Six columns in order | P5 | `c4-pipeline-drag.spec.ts` | proven |
+| R33 | Card content | P5 | `c4-pipeline-drag.spec.ts`; checklist | proven |
+| R34 | Real-mouse drag, kept position, optimistic with rollback | P5 | `c4-pipeline-drag.spec.ts` (incl. failed save rolls back) | proven |
+| R35 | Keyboard move and Move to… menu | P5 | `c4-pipeline-keyboard.spec.ts` | proven |
+| R36 | Board and column totals update on move | P5 | `boardTotals.test.ts`; `c4-pipeline-drag.spec.ts` | proven |
+| R37 | One Add deal button, stage chosen, card at top | P5 | `c4-pipeline-drag.spec.ts` | proven |
+| R38 | Card click opens deal page | P5 | `c4-pipeline-drag.spec.ts` | proven |
 | R39 | KPI tiles | P2, P6 | `test_dashboard.py`; `c6-dashboard.spec.ts` | built |
 | R40 | Revenue line chart, 12 months | P2, P6 | `test_dashboard.py`; `c6-dashboard.spec.ts` | built |
 | R41 | Deals-won bar chart, 12 months | P2, P6 | `test_dashboard.py`; `c6-dashboard.spec.ts` | built |
@@ -64,7 +64,7 @@ When a requirement is built or its test passes, update the Status column (`plann
 | R52 | Sample data contents, relative dates | P1 | `test_seed.py` | proven |
 | R53 | `npm run seed:large` | P1 | `test_seed.py`; used by `c8-speed.spec.ts` | proven |
 | R54 | Dashboard search | P6 | `c6-dashboard.spec.ts` | planned |
-| R55 | Board search with "n of m" | P5 | `boardTotals.test.ts`; `c4-board-search.spec.ts` | planned |
+| R55 | Board search with "n of m" | P5 | `boardTotals.test.ts`; `c4-board-search.spec.ts` | proven |
 
 ## Security (S)
 

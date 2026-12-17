@@ -40,6 +40,23 @@ To start again from the sample data, run `npm run seed` and type `yes` when aske
     - The activity form rounded "happened at" to the minute, so a new or edited activity could sort below a stage change made seconds earlier. An unchanged time now keeps its exact value.
   - **Test setup:** Vitest now runs in threads. On this machine, starting one process per test file once timed out, and that file was silently skipped. One Playwright test also stalled for 8 minutes and passed in 4 seconds on the rerun: the machine stalls again, not the code.
   - **Results:** 203 pytest, 143 Vitest and 30 Playwright tests pass.
+- 2026-12-16: Phase 5 (pipeline board) done, matching mockup D.
+  - **Board:** six tinted columns, each showing its count, total value and expected revenue. The header shows Open pipeline and Expected revenue, and there is one Add deal button, whose form has a Stage field defaulting to New. Cards show the name, organization, value, probability (with a bar for open stages), the main contact and the close date, "No close date" or a Late badge. A Late chip shows the number of late deals.
+  - **Moving cards:** there are three ways, and all save the same way (`POST /deals/{id}/move`, with the neighbour card's id):
+    - **Mouse:** dnd-kit, starting after 5px of movement. A lifted copy follows the pointer, the card fades in place, the target column is outlined in Cerulean and a Cerulean line marks the drop point. The column scrolls when you hold the card near its edge.
+    - **Keyboard:** Space picks the card up, the arrow keys move the drop line, Space drops it and Escape cancels. A screen-reader live region says where the card is ("Qualified, position 2 of 9").
+    - **The ⋯ "Move to…" menu**, which puts the card at the top of the chosen column.
+  - **After a move:** it shows at once, then the server's answer replaces it. If the save fails, the card goes back and an error toast shows. A toast says what happened, and focus goes to the moved card. Taking a Won or Lost card to an open column opens the reopen dialog first. Cancel leaves the card where it was and puts focus back on it.
+  - **Search:** filters by deal name, organization or main contact, with "3 of 8" counts, "Showing n of m deals", and "No matching deals" in empty columns. Totals always cover every deal, and filtered cards can still be moved.
+  - **Virtualized columns** (concern 11): only the cards on screen are drawn, and dragging works with them. The drop point is worked out from the pointer and the column's card measurements. With `seed:large` (2,000 deals), the board opened in 170–650 ms, about 54 cards were in the page at once, and a drag held near a column's edge scrolled the column and dropped correctly. **The Won/Lost "newest 200" fallback isn't needed.** P7's `c8-speed.spec.ts` will measure this against R7 on a production build.
+  - **Bugs found and fixed:**
+    - **Jerky drag with 2,000 deals:** profiling showed every card re-rendering on every pointer move, including its Radix menu. dnd-kit's `useDraggable` re-renders each card while anything is dragged, and the menu's `onMoveTo` handler changed on every render, because it depended on TanStack Query's `useMutation` result object, which is new each render. The card body and menu are now memoized on their own, and the handlers use the stable `mutateAsync`. Long tasks during a 120-step drag (React development build) went from ten, up to 250 ms, to two, of 82 ms and 50 ms.
+    - **e2e couldn't start beside `npm run dev`:** Vite 8 allows one dev server per project. The e2e web server now passes `--bypass-lock`, so the tests can run while the app is open.
+  - **Tests:** `boardTotals.test.ts` (17 tests), and three e2e specs:
+    - `c4-pipeline-drag` (7): real mouse steps between and within columns, order after a refresh, totals, reopen on drop, Late, Add deal, card click, rollback on a failed save
+    - `c4-pipeline-keyboard` (6)
+    - `c4-board-search` (2)
+  - **Results:** 203 pytest, 160 Vitest and 45 Playwright tests pass (`npm test`, about 4 minutes).
 
 ## Security notes
 

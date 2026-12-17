@@ -48,22 +48,22 @@ When a requirement is built or its test passes, update the Status column (`plann
 | R36 | Board and column totals update on move | P5 | `boardTotals.test.ts`; `c4-pipeline-drag.spec.ts` | proven |
 | R37 | One Add deal button, stage chosen, card at top | P5 | `c4-pipeline-drag.spec.ts` | proven |
 | R38 | Card click opens deal page | P5 | `c4-pipeline-drag.spec.ts` | proven |
-| R39 | KPI tiles | P2, P6 | `test_dashboard.py`; `c6-dashboard.spec.ts` | built |
-| R40 | Revenue line chart, 12 months | P2, P6 | `test_dashboard.py`; `c6-dashboard.spec.ts` | built |
-| R41 | Deals-won bar chart, 12 months | P2, P6 | `test_dashboard.py`; `c6-dashboard.spec.ts` | built |
-| R42 | Funnel from stage history, with caption | P2, P6 | `test_dashboard.py`; `c6-dashboard.spec.ts` | built |
-| R43 | Stacked pipeline bar linking to board | P6 | `c6-dashboard.spec.ts` | planned |
-| R44 | Overdue and upcoming follow-ups, Mark done | P2, P6 | `test_dashboard.py`; `followups.test.ts`; `c5-timeline.spec.ts` | built |
-| R45 | Recent activity, latest 10 | P2, P6 | `test_dashboard.py` | built |
-| R46 | Figures from current, non-deleted data | P2, P6 | `test_soft_delete_reads.py`; `c6-dashboard.spec.ts` | built |
+| R39 | KPI tiles | P2, P6 | `test_dashboard.py`; `c6-dashboard.spec.ts` | proven |
+| R40 | Revenue line chart, 12 months | P2, P6 | `test_dashboard.py`; `c6-dashboard.spec.ts` | proven |
+| R41 | Deals-won bar chart, 12 months | P2, P6 | `test_dashboard.py`; `c6-dashboard.spec.ts` | proven |
+| R42 | Funnel from stage history, with caption | P2, P6 | `test_dashboard.py`; `c6-dashboard.spec.ts` | proven |
+| R43 | Stacked pipeline bar linking to board | P6 | `c6-dashboard.spec.ts` | proven |
+| R44 | Overdue and upcoming follow-ups, Mark done | P2, P6 | `test_dashboard.py`; `followups.test.ts`; `c5-timeline.spec.ts`; `c6-dashboard.spec.ts` | proven |
+| R45 | Recent activity, latest 10 | P2, P6 | `test_dashboard.py`; `c6-dashboard.spec.ts` | proven |
+| R46 | Figures from current, non-deleted data | P2, P6 | `test_soft_delete_reads.py`; `c6-dashboard.spec.ts` | proven |
 | R47 | Full keyboard use, visible focus | P3, P7 | `c4-pipeline-keyboard.spec.ts`; P7 keyboard walk-through; checklist | built |
 | R48 | Visible labels, errors linked to fields | P3, P4 | form tests (label and `aria-describedby`) | proven |
 | R49 | Contrast 4.5:1 / 3:1 | P3, P7 | P7 contrast check of tokens, recorded in `STATUS.md` | built |
 | R50 | Dialog focus trap, Escape, focus return | P3 | `Dialog.test.tsx`; `ReopenDialog.test.tsx` | proven |
-| R51 | Chart summaries and "Show as table" | P6 | `c6-dashboard.spec.ts` | planned |
+| R51 | Chart summaries and "Show as table" | P6 | `dashboard.test.ts`; `c6-dashboard.spec.ts` | proven |
 | R52 | Sample data contents, relative dates | P1 | `test_seed.py` | proven |
 | R53 | `npm run seed:large` | P1 | `test_seed.py`; used by `c8-speed.spec.ts` | proven |
-| R54 | Dashboard search | P6 | `c6-dashboard.spec.ts` | planned |
+| R54 | Dashboard search | P6 | `dashboard.test.ts`; `c6-dashboard.spec.ts` | proven |
 | R55 | Board search with "n of m" | P5 | `boardTotals.test.ts`; `c4-board-search.spec.ts` | proven |
 
 ## Security (S)

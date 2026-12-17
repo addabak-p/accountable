@@ -74,3 +74,29 @@ test('a time typed in is sent as typed', async () => {
   await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
   expect(api.writes()[0].body).toMatchObject({ happened_at: '2026-12-09T16:45:00' })
 })
+
+test('from the dashboard, "Log it on" chooses a deal or a contact and is required', async () => {
+  const deals = [{ id: 9, name: 'Route planning', organization_name: 'Halden Logistics' }]
+  const contacts = [{ id: 9, name: 'Priya Nair', organization_name: 'Halden Logistics' }]
+  const answer = (c: { method: string; url: string; body: unknown }) => {
+    if (c.method === 'GET' && c.url === '/api/deals') return json(deals)
+    if (c.method === 'GET' && c.url === '/api/contacts') return json(contacts)
+    return saved(c)
+  }
+  const api = fakeApi(answer)
+  const user = userEvent.setup()
+  const onOpenChange = vi.fn()
+  renderWithApp(<ActivityForm open onOpenChange={onOpenChange} />)
+  await user.type(screen.getByLabelText('Description'), 'Called about the pilot')
+  await user.click(screen.getByRole('button', { name: 'Log activity' }))
+  expect(screen.getByLabelText('Log it on')).toHaveAccessibleDescription('Choose a deal or a contact')
+  expect(api.writes()).toEqual([])
+
+  // The contact and the deal share id 9: the picker keeps them apart.
+  await user.click(screen.getByLabelText('Log it on'))
+  await user.click(await screen.findByRole('option', { name: /Priya Nair/ }))
+  await user.click(screen.getByRole('button', { name: 'Log activity' }))
+  await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
+  expect(api.writes()[0]).toMatchObject({ body: { contact_id: 9, description: 'Called about the pilot' } })
+  expect((api.writes()[0]!.body as Record<string, unknown>).deal_id).toBeUndefined()
+})

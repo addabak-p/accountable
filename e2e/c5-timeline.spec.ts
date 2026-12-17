@@ -1,6 +1,6 @@
 // Criterion 5: log activities with follow-ups, see them with stage changes
-// newest first, mark them done (R29–R31, R14, R15). The dashboard's
-// follow-up lists are added in Phase 6.
+// newest first, mark them done (R29–R31, R14, R15), and follow-ups stay on
+// the dashboard until they're done (R44).
 import type { Page } from '@playwright/test'
 import { api, isoDay } from './api'
 import { expect, test } from './fixtures'
@@ -104,4 +104,30 @@ test("a deal's activities show on its main contact's timeline, labelled with the
   await page.goto(`/contacts/${contact.id}`)
   const item = timeline(page).getByRole('listitem').filter({ hasText: 'Logged on the deal' })
   await expect(item.getByRole('link', { name: 'Mona deal' })).toHaveAttribute('href', `/deals/${deal.id}`)
+})
+
+test('a follow-up shows on the dashboard until it is marked done (R44, concern 3)', async ({ page, request }) => {
+  const a = api(request)
+  const person = await a.contact({ name: 'Follow Upton' })
+  await a.activity({ contact_id: person.id, description: 'Chase the signed order', follow_up_date: isoDay(-2) })
+  await a.activity({ contact_id: person.id, description: 'Book the kickoff', follow_up_date: isoDay(7) })
+  await a.activity({ contact_id: person.id, description: 'Too far ahead', follow_up_date: isoDay(8) })
+
+  await page.goto('/')
+  // Scoped to the Follow-ups panel: Recent activity lists all three too.
+  const followUps = page.getByRole('region', { name: 'Follow-ups' })
+  const overdue = page.getByRole('list', { name: 'Overdue follow-ups' }).getByRole('listitem').filter({ hasText: 'Chase the signed order' })
+  await expect(overdue).toContainText('Overdue')
+  await expect(overdue.getByRole('link', { name: 'Follow Upton' })).toHaveAttribute('href', `/contacts/${person.id}`)
+  // Upcoming runs from today to 7 days from now.
+  await expect(page.getByRole('list', { name: 'Upcoming follow-ups' })).toContainText('Book the kickoff')
+  await expect(followUps.getByText('Too far ahead')).toHaveCount(0)
+
+  // Done on the contact's page: gone from the dashboard.
+  await overdue.getByRole('link', { name: 'Follow Upton' }).click()
+  await timeline(page).getByRole('listitem').filter({ hasText: 'Chase the signed order' }).getByRole('button', { name: 'Mark done' }).click()
+  await expect(timeline(page).getByRole('listitem').filter({ hasText: 'Chase the signed order' }).locator('.follow')).toHaveClass(/done/)
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Dashboard' }).click()
+  await expect(page.getByRole('list', { name: 'Upcoming follow-ups' })).toContainText('Book the kickoff')
+  await expect(followUps.getByText('Chase the signed order')).toHaveCount(0)
 })

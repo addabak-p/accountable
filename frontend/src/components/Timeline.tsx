@@ -85,7 +85,7 @@ export function Timeline({ entries, context, today = todayISO() }: { entries: Ti
 
 const clip = (text: string, max = 80) => (text.length > max ? `${text.slice(0, max - 1)}…` : text)
 
-function When({ at }: { at: string }) {
+export function When({ at }: { at: string }) {
   return (
     <time className="when" dateTime={at} title={formatDateTime(at)}>
       {relativeTime(at)}

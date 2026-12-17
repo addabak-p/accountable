@@ -57,6 +57,34 @@ To start again from the sample data, run `npm run seed` and type `yes` when aske
     - `c4-pipeline-keyboard` (6)
     - `c4-board-search` (2)
   - **Results:** 203 pytest, 160 Vitest and 45 Playwright tests pass (`npm test`, about 4 minutes).
+- 2026-12-17: Phase 6 (dashboard) done, matching mockup D.
+  - **Header:** the date in Instrument Serif, the search box, Log activity and Add deal.
+  - **KPI tiles:** revenue won this month (against last month), deals won this month, open pipeline (with the Late count) and expected revenue.
+  - **Charts** (Recharts): revenue won as a Cerulean line with a faint fill, and deals won per month as Marigold bars with this month in full color. Both have hover tooltips.
+  - **Funnel:** "n% of deals moved on" between steps, and its caption.
+  - **Open pipeline:** a stacked bar and a legend, both linking to the board.
+  - **Follow-ups:** Overdue and Upcoming lists, each item with Mark done and a link to its deal, contact or (for a deleted contact) organization.
+  - **Recent activity:** the latest 10 entries.
+  - Every figure comes from `GET /dashboard`. Any save refreshes it, so a won deal or a new follow-up shows straight away.
+  - **Charts (R51):** each chart panel has a text summary (for screen readers, linked to the chart) and a "Show as table" switch.
+  - **Search (R54):** runs in the browser on the deals, organizations and contacts lists.
+    - It matches names, organization names and emails, ignoring case.
+    - Results: Deals (up to 4), Organizations (3), Contacts (3), each with a context line. Names that start with the search come first.
+    - The match is highlighted. `/` focuses the box, the arrows move, Enter opens and Escape closes, and "Nothing matches “…”" shows when there are no results.
+    - It's a proper combobox for screen readers.
+  - **Log activity from the dashboard:** the activity form gets a required "Log it on" picker listing deals and contacts.
+  - **Chart contrast (R49):** the palette validator from the dataviz guidance flags the brand's stage colors:
+    - Sea Green, Marigold and Coral are under R49's 3:1 for chart marks.
+    - Coral and Marigold are hard to tell apart.
+    - The fix keeps the approved fills and adds a thin outline in the same hue darkened to 3:1, as an `edge` colour on each stage in `lib/stages.ts`. Every funnel row and pipeline segment also has its stage name and value next to it, with a table view.
+  - **Recharts setup:** Recharts needs a `react-is` that matches React 19. Testing-library's `pretty-format` pulled `react-is` 17 to the top of `node_modules`, and an npm `overrides` entry didn't take effect in the workspace. So `react-is@19` is a root devDependency, which leaves 17 nested under `pretty-format`.
+  - **Panel headings:** a `.panel h2` style was added (16px, as in the mockup). Record-page section headings used the browser default before and now match.
+  - **Tests:**
+    - `dashboard.test.ts` (7): search grouping, ranking and highlighting; chart summaries.
+    - `ActivityForm.test.tsx` (+1): the "Log it on" picker.
+    - `c6-dashboard.spec.ts` (6): KPI and month figures worked out independently from `/api/deals`; table views; funnel and pipeline against the API; winning a deal and logging a follow-up from the dashboard; search keys, grouping, no match and the deleted Jane Doe.
+    - `c5-timeline.spec.ts` (+1): a follow-up stays on the dashboard until it's marked done.
+  - **Results:** 203 pytest, 168 Vitest and 52 Playwright tests pass (`npm test`, about 3 minutes).
 
 ## Security notes
 

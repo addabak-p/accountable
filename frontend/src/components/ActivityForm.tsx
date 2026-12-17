@@ -1,15 +1,17 @@
 // Log or edit an activity (R31): type, description, happened at (default
-// now) and an optional follow-up date. It belongs to a contact or a deal.
+// now) and an optional follow-up date. It belongs to a contact or a deal: the
+// record page passes it in; from the dashboard, a "Log it on" picker asks.
 import { zodResolver } from '@hookform/resolvers/zod'
 import { format } from 'date-fns'
-import { useId } from 'react'
-import { useForm } from 'react-hook-form'
+import { useId, useMemo } from 'react'
+import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
-import { useSaveActivity } from '../api/hooks'
+import { useContacts, useDeals, useSaveActivity } from '../api/hooks'
 import type { ActivityInput, ActivityType } from '../api/types'
 import { applyApiErrors, LIMITS } from '../lib/forms'
 import { Dialog } from './Dialog'
-import { Field, FormButtons } from './Field'
+import { describedBy, errorId, Field, FormButtons } from './Field'
+import { SearchableSelect, type SelectOption } from './SearchableSelect'
 import { toast } from './Toast'
 
 export const ACTIVITY_TYPES: { key: ActivityType; name: string }[] = [
@@ -28,6 +30,8 @@ const schema = z.object({
   happened_at: z.string().min(1, 'Required'),
   follow_up_date: z.string(),
   done: z.boolean(),
+  /** What a dashboard activity is logged on: a deal id, or a contact id made negative. */
+  on: z.number().nullable(),
 })
 type Values = z.infer<typeof schema>
 
@@ -46,7 +50,7 @@ export interface EditableActivity {
 export interface ActivityFormProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  /** For a new activity: what it is logged on. */
+  /** For a new activity: what it is logged on. Leave it out to choose in the form. */
   target?: { contact_id: number } | { deal_id: number }
   activity?: EditableActivity | null
 }
@@ -70,6 +74,7 @@ function ActivityFormBody({ onOpenChange, target, activity }: ActivityFormProps)
     handleSubmit,
     setError,
     getFieldState,
+    control,
     formState: { errors },
   } = useForm<Values>({
     resolver: zodResolver(schema),
@@ -79,8 +84,10 @@ function ActivityFormBody({ onOpenChange, target, activity }: ActivityFormProps)
       happened_at: activity ? toLocalInput(activity.at) : format(new Date(), "yyyy-MM-dd'T'HH:mm"),
       follow_up_date: activity?.follow_up_date ?? '',
       done: activity?.done ?? false,
+      on: null,
     },
   })
+  const choosing = !activity && !target
 
   // The time field shows minutes only. If it wasn't changed, keep the exact time
   // (to the second): an edit, or a new activity logged at the server's "now",
@@ -91,7 +98,13 @@ function ActivityFormBody({ onOpenChange, target, activity }: ActivityFormProps)
   }
 
   const onSubmit = handleSubmit(async (values) => {
-    const link = activity ? { contact_id: activity.contact_id, deal_id: activity.deal_id } : target!
+    if (choosing && values.on === null) {
+      setError('on', { message: 'Choose a deal or a contact' })
+      return
+    }
+    const link = activity
+      ? { contact_id: activity.contact_id, deal_id: activity.deal_id }
+      : (target ?? (values.on! > 0 ? { deal_id: values.on! } : { contact_id: -values.on! }))
     const data: ActivityInput = {
       ...link,
       type: values.type,
@@ -106,6 +119,8 @@ function ActivityFormBody({ onOpenChange, target, activity }: ActivityFormProps)
       onOpenChange(false)
     } catch (error) {
       applyApiErrors(error, setError, {
+        contact_id: 'on',
+        deal_id: 'on',
         type: 'type',
         description: 'description',
         happened_at: 'happened_at',
@@ -117,6 +132,23 @@ function ActivityFormBody({ onOpenChange, target, activity }: ActivityFormProps)
 
   return (
     <form onSubmit={onSubmit} noValidate>
+      {choosing ? (
+        <div className="field">
+          <label htmlFor={`${id}-on`}>Log it on</label>
+          <Controller
+            control={control}
+            name="on"
+            render={({ field }) => (
+              <LinkPicker id={`${id}-on`} value={field.value} onChange={field.onChange} onBlur={field.onBlur} error={errors.on?.message} />
+            )}
+          />
+          {errors.on?.message ? (
+            <span className="error" id={errorId(`${id}-on`)}>
+              {errors.on.message}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
       <fieldset className="field type-choice">
         <legend className="label">Type</legend>
         <div className="segmented">
@@ -146,5 +178,43 @@ function ActivityFormBody({ onOpenChange, target, activity }: ActivityFormProps)
       ) : null}
       <FormButtons submitLabel={activity ? 'Save activity' : 'Log activity'} busy={save.isPending} onCancel={() => onOpenChange(false)} />
     </form>
+  )
+}
+
+/** Deals and contacts in one picker. Contacts get negative values so the two kinds of id can't collide. */
+function LinkPicker({
+  id,
+  value,
+  onChange,
+  onBlur,
+  error,
+}: {
+  id: string
+  value: number | null
+  onChange: (value: number | null) => void
+  onBlur: () => void
+  error?: string
+}) {
+  const deals = useDeals()
+  const contacts = useContacts()
+  const options = useMemo<SelectOption[]>(
+    () => [
+      ...(deals.data ?? []).map((d) => ({ value: d.id, label: d.name, hint: d.organization_name, group: 'Deals' })),
+      ...(contacts.data ?? []).map((c) => ({ value: -c.id, label: c.name, hint: c.organization_name, group: 'Contacts' })),
+    ],
+    [deals.data, contacts.data],
+  )
+  return (
+    <SearchableSelect
+      id={id}
+      value={value}
+      onChange={onChange}
+      onBlur={onBlur}
+      options={options}
+      placeholder="Choose a deal or a contact"
+      clearLabel="Clear the deal or contact"
+      invalid={Boolean(error)}
+      describedBy={describedBy(id, { error })}
+    />
   )
 }

@@ -46,5 +46,8 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
     setupFiles: ['./src/test-setup.ts'],
+    // Threads, not one process per file: on this Windows machine starting a
+    // process per file sometimes timed out ("Timeout waiting for worker").
+    pool: 'threads',
   },
 })

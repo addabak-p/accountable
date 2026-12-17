@@ -2,7 +2,7 @@
 // cached data when it settles: records link to each other (deleting an
 // organization changes contacts, deals and the dashboard), and a local API
 // answers quickly, so refreshing everything is simpler than tracking each link.
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { api, query } from './client'
 import type {
   Activity,
@@ -54,7 +54,12 @@ export const useOrganizationTimeline = (id: number) =>
   useQuery({ queryKey: keys.organizationTimeline(id), queryFn: () => api<TimelineEntry[]>(`/organizations/${id}/timeline`) })
 
 export const useContacts = (status?: ContactStatus | null) =>
-  useQuery({ queryKey: keys.contacts(status), queryFn: () => api<Contact[]>(`/contacts${query({ status })}`) })
+  useQuery({
+    queryKey: keys.contacts(status),
+    queryFn: () => api<Contact[]>(`/contacts${query({ status })}`),
+    // Keep the table (and its search box) on screen while another status loads.
+    placeholderData: keepPreviousData,
+  })
 
 export const useContact = (id: number) =>
   useQuery({ queryKey: keys.contact(id), queryFn: () => api<ContactDetail>(`/contacts/${id}`) })
@@ -87,6 +92,24 @@ export const fetchContactDuplicates = (email: string, excludeId?: number | null)
 
 // ---------- Writes ----------
 
+/**
+ * After a delete, refresh everything except the deleted record's own queries:
+ * asking for them again would only get a 404 while its page is still on screen.
+ */
+function useRemove(resource: 'organizations' | 'contacts' | 'deals' | 'activities') {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => api<void>(`/${resource}/${id}`, 'DELETE'),
+    onSettled: (_data, _error, id) =>
+      client.invalidateQueries({
+        predicate: (q) =>
+          !(q.queryKey[0] === resource && q.queryKey[1] === id) &&
+          // The open delete dialog's facts were asked for once; asking again would 404.
+          q.queryKey[0] !== 'delete-check',
+      }),
+  })
+}
+
 function useSave<TVars, TResult>(fn: (vars: TVars) => Promise<TResult>) {
   const client = useQueryClient()
   return useMutation({ mutationFn: fn, onSettled: () => refreshAll(client) })
@@ -97,14 +120,14 @@ export const useSaveOrganization = () =>
     id ? api<Organization>(`/organizations/${id}`, 'PUT', data) : api<Organization>('/organizations', 'POST', data),
   )
 
-export const useDeleteOrganization = () => useSave((id: number) => api<void>(`/organizations/${id}`, 'DELETE'))
+export const useDeleteOrganization = () => useRemove('organizations')
 
 export const useSaveContact = () =>
   useSave(({ id, data }: { id?: number; data: ContactInput }) =>
     id ? api<Contact>(`/contacts/${id}`, 'PUT', data) : api<Contact>('/contacts', 'POST', data),
   )
 
-export const useDeleteContact = () => useSave((id: number) => api<void>(`/contacts/${id}`, 'DELETE'))
+export const useDeleteContact = () => useRemove('contacts')
 
 export const useSaveDeal = () =>
   useSave(({ id, data }: { id?: number; data: DealInput }) =>
@@ -114,7 +137,7 @@ export const useSaveDeal = () =>
 export const useMoveDeal = () =>
   useSave(({ id, data }: { id: number; data: DealMoveInput }) => api<Deal>(`/deals/${id}/move`, 'POST', data))
 
-export const useDeleteDeal = () => useSave((id: number) => api<void>(`/deals/${id}`, 'DELETE'))
+export const useDeleteDeal = () => useRemove('deals')
 
 export const useSaveActivity = () =>
   useSave(({ id, data }: { id?: number; data: ActivityInput }) =>
@@ -123,4 +146,4 @@ export const useSaveActivity = () =>
 
 export const useMarkDone = () => useSave((id: number) => api<Activity>(`/activities/${id}/done`, 'POST'))
 
-export const useDeleteActivity = () => useSave((id: number) => api<void>(`/activities/${id}`, 'DELETE'))
+export const useDeleteActivity = () => useRemove('activities')

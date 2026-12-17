@@ -1,10 +1,14 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import type { Contact } from '../../api/types'
+import type { Contact, ContactStatus } from '../../api/types'
 import { useContacts } from '../../api/hooks'
 import { None, StatusBadge, statusName } from '../../components/Badge'
 import { columnHelper, DataTable, type DataColumn } from '../../components/DataTable'
+import { Icon } from '../../components/Icon'
 import { PageHeader } from '../../components/PageHeader'
+import { RowActions } from '../../components/RowActions'
+import { DeleteContactDialog, type DeleteTarget } from '../deletes/DeleteDialogs'
+import { ContactForm, STATUSES } from './ContactForm'
 import { QueryState } from '../../components/QueryState'
 
 const col = columnHelper<Contact>()
@@ -42,28 +46,61 @@ const columns: DataColumn<Contact>[] = [
   }),
 ]
 
+const NOUN = { one: 'contact', many: 'contacts' }
 const STATUS_ORDER = { lead: 0, qualified: 1, customer: 2 } as const
 
+/** R25: All, Lead, Qualified, Customer. A group of toggle buttons, one pressed at a time. */
+function StatusFilter({ value, onChange }: { value: ContactStatus | null; onChange: (v: ContactStatus | null) => void }) {
+  const options: { key: ContactStatus | null; label: string }[] = [
+    { key: null, label: 'All' },
+    ...STATUSES.map((s) => ({ key: s, label: statusName(s) })),
+  ]
+  return (
+    <div className="segmented filter" role="group" aria-label="Status">
+      {options.map((o) => (
+        <button key={o.label} type="button" aria-pressed={value === o.key} onClick={() => onChange(o.key)}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export function ContactsPage() {
-  const query = useContacts()
+  const [status, setStatus] = useState<ContactStatus | null>(null)
+  const query = useContacts(status)
   const navigate = useNavigate()
   const sort = useMemo(() => [{ id: 'name', desc: false }], [])
+  const [form, setForm] = useState<{ contact: Contact | null } | null>(null)
+  const [deleting, setDeleting] = useState<DeleteTarget | null>(null)
   return (
     <>
-      <PageHeader title="Contacts" />
+      <PageHeader
+        title="Contacts"
+        actions={
+          <button type="button" className="btn primary" onClick={() => setForm({ contact: null })}>
+            <Icon name="plus" size={16} />
+            Add contact
+          </button>
+        }
+      />
       <QueryState query={query}>
         {(rows) => (
           <DataTable
             data={rows}
             columns={columns}
             getRowId={(c) => String(c.id)}
-            noun={{ one: 'contact', many: 'contacts' }}
+            noun={NOUN}
             initialSort={sort}
             onRowClick={(c) => navigate(`/contacts/${c.id}`)}
-            emptyText="No contacts yet."
+            rowActions={(c) => <RowActions name={c.name} onEdit={() => setForm({ contact: c })} onDelete={() => setDeleting(c)} />}
+            emptyText={status ? `No contacts with the status ${statusName(status)}.` : 'No contacts yet. Add one to get started.'}
+            tools={<StatusFilter value={status} onChange={setStatus} />}
           />
         )}
       </QueryState>
+      <ContactForm open={form !== null} onOpenChange={(open) => !open && setForm(null)} contact={form?.contact} />
+      <DeleteContactDialog target={deleting} onClose={() => setDeleting(null)} />
     </>
   )
 }

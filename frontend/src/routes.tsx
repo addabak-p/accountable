@@ -1,12 +1,14 @@
 import type { RouteObject } from 'react-router-dom'
 import { AppShell } from './components/AppShell'
 import { NotFound } from './components/NotFound'
+import { ContactPage } from './features/contacts/ContactPage'
 import { ContactsPage } from './features/contacts/ContactsPage'
 import { DashboardPage } from './features/dashboard/DashboardPage'
+import { DealPage } from './features/deals/DealPage'
 import { DealsPage } from './features/deals/DealsPage'
+import { OrganizationPage } from './features/organizations/OrganizationPage'
 import { OrganizationsPage } from './features/organizations/OrganizationsPage'
 import { PipelinePage } from './features/pipeline/PipelinePage'
-import { ContactPage, DealPage, OrganizationPage } from './features/records/RecordPages'
 
 export const routes: RouteObject[] = [
   {

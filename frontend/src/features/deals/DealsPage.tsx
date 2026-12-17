@@ -1,10 +1,14 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { Deal } from '../../api/types'
 import { useDeals } from '../../api/hooks'
 import { LateBadge, None, StageLabel } from '../../components/Badge'
 import { columnHelper, DataTable, type DataColumn } from '../../components/DataTable'
+import { Icon } from '../../components/Icon'
 import { PageHeader } from '../../components/PageHeader'
+import { RowActions } from '../../components/RowActions'
+import { DeleteDealDialog, type DeleteTarget } from '../deletes/DeleteDialogs'
+import { DealForm } from './DealForm'
 import { QueryState } from '../../components/QueryState'
 import { expectedCents, formatDate, money } from '../../lib/format'
 import { STAGE_KEYS, stageName } from '../../lib/stages'
@@ -81,7 +85,7 @@ const columns: DataColumn<Deal>[] = [
     enableGlobalFilter: false,
     cell: (c) => {
       const { close_date, late } = c.row.original
-      if (!close_date) return <None />
+      if (!close_date) return <span className="none muted">No close date</span>
       return (
         <span className="date-cell">
           {late ? <LateBadge /> : null}
@@ -96,9 +100,19 @@ export function DealsPage() {
   const query = useDeals()
   const navigate = useNavigate()
   const sort = useMemo(() => [{ id: 'name', desc: false }], [])
+  const [form, setForm] = useState<{ deal: Deal | null } | null>(null)
+  const [deleting, setDeleting] = useState<DeleteTarget | null>(null)
   return (
     <>
-      <PageHeader title="Deals" />
+      <PageHeader
+        title="Deals"
+        actions={
+          <button type="button" className="btn primary" onClick={() => setForm({ deal: null })}>
+            <Icon name="plus" size={16} />
+            Add deal
+          </button>
+        }
+      />
       <QueryState query={query}>
         {(rows) => (
           <DataTable
@@ -108,10 +122,13 @@ export function DealsPage() {
             noun={{ one: 'deal', many: 'deals' }}
             initialSort={sort}
             onRowClick={(d) => navigate(`/deals/${d.id}`)}
-            emptyText="No deals yet."
+            rowActions={(d) => <RowActions name={d.name} onEdit={() => setForm({ deal: d })} onDelete={() => setDeleting(d)} />}
+            emptyText="No deals yet. Add one to get started."
           />
         )}
       </QueryState>
+      <DealForm open={form !== null} onOpenChange={(open) => !open && setForm(null)} deal={form?.deal} />
+      <DeleteDealDialog target={deleting} onClose={() => setDeleting(null)} />
     </>
   )
 }

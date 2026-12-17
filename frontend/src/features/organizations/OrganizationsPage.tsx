@@ -1,11 +1,15 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { OrganizationRow } from '../../api/types'
 import { useOrganizations } from '../../api/hooks'
 import { columnHelper, DataTable, type DataColumn } from '../../components/DataTable'
 import { PageHeader } from '../../components/PageHeader'
 import { QueryState } from '../../components/QueryState'
+import { Icon } from '../../components/Icon'
+import { RowActions } from '../../components/RowActions'
 import { WebsiteLink } from '../../components/WebsiteLink'
+import { DeleteOrganizationDialog, type DeleteTarget } from '../deletes/DeleteDialogs'
+import { OrganizationForm } from './OrganizationForm'
 
 const col = columnHelper<OrganizationRow>()
 
@@ -36,9 +40,19 @@ export function OrganizationsPage() {
   const query = useOrganizations()
   const navigate = useNavigate()
   const sort = useMemo(() => [{ id: 'name', desc: false }], [])
+  const [form, setForm] = useState<{ organization: OrganizationRow | null } | null>(null)
+  const [deleting, setDeleting] = useState<DeleteTarget | null>(null)
   return (
     <>
-      <PageHeader title="Organizations" />
+      <PageHeader
+        title="Organizations"
+        actions={
+          <button type="button" className="btn primary" onClick={() => setForm({ organization: null })}>
+            <Icon name="plus" size={16} />
+            Add organization
+          </button>
+        }
+      />
       <QueryState query={query}>
         {(rows) => (
           <DataTable
@@ -48,10 +62,13 @@ export function OrganizationsPage() {
             noun={{ one: 'organization', many: 'organizations' }}
             initialSort={sort}
             onRowClick={(o) => navigate(`/organizations/${o.id}`)}
-            emptyText="No organizations yet."
+            rowActions={(o) => <RowActions name={o.name} onEdit={() => setForm({ organization: o })} onDelete={() => setDeleting(o)} />}
+            emptyText="No organizations yet. Add one to get started."
           />
         )}
       </QueryState>
+      <OrganizationForm open={form !== null} onOpenChange={(open) => !open && setForm(null)} organization={form?.organization} />
+      <DeleteOrganizationDialog target={deleting} onClose={() => setDeleting(null)} />
     </>
   )
 }

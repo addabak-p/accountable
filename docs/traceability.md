@@ -10,18 +10,18 @@ When a requirement is built or its test passes, update the Status column (`plann
 
 | ID | Requirement | Phase | Proof | Status |
 |---|---|---|---|---|
-| R1 | `npm run dev` on Mac/Linux/Windows, opens on dashboard, offline | P0 | `c1-start.spec.ts`; checklist | built |
+| R1 | `npm run dev` on Mac/Linux/Windows, opens on dashboard, offline | P0 | `c1-start.spec.ts`; checklist | proven |
 | R2 | One SQLite file, changes survive refresh and restart | P1, P2 | `c2-crud.spec.ts` (refresh + restart) | proven |
 | R3 | `npm run seed` with `yes` prompt, `--yes`, auto-seed new DB | P1 | `test_seed.py`; `c2-crud.spec.ts` (reset) | proven |
 | R4 | Tests use their own DB | P0 | `conftest.py`, `e2e/fixtures.ts` use temp `ACCOUNTABLE_DB`; `test_seed.py` asserts `data/` untouched | proven |
-| R5 | Light mode, 1280px+, works at 1024px | P3 | checklist (screenshots at 1440 and 1024) | built |
-| R6 | Current desktop Chrome | P0 | all e2e run with Chrome channel (`playwright.config.ts`) | built |
+| R5 | Light mode, 1280px+, works at 1024px | P3 | checklist (screenshots at 1440 and 1024) | proven |
+| R6 | Current desktop Chrome | P0 | all e2e run with Chrome channel (`playwright.config.ts`) | proven |
 | R7 | Search/sort < 100 ms, board < 1 s, smooth drag at 5k/2k | P5, P7 | `c8-speed.spec.ts` | proven |
 | R8 | Required fields checked in form and API, message by field | P2, P4 | `test_validation.py`; form tests | proven |
 | R9 | Deal needs organization or main contact | P1, P2, P4 | `test_deals.py`; `DealForm.test.tsx` | proven |
 | R10 | Duplicate email / org name warns, can still save | P2, P4 | `test_organizations.py`, `test_contacts.py`; `c2-crud.spec.ts` | proven |
-| R11 | Stage probabilities, reset on stage change, manual kept | P2, P5 | `test_deals.py`; `c4-pipeline-drag.spec.ts` | built |
-| R12 | Late rule | P3 | `late.test.ts`; `c4-pipeline-drag.spec.ts` | built |
+| R11 | Stage probabilities, reset on stage change, manual kept | P2, P5 | `test_deals.py`; `c4-pipeline-drag.spec.ts` | proven |
+| R12 | Late rule | P3 | `late.test.ts`; `c4-pipeline-drag.spec.ts` | proven |
 | R13 | Won/Lost sets close date to today | P2 | `test_deals.py`; `c4-pipeline-drag.spec.ts` | proven |
 | R14 | Stage history on every change, create row, no edit/delete | P2, P4 | `test_deals.py`, `test_board_move.py` | proven |
 | R15 | Reopen dialog, optional new date, `409` if unconfirmed | P2, P4, P5 | `test_deals.py`; `ReopenDialog.test.tsx`; `c4-pipeline-keyboard.spec.ts`, `c4-pipeline-drag.spec.ts` | proven |
@@ -36,7 +36,7 @@ When a requirement is built or its test passes, update the Status column (`plann
 | R24 | Row click opens record page | P4 | `c3-links.spec.ts` | proven |
 | R25 | Contacts status filter | P2, P4 | `test_contacts.py`; `c3-links.spec.ts` | proven |
 | R26 | Late badge in Deals table | P4 | `c2-crud.spec.ts` | proven |
-| R27 | Table columns, "None" for empty links | P4 | `c2-crud.spec.ts`; checklist | built |
+| R27 | Table columns, "None" for empty links | P4 | `c2-crud.spec.ts`; checklist | proven |
 | R28 | Organization page and timeline | P2, P4 | `test_timelines.py`; `c3-links.spec.ts` | proven |
 | R29 | Contact page and timeline | P2, P4 | `test_timelines.py`; `c3-links.spec.ts` | proven |
 | R30 | Deal page, stage control, history table | P4 | `test_timelines.py`; `c5-timeline.spec.ts` | proven |
@@ -79,11 +79,11 @@ When a requirement is built or its test passes, update the Status column (`plann
 | S7 | SQLAlchemy Core with bound parameters, no raw SQL | P1, P2 | `test_security.py` scans `backend/app` for `text(` and `exec_driver_sql` | proven |
 | S8 | Pydantic lengths, ranges, unknown fields | P2 | `test_validation.py` | proven |
 | S9 | Errors don't leak details | P1 | `test_security.py` | proven |
-| S10 | DB file git-ignored | P0 | P8 `git check-ignore data/accountable.db` | built |
+| S10 | DB file git-ignored | P0 | P8 `git check-ignore data/accountable.db` | proven |
 | S11 | No internet traffic | P3, P7 | outside-request watcher in `e2e/fixtures.ts` (every spec) | proven |
 | S12 | Logs hold no record contents | P2 | `test_security.py` (captured logs after CRUD contain no names, emails or notes) | proven |
-| S13 | No secrets, `.env` ignored | P0 | P8 `git check-ignore .env` | built |
-| S14 | Deleted data on disk noted | P8 | note in `STATUS.md` (already present) | planned |
+| S13 | No secrets, `.env` ignored | P0 | P8 `git check-ignore .env` | proven |
+| S14 | Deleted data on disk noted | P8 | note in `STATUS.md` (already present) | proven |
 | S15 | Pinned versions, audits clean or noted | P0, P7 | `npm audit`, `uvx pip-audit` results in `STATUS.md` | proven |
 
 ## Concerns (decisions)

@@ -16,6 +16,7 @@ import { toast } from '../../components/Toast'
 import { expectedCents, formatDate, formatDateTime, money } from '../../lib/format'
 import { isOpenStage, STAGES, stageName, type StageKey } from '../../lib/stages'
 import { DeleteDealDialog } from '../deletes/DeleteDialogs'
+import { moveMessage } from '../pipeline/board'
 import { DealForm } from './DealForm'
 import { ReopenDialog, type ReopenRequest } from './ReopenDialog'
 
@@ -53,7 +54,7 @@ function StageControl({ deal }: { deal: Deal }) {
       id: deal.id,
       data: { stage, confirm_reopen: confirm ? true : undefined, new_close_date: confirm?.newCloseDate ?? null },
     })
-    toast.info(`Moved ${deal.name} from ${stageName(from)} to ${stageName(stage)}`)
+    toast.info(moveMessage(deal.name, from, stage))
   }
 
   function choose(stage: StageKey) {

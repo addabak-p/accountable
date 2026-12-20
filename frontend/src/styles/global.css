@@ -230,6 +230,7 @@ fieldset.field legend { padding: 0; margin-bottom: 6px; }
 
 /* Record pages */
 .facts { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0; }
+.sep { margin: 0 .4em; }
 .title-with-badge { display: inline-flex; align-items: center; gap: 12px; }
 .record { display: grid; grid-template-columns: minmax(320px, 2fr) 3fr; gap: 20px; align-items: start; }
 .record-left, .record-right { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
@@ -250,7 +251,8 @@ fieldset.field legend { padding: 0; margin-bottom: 6px; }
 .stage-control button:disabled { cursor: default; }
 table.history { width: 100%; border-collapse: collapse; font-size: 13px; }
 table.history th { text-align: left; color: var(--ink-muted); font-weight: 600; font-size: 12px; padding: 0 0 8px; }
-table.history td { padding: 7px 0; box-shadow: inset 0 1px 0 var(--line); }
+/* A border, not an inset shadow: at fractional positions the shadows left a hairline seam between cells. */
+table.history td { padding: 7px 0; border-top: 1px solid var(--line); }
 table.history .num { text-align: right; }
 
 /* Timeline */
@@ -343,7 +345,10 @@ table.history .num { text-align: right; }
 
 /* Dashboard (mockup D: the dashboard from A, with a search box) */
 .panel h2 { margin: 0; font-size: 16px; font-weight: 600; }
-.panel .head .head-side { display: flex; align-items: baseline; gap: 14px; }
+/* At 1024px the side notes wrap under the title instead of squeezing it (R5). */
+.panel .head { flex-wrap: wrap; row-gap: 4px; }
+.panel .head h2 { white-space: nowrap; }
+.panel .head .head-side { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
 .panel .head a { font-size: var(--size-small); font-weight: 500; }
 .link-btn {
   border: 0; background: transparent; padding: 0; font: 500 var(--size-small) var(--font-sans); color: var(--info-text); cursor: pointer;
@@ -383,13 +388,13 @@ table.history .num { text-align: right; }
 .stack { display: flex; height: 34px; border-radius: 8px; overflow: hidden; gap: 2px; margin: 10px 0 18px; }
 .stack .seg { display: block; min-width: 4px; }
 .stack .seg:focus-visible { outline-offset: -3px; outline-color: var(--ink); }
-.legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
+.legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 20px; }
 .legend .item { display: grid; grid-template-columns: 10px 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--wash); color: var(--ink); }
 .legend .item:hover { background: #EBF1F3; }
 .legend .sw { width: 10px; height: 10px; border-radius: 3px; }
 .legend .n { display: block; font-size: 14px; font-weight: 500; }
 .legend .c { display: block; font-size: 12px; color: var(--ink-muted); }
-.legend .v { font-size: var(--size-small); text-align: right; }
+.legend .v { font-size: var(--size-small); text-align: right; white-space: nowrap; }
 .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; }
 .li + .li { box-shadow: 0 -1px 0 var(--line); }

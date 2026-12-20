@@ -1,6 +1,7 @@
 // Record pages (spec 2.5): a header with the name, key facts and actions,
 // then details and linked records on the left and the timeline on the right.
 import type { ReactNode } from 'react'
+import { Sep } from './Sep'
 import { useParams } from 'react-router-dom'
 
 /** The record id from the address, or null if it isn't a whole number. */
@@ -53,7 +54,7 @@ export function Facts({ children }: { children: ReactNode[] }) {
     <span className="facts">
       {shown.map((c, i) => (
         <span key={i}>
-          {i > 0 ? <span aria-hidden="true"> · </span> : null}
+          {i > 0 ? <Sep /> : null}
           {c}
         </span>
       ))}

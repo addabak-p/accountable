@@ -26,7 +26,8 @@ export function createQueryClient() {
       queries: {
         // A missing or deleted record won't appear by asking again.
         retry: (count, error) => !(error instanceof ApiError && error.status >= 400 && error.status < 500) && count < 1,
-        refetchOnWindowFocus: false,
+        // refetchOnWindowFocus stays on (TanStack's default): each browser tab keeps its
+        // own data, so a board left open in another tab catches up when you come back to it.
       },
       mutations: { retry: false },
     },

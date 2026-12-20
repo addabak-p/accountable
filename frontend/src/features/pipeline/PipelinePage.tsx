@@ -69,7 +69,7 @@ function Pipeline({ query }: { query: UseQueryResult<Deal[]> }) {
   const [adding, setAdding] = useState(false)
   const [drag, setDrag] = useState<Drag | null>(null)
   const [reopen, setReopen] = useState<{ deal: Deal; data: DealMoveInput } | null>(null)
-  const [focus, setFocus] = useState<{ id: number; stage: StageKey } | null>(null)
+  const [focus, setFocus] = useState<{ id: number; stage: StageKey; scrollOnly?: boolean } | null>(null)
   const [announcement, setAnnouncement] = useState('')
 
   const searching = search.trim() !== ''
@@ -384,7 +384,8 @@ function Pipeline({ query }: { query: UseQueryResult<Deal[]> }) {
         )}
       </QueryState>
 
-      <DealForm open={adding} onOpenChange={setAdding} onSaved={(saved) => setFocus({ id: saved.id, stage: saved.stage })} />
+      {/* The new card is scrolled into view; focus goes back to Add deal as the dialog closes (R50). */}
+      <DealForm open={adding} onOpenChange={setAdding} onSaved={(saved) => setFocus({ id: saved.id, stage: saved.stage, scrollOnly: true })} />
       <ReopenDialog
         request={reopen ? { dealName: reopen.deal.name, from: reopen.deal.stage, to: reopen.data.stage } : null}
         returnFocusTo={reopenFocus}

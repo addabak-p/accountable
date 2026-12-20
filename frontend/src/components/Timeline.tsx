@@ -12,6 +12,7 @@ import { formatDateTime, relativeTime, shortDate } from '../lib/format'
 import { isOpenStage, stage, stageName } from '../lib/stages'
 import { ActivityForm, type EditableActivity } from './ActivityForm'
 import { OverdueBadge } from './Badge'
+import { Sep } from './Sep'
 import { ConfirmDialog } from './ConfirmDialog'
 import { EmptyState } from './EmptyState'
 import { Icon } from './Icon'
@@ -171,7 +172,7 @@ function ActivityItem({
           ))}
           {entry.follow_up_date ? (
             <span className={`follow ${state}`}>
-              {links.length ? ' · ' : null}
+              {links.length ? <Sep /> : null}
               {state === 'overdue' ? <OverdueBadge /> : null}
               {state === 'done' ? 'Follow-up done ' : 'Follow up '}
               <span className="mono">{shortDate(entry.follow_up_date, today)}</span>

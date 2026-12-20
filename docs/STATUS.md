@@ -12,6 +12,35 @@ To start again from the sample data, run `npm run seed` and type `yes` when aske
 
 `npm test` runs every test (backend, frontend and end to end) on a database of its own.
 
+## Criterion 9 checklist
+
+Use the app end to end in Chrome, the way a salesperson would. Keep the browser's console open (F12, Console tab): nothing red or yellow should appear. Start from the sample data (`npm run seed`, type `yes`). In the Agent and Owner columns, write ✓ when an item behaves as described, or a note when it doesn't.
+
+| # | Check | Agent (2026-12-17) | Owner |
+|---|---|---|---|
+| 1 | `npm run dev` starts; http://127.0.0.1:5173 opens on the dashboard, with sample data on every screen | ✓ | |
+| 2 | Every screen looks like mockup D (`docs/mockups/d-*.png`): Midnight rail, brand colors and fonts, nothing cut off or overlapping | ✓ | |
+| 3 | Organizations: add one with a bare website (it gets `https://`); an empty name says "Required"; "northwind traders" warns, with a link, and can still be saved | ✓ | |
+| 4 | Organizations: search, sort by each column, edit, delete; the delete dialog says what happens to its contacts and deals | ✓ | |
+| 5 | Contacts: add one with an organization and a status; a duplicate email warns; the All, Lead, Qualified and Customer filter | ✓ | |
+| 6 | Deals: adding with no organization and no contact says "Choose an organization or a main contact"; the organization's contacts are listed first; a past close date shows Late | ✓ | |
+| 7 | Record pages: an organization shows its contacts, deals and timeline; a contact shows its organization, deals and timeline; a deal shows details, the stage buttons, the timeline and the stage history | ✓ | |
+| 8 | Log activity on a contact and on a deal, with a follow-up; Mark done, Edit, Delete; the timeline is newest first and includes stage changes | ✓ | |
+| 9 | Deal page: Won sets today's close date; going back to an open stage asks first, with an optional new date, and Cancel changes nothing | ✓ | |
+| 10 | Pipeline: drag a card with the mouse to another column and within a column; it stays put after a refresh; the column and header totals change at once | ✓ | |
+| 11 | Pipeline: keyboard (Space, arrows, Space; Escape cancels) and the ⋯ Move to… menu; dropping a Won or Lost card on an open column asks first | ✓ | |
+| 12 | Pipeline: search shows "n of m" counts and "No matching deals"; Add deal puts the card at the top of the chosen stage; Late cards stand out; clicking a card opens the deal | ✓ | |
+| 13 | Deals table shows the new stage and probability after a move | ✓ | |
+| 14 | Dashboard: winning a deal changes the KPIs and charts; a new follow-up shows under Upcoming or Overdue until it's marked done | ✓ | |
+| 15 | Dashboard: `/` focuses search; results are grouped and highlighted; arrows, Enter and Escape work; each chart's "Show as table" | ✓ | |
+| 16 | Keyboard only: Tab reaches everything with a visible ring; "Skip to content" comes first; dialogs close with Escape and give focus back | ✓ | |
+| 17 | At 1024px wide every screen still works (tables scroll sideways inside their panel) | ✓ | |
+| 18 | A refresh, and stopping and restarting `npm run dev`, keep every change | ✓ (a second server process on the same file showed the changes) | |
+| 19 | `npm run seed`: answering "no" changes nothing; "yes" brings back the sample data | ✓ | |
+| 20 | `npm run seed:large`: search, sort and the board still respond instantly (then `npm run seed` to go back) | ✓ (measured in `c8-speed.spec.ts`) | |
+| 21 | From another computer on the same network, http://[this computer's address]:5173 does not open | Listening addresses checked: 127.0.0.1 only. Needs a second computer | |
+| 22 | `git check-ignore data/accountable.db .env` lists both | ✓ | |
+
 ## Progress
 
 - 2026-12-13: `docs/intent.md` updated after a second interview: soft delete (nothing is permanently deleted), new delete rules, optional organization on contacts and deals (a deal needs a contact or an organization), an organization timeline, a deal stage history (audit trail), reopening Won/Lost deals, duplicate warnings and owner sign-off.
@@ -118,6 +147,27 @@ To start again from the sample data, run `npm run seed` and type `yes` when aske
   - **Decision (project owner, 2026-12-17):** the development CSP won't allow `blob:` workers (`worker-src 'self' blob:` was proposed and declined).
     - **Known effect:** if the dev server stops or the computer sleeps while the app is open, Vite's reconnect worker is blocked and the console shows a CSP error. Refresh the page once the server is back.
     - The production CSP is unaffected.
+- 2026-12-17: Phase 8 agent pass done. The checklist above is ready for the project owner.
+  - **How:** every section and action, driven in Chrome through Playwright MCP on a scratch copy of the sample data (the user's `data/accountable.db` was not touched). Each screen was screenshotted and compared with mockup D at 1440px and 1024px. The console was read throughout: nothing but React's development-mode "Download the React DevTools" notice.
+  - **Fixed:**
+    - **Separators:** the "·" between facts (record page headers, timeline follow-ups) lost the space before it, as in "Operations director· Halden Logistics". The text " · " sat at the edge of a flex item, where spaces are dropped. A `Sep` component now spaces the dot with CSS margins.
+    - **Stage history table:** a hairline vertical seam ran between its cells. The inset box-shadow used for row lines was antialiased at fractional cell edges. Row lines are borders now.
+    - **Toast wording:** a reopen from the deal page's stage control said "Moved X from Won to …", where the board says "Reopened X from Won to …". Both now use the board's `moveMessage`.
+    - **Focus after Add deal on the board:** focus sometimes went to the new card and sometimes back to Add deal, depending on which ran last (the board's focus, or the dialog's focus return). R50 says dialogs return focus to their button, so the board now only scrolls the new card into view. The e2e test was changed to match R50.
+    - **1024px dashboard:** the "Deals won" header squeezed its title, and in the Open pipeline legend "US$52,500" spilled out of its box. Panel headers now wrap, and the legend fits as many 200px columns as there's room for (two at 1440, one at 1024).
+  - **Investigated, not a bug:** a dragged card sometimes landed three places below the drop line in this pass. Logging pointer events showed it happens only when a Playwright screenshot is taken mid-drag. Chrome then fires a phantom `pointermove` at a far-off point (503, 764) while the mouse is still at (525, 416), and the board follows it. Without screenshots, 5 of 5 drags landed exactly. Don't take screenshots mid-drag when testing the board.
+  - **For the owner to judge (left as they are):**
+    - Recent activity shows the deal but not the person for activities logged on a deal ("Annual support plan", where the mockup shows "Chloe Martin · Annual support plan"). The API doesn't send a contact for those.
+    - Table columns change width when a search narrows the rows (automatic table layout).
+    - The development CSP blocks Vite's reconnect worker (decided in Phase 7).
+  - **Results:** 205 pytest, 216 Vitest and 68 Playwright tests pass (`npm test`, about 3 minutes), all in one run.
+- 2026-12-19: Bug from the owner's pass: after a late deal's close date was moved into the future, the pipeline still showed the old Late count (4).
+  - **Reproduced:** only with the pipeline left open in another tab. Editing on the deal page or in the Deals table and then going to the pipeline in the same tab always updated it (5 → 4 → 3, matching the server). With the board open in tab 1 and the edit made in tab 2, tab 1 kept the old count after switching back.
+  - **Root cause:** each tab keeps its own copy of the data. Every save refreshes the tab it was made in, but other tabs only catch up when they fetch again. TanStack Query does that when a tab becomes visible, but Phase 3 had turned it off (`refetchOnWindowFocus: false` in `frontend/src/api/queryClient.ts`), with no recorded reason.
+  - **Fix:** that line is removed, so TanStack's default applies and a tab refetches when you come back to it.
+  - **Proof (A/B):** with tab switches played as the browser fires them, the old setting left tab 1 at 5 while the server had 4; the fix brought it to 4. Playwright keeps every tab "visible", so the test fires the `visibilitychange` events itself.
+  - **Test:** `c4-pipeline-drag.spec.ts` gained "a board left open in another tab catches up when you come back to it".
+  - **Results:** 205 pytest, 216 Vitest and 69 Playwright tests pass (`npm test`).
 
 ## Security notes
 

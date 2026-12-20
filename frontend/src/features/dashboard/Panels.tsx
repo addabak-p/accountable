@@ -7,6 +7,7 @@ import type { ActivityEntry, Dashboard, TimelineEntry } from '../../api/types'
 import { Badge, OverdueBadge } from '../../components/Badge'
 import { EmptyState } from '../../components/EmptyState'
 import { Icon } from '../../components/Icon'
+import { Sep } from '../../components/Sep'
 import { stageChangeText, When } from '../../components/Timeline'
 import { toast } from '../../components/Toast'
 import { addDaysISO, type ISODate } from '../../lib/dates'
@@ -47,7 +48,7 @@ export function KpiTiles({ data }: { data: Dashboard }) {
         <b className="mono">{k.open_deal_count}</b> open {k.open_deal_count === 1 ? 'deal' : 'deals'}
         {k.late_count ? (
           <>
-            {' · '}
+            <Sep />
             <Badge tone="alert">{k.late_count} Late</Badge>
           </>
         ) : null}

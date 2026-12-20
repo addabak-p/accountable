@@ -33,8 +33,8 @@ export interface BoardColumnProps extends Pick<DealCardProps, 'onKeyDown' | 'onO
   /** Where the moving card would land in this column, counted without it; null when it isn't over this column. */
   dropIndex: number | null
   handles: ColumnHandles
-  /** A card to scroll to and focus, once it shows in this column. */
-  focus: { id: number; stage: StageKey } | null
+  /** A card to scroll to and focus, once it shows in this column. `scrollOnly` leaves focus where it is. */
+  focus: { id: number; stage: StageKey; scrollOnly?: boolean } | null
   onFocused: () => void
 }
 
@@ -93,7 +93,7 @@ export function BoardColumn(props: BoardColumnProps) {
     const attempt = () => {
       const card = list.current?.querySelector<HTMLElement>(`[data-card-id="${focus.id}"]`)
       if (card) {
-        card.focus({ preventScroll: true })
+        if (!focus.scrollOnly) card.focus({ preventScroll: true })
         onFocused()
       } else if (tries++ < 10) frame = requestAnimationFrame(attempt)
     }

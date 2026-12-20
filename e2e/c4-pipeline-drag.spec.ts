@@ -140,7 +140,9 @@ test('late cards are marked, and Add deal puts the new card at the top of its st
   await expect(dialog).toBeHidden()
 
   expect((await cardNames(page, 'negotiation'))[0]).toBe('Board new deal')
-  await expect(card(page, 'Board new deal')).toBeFocused()
+  await expect(card(page, 'Board new deal')).toBeInViewport()
+  // R50: the dialog gives focus back to the button that opened it.
+  await expect(page.getByRole('button', { name: 'Add deal' })).toBeFocused()
 })
 
 test('clicking a card opens the deal page (R38)', async ({ page, request }) => {
@@ -176,4 +178,37 @@ test.describe('when saving fails', () => {
     await expect(column(page, 'qualified').getByRole('article', { name: /^Rollback deal,/ })).toHaveCount(0)
     expect((await a.get<DealRow>(`/deals/${deal.id}`)).stage).toBe('new')
   })
+})
+
+test('a board left open in another tab catches up when you come back to it (R12, R36)', async ({ page, context, request }) => {
+  const a = api(request)
+  const org = await a.organization({ name: 'Two Tabs Co' })
+  const deal = await a.deal({ name: 'Tab late deal', organization_id: org.id, stage: 'proposal', close_date: isoDay(-5) })
+  const lateCount = (await a.get<DealRow[]>('/deals')).filter((d) => d.late).length
+
+  // Playwright keeps every tab "visible", so play the events a real tab switch fires.
+  const tabSwitch = (state: 'hidden' | 'visible') =>
+    page.evaluate((s) => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => s })
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => s === 'hidden' })
+      document.dispatchEvent(new Event('visibilitychange', { bubbles: true }))
+    }, state)
+
+  await page.goto('/pipeline')
+  await expect(page.locator('.chip')).toHaveText(`Late${lateCount} deals past their close date`)
+  await tabSwitch('hidden')
+
+  // In a second tab, move the close date into the future.
+  const other = await context.newPage()
+  await other.goto(`/deals/${deal.id}`)
+  await other.getByRole('button', { name: 'Edit deal' }).click()
+  await other.getByRole('dialog').getByLabel('Close date (optional)').fill(isoDay(30))
+  await other.getByRole('dialog').getByRole('button', { name: /Save/ }).click()
+  await expect(other.getByRole('dialog')).toBeHidden()
+  await other.close()
+
+  await page.bringToFront()
+  await tabSwitch('visible')
+  await expect(page.locator('.chip')).toHaveText(`Late${lateCount - 1} deals past their close date`)
+  await expect(card(page, 'Tab late deal').getByText('Late', { exact: true })).toHaveCount(0)
 })

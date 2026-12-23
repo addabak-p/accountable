@@ -146,7 +146,7 @@ test('editing a Won deal back to an open stage asks first; Cancel sends nothing 
   expect(screen.getByLabelText('Probability (%)')).toHaveValue('20') // follows the stage (R11)
   await user.click(screen.getByRole('button', { name: 'Save deal' }))
   const dialog = await screen.findByRole('dialog', { name: 'Reopen Annual support plan?' })
-  expect(dialog).toHaveAccessibleDescription('It will move from Won to Proposal and its close date will be cleared.')
+  expect(dialog).toHaveAccessibleDescription('It will move from Won to Proposal, and its close date will be cleared.')
   await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
   await waitFor(() => expect(screen.queryByRole('dialog', { name: /Reopen/ })).not.toBeInTheDocument())
   expect(api.writes()).toHaveLength(1)

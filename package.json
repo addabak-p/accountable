@@ -11,7 +11,7 @@
     "dev:web": "npm run dev -w frontend",
     "seed": "uv run python -m backend.app.seed",
     "seed:large": "uv run python -m backend.app.seed --large",
-    "test": "npm run test:backend && npm run test:frontend && npm run test:e2e",
+    "test": "node scripts/test-all.mjs",
     "test:backend": "uv run pytest",
     "test:frontend": "npm run test -w frontend",
     "test:e2e": "playwright test"

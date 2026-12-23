@@ -278,7 +278,8 @@ table.history .num { text-align: right; }
 .follow.done, .follow.later { color: var(--ink-muted); }
 
 /* Pipeline board (mockup D: the board from B, the header and search from A) */
-.board-page { height: calc(100vh - 66px); min-height: 520px; display: flex; flex-direction: column; }
+/* As in mockup D: the board runs to 20px above the window's bottom edge (main keeps 40px). */
+.board-page { height: calc(100vh - 46px); margin-bottom: -20px; min-height: 520px; display: flex; flex-direction: column; }
 .summary { display: flex; gap: 28px; align-items: center; }
 .summary .s .l { font-size: 12px; color: var(--ink-muted); }
 .summary .s .v { font-size: 20px; font-weight: 500; }
@@ -364,6 +365,7 @@ table.history .num { text-align: right; }
 .kpi .value { font-size: 28px; font-weight: 500; margin: 8px 0 6px; }
 .kpi .cmp { font-size: var(--size-small); color: var(--ink-muted); display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .kpi .cmp b { font-weight: 600; color: var(--ink); }
+.kpi .cmp .sep { margin: 0; } /* the row's 4px gap already spaces it, as in the mockup */
 .chart { margin: 0; }
 .chart-tip {
   background: var(--ink); color: #fff; border-radius: 8px; padding: 6px 10px; font-size: 12px; box-shadow: var(--lift);
@@ -410,10 +412,10 @@ table.history .num { text-align: right; }
 /* Dashboard search (R54) */
 .global-search { width: 340px; }
 .global-search input { min-width: 0; }
-.global-search .clear { border: 0; background: transparent; color: var(--ink-muted); display: grid; place-items: center; padding: 2px; border-radius: 4px; cursor: pointer; }
+.global-search .clear { border: 0; background: transparent; color: var(--ink); display: grid; place-items: center; padding: 2px; border-radius: 4px; cursor: pointer; }
 .global-search .clear:hover { color: var(--ink); }
 .results {
-  position: absolute; top: 46px; right: 0; width: 440px; background: var(--panel); border-radius: 12px; box-shadow: var(--lift);
+  position: absolute; top: 46px; left: 0; width: 440px; background: var(--panel); border-radius: 12px; box-shadow: var(--lift);
   padding: 8px; z-index: 50; display: none; color: var(--ink);
 }
 .results.open { display: block; }

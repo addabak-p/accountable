@@ -105,7 +105,7 @@ test('reopening from the keyboard asks first; Cancel restores the card and focus
   await page.keyboard.press('Space')
   const dialog = page.getByRole('dialog', { name: 'Reopen Closed one?' })
   await expect(dialog).toBeVisible()
-  await expect(dialog).toContainText('It will move from Won to Negotiation and its close date will be cleared.')
+  await expect(dialog).toContainText('It will move from Won to Negotiation, and its close date will be cleared.')
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
   await expect(column(page, 'won').getByRole('article', { name: /^Closed one,/ })).toBeFocused()

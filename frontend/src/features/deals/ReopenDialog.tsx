@@ -33,7 +33,7 @@ export function ReopenDialog({ request, onConfirm, onCancel, returnFocusTo }: Re
       title={shown ? `Reopen ${shown.dealName}?` : 'Reopen deal?'}
       description={
         shown
-          ? `It will move from ${stageName(shown.from)} to ${stageName(shown.to)} and its close date will be cleared.`
+          ? `It will move from ${stageName(shown.from)} to ${stageName(shown.to)}, and its close date will be cleared.`
           : undefined
       }
       returnFocusTo={returnFocusTo}
@@ -66,7 +66,7 @@ function ReopenBody({ onConfirm }: { onConfirm: ReopenDialogProps['onConfirm'] }
         </label>
         <input id={`${id}-date`} className="mono" type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-describedby={`${id}-help`} />
         <span className="help" id={`${id}-help`}>
-          Leave it empty if there is no date yet. You can set it later.
+          Leave it empty and the deal shows “No close date”.
         </span>
       </div>
       <div className="btns">

@@ -2,7 +2,7 @@
 // (R39), the funnel (R42), the open pipeline bar (R43), follow-ups (R44) and
 // recent activity (R45).
 import { Link } from 'react-router-dom'
-import { useMarkDone } from '../../api/hooks'
+import { useDeals, useMarkDone } from '../../api/hooks'
 import type { ActivityEntry, Dashboard, TimelineEntry } from '../../api/types'
 import { Badge, OverdueBadge } from '../../components/Badge'
 import { EmptyState } from '../../components/EmptyState'
@@ -258,7 +258,7 @@ export function FollowUpsPanel({ followUps, today }: { followUps: Dashboard['fol
 
 // ---------- Recent activity (R45) ----------
 
-function RecentItem({ entry }: { entry: TimelineEntry }) {
+function RecentItem({ entry, dealContacts }: { entry: TimelineEntry; dealContacts: Map<number, string> }) {
   if (entry.kind === 'stage') {
     return (
       <li className="li">
@@ -281,7 +281,14 @@ function RecentItem({ entry }: { entry: TimelineEntry }) {
     )
   }
   const on = onLink(entry)
-  const who = entry.deal && entry.contact ? (entry.contact.deleted ? `${entry.contact.name}, deleted` : entry.contact.name) : null
+  // Who it was with: its own contact, or for an activity logged on a deal, the deal's main contact (concern 13).
+  const who = entry.deal
+    ? entry.contact
+      ? entry.contact.deleted
+        ? `${entry.contact.name}, deleted`
+        : entry.contact.name
+      : (dealContacts.get(entry.deal.id) ?? null)
+    : null
   return (
     <li className="li">
       <span className="ico" aria-hidden="true">
@@ -302,6 +309,9 @@ function RecentItem({ entry }: { entry: TimelineEntry }) {
 }
 
 export function RecentPanel({ recent }: { recent: Dashboard['recent'] }) {
+  // The deals list is already loaded for the search box; it gives each deal's main contact.
+  const deals = useDeals()
+  const dealContacts = new Map((deals.data ?? []).flatMap((d) => (d.main_contact_name ? [[d.id, d.main_contact_name] as const] : [])))
   return (
     <section className="panel" aria-labelledby="recent-title">
       <div className="head">
@@ -313,7 +323,7 @@ export function RecentPanel({ recent }: { recent: Dashboard['recent'] }) {
       ) : (
         <ul className="list">
           {recent.map((e) => (
-            <RecentItem key={`${e.kind}-${e.id}`} entry={e} />
+            <RecentItem key={`${e.kind}-${e.id}`} entry={e} dealContacts={dealContacts} />
           ))}
         </ul>
       )}

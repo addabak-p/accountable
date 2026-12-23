@@ -10,7 +10,7 @@ The app keeps its data in `data/accountable.db`. On first start it fills a new d
 
 To start again from the sample data, run `npm run seed` and type `yes` when asked. It replaces every record. `npm run seed -- --yes` skips the question, and `npm run seed:large` loads 5,000 contacts and 2,000 deals for speed testing.
 
-`npm test` runs every test (backend, frontend and end to end) on a database of its own.
+`npm test` runs every test (backend pytest, frontend Vitest and end-to-end Playwright) on a database of its own. It runs all three suites even when one fails, prints a PASS/FAIL summary and exits non-zero if any failed.
 
 ## Criterion 9 checklist
 
@@ -157,7 +157,7 @@ Use the app end to end in Chrome, the way a salesperson would. Keep the browser'
     - **1024px dashboard:** the "Deals won" header squeezed its title, and in the Open pipeline legend "US$52,500" spilled out of its box. Panel headers now wrap, and the legend fits as many 200px columns as there's room for (two at 1440, one at 1024).
   - **Investigated, not a bug:** a dragged card sometimes landed three places below the drop line in this pass. Logging pointer events showed it happens only when a Playwright screenshot is taken mid-drag. Chrome then fires a phantom `pointermove` at a far-off point (503, 764) while the mouse is still at (525, 416), and the board follows it. Without screenshots, 5 of 5 drags landed exactly. Don't take screenshots mid-drag when testing the board.
   - **For the owner to judge (left as they are):**
-    - Recent activity shows the deal but not the person for activities logged on a deal ("Annual support plan", where the mockup shows "Chloe Martin · Annual support plan"). The API doesn't send a contact for those.
+    - ~~Recent activity shows the deal but not the person for activities logged on a deal.~~ Fixed on 2026-12-23 (below).
     - Table columns change width when a search narrows the rows (automatic table layout).
     - The development CSP blocks Vite's reconnect worker (decided in Phase 7).
   - **Results:** 205 pytest, 216 Vitest and 68 Playwright tests pass (`npm test`, about 3 minutes), all in one run.
@@ -168,6 +168,25 @@ Use the app end to end in Chrome, the way a salesperson would. Keep the browser'
   - **Proof (A/B):** with tab switches played as the browser fires them, the old setting left tab 1 at 5 while the server had 4; the fix brought it to 4. Playwright keeps every tab "visible", so the test fires the `visibilitychange` events itself.
   - **Test:** `c4-pipeline-drag.spec.ts` gained "a board left open in another tab catches up when you come back to it".
   - **Results:** 205 pytest, 216 Vitest and 69 Playwright tests pass (`npm test`).
+- 2026-12-22: `npm test` made reliable as the single check (and added to `AGENTS.md` under Testing).
+  - **Before:** it chained the suites with `&&`, so a backend failure meant the frontend and end-to-end tests never ran. A leftover `test.only` would have made Playwright, and Vitest outside CI, run just that test and report success.
+  - **Now:** `scripts/test-all.mjs` runs pytest, Vitest and Playwright in turn, always all three, prints a summary and exits 1 if any failed. Playwright has `forbidOnly: true` and Vitest `allowOnly: false`.
+  - **Proven with three temporary probes** (since deleted): a failing backend test, a Vitest `test.only` and a Playwright `test.only`. All three suites still ran, all three were reported FAIL, and `npm test` exited 1.
+  - **Results:** the clean run passed, with exit code 0: 205 pytest, 216 Vitest and 69 Playwright tests.
+- 2026-12-23: The app compared with mockup D in Playwright, at 1440px: the dashboard, the dashboard search, the pipeline and the reopen dialog, each next to its mockup PNG.
+  - **Fixed:**
+    - **Recent activity:** activities logged on a deal now show the deal's main contact before the deal ("Hannah Weiss · Network upgrade"), from the deals list the dashboard already loads (concern 13).
+    - **Search results:** the panel lines up with the left edge of the search box, as in the mockup, and the clear "×" is Midnight.
+    - **Open pipeline KPI tile:** the "·" before the Late badge has the mockup's spacing.
+    - **Reopen dialog:** the mockup's wording: "It will move from Won to Proposal, and its close date will be cleared." and the help text "Leave it empty and the deal shows “No close date”."
+    - **Board height:** the board now ends 20px above the window's bottom edge, as in the mockup.
+  - **Different on purpose:**
+    - **Contrast (R49, Phase 7):** darker Raspberry badges and a darker Reopen button; thin same-hue outlines on chart marks; white chips behind the funnel labels.
+    - **"Show as table" (R51)** on every chart.
+    - **Visible focus (R47):** a Cerulean ring around the focused search box and on the highlighted result.
+    - **"Latest 10" in place of "Show all":** there's no page listing all activity.
+    - **Figures, dates and the order of some items** come from today's sample data.
+  - **Results:** `npm test` passes, with exit code 0: 205 pytest, 216 Vitest and 69 Playwright tests.
 
 ## Security notes
 

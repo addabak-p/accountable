@@ -33,7 +33,7 @@ test('the dialog says what will happen, in the words of R15', async () => {
   render(<Harness onConfirm={vi.fn()} />)
   await user.click(screen.getByRole('button', { name: 'Move to Proposal' }))
   const dialog = screen.getByRole('dialog', { name: 'Reopen Acme Rollout?' })
-  expect(dialog).toHaveAccessibleDescription('It will move from Won to Proposal and its close date will be cleared.')
+  expect(dialog).toHaveAccessibleDescription('It will move from Won to Proposal, and its close date will be cleared.')
   expect(screen.getByLabelText('New expected close date (optional)')).toHaveValue('')
   expect(screen.getByRole('button', { name: 'Reopen deal' })).toBeVisible()
   expect(screen.getByRole('button', { name: 'Cancel' })).toBeVisible()

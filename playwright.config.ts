@@ -13,6 +13,8 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
+  // A leftover test.only would quietly skip every other test: fail instead.
+  forbidOnly: true,
   reporter: [['list']],
   timeout: 60_000,
   use: {

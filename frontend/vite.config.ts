@@ -45,6 +45,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
+    // A leftover test.only would quietly skip every other test: fail instead.
+    allowOnly: false,
     setupFiles: ['./src/test-setup.ts'],
     // Threads, not one process per file: on this Windows machine starting a
     // process per file sometimes timed out ("Timeout waiting for worker").

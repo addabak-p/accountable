@@ -80,7 +80,7 @@ test('reopening from the stage control asks first; Cancel changes nothing and re
   const stages = page.getByRole('group', { name: 'Stage' })
   await stages.getByRole('button', { name: 'Proposal' }).click()
   await expect(dialog(page).getByRole('heading', { name: 'Reopen Reopen deal?' })).toBeVisible()
-  await expect(dialog(page)).toContainText('It will move from Won to Proposal and its close date will be cleared.')
+  await expect(dialog(page)).toContainText('It will move from Won to Proposal, and its close date will be cleared.')
   await dialog(page).getByRole('button', { name: 'Cancel' }).click()
   await expect(dialog(page)).toBeHidden()
   await expect(stages.getByRole('button', { name: 'Won' })).toHaveAttribute('aria-pressed', 'true')

@@ -86,3 +86,44 @@ test("the API's field errors show next to their fields (R8)", async () => {
   await waitFor(() => expect(screen.getByLabelText('Industry (optional)')).toHaveAccessibleDescription('Use 200 characters or fewer'))
   expect(onOpenChange).not.toHaveBeenCalledWith(false)
 })
+
+const DUPLICATE = (c: Call) => (c.url === '/api/organizations/duplicates?name=northwind+traders' ? json([NORTHWIND]) : undefined)
+const WARNING = 'An organization called Northwind Traders already exists.'
+
+test.each(['Enter', 'click'])('saving straight from the name field (%s) stops once to show the duplicate warning (R10)', async (how) => {
+  const { api, user, onOpenChange } = setup([DUPLICATE])
+  const name = screen.getByLabelText('Name')
+  await user.type(name, 'northwind traders')
+  if (how === 'Enter') await user.keyboard('{Enter}')
+  else await user.click(screen.getByRole('button', { name: 'Add organization' }))
+  const again = await screen.findByRole('button', { name: 'Save anyway' })
+  expect(name).toHaveAccessibleDescription(WARNING)
+  expect(name).toHaveFocus()
+  expect(api.writes()).toEqual([])
+  expect(onOpenChange).not.toHaveBeenCalled()
+
+  if (how === 'Enter') await user.keyboard('{Enter}')
+  else await user.click(again)
+  await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
+  expect(api.writes()).toHaveLength(1)
+})
+
+test('changing the name after the warning clears it, and the new name is checked again (R10)', async () => {
+  const { api, user, onOpenChange } = setup([DUPLICATE])
+  const name = screen.getByLabelText('Name')
+  await user.type(name, 'northwind traders{Enter}')
+  await screen.findByRole('button', { name: 'Save anyway' })
+  await user.type(name, ' 2')
+  expect(name).not.toHaveAccessibleDescription(WARNING)
+  await user.click(screen.getByRole('button', { name: 'Add organization' }))
+  await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
+  expect(api.calls.map((c) => c.url)).toContain('/api/organizations/duplicates?name=northwind+traders+2')
+  expect(api.writes()).toHaveLength(1)
+})
+
+test('a failed duplicate check does not block saving (R10)', async () => {
+  const { api, user, onOpenChange } = setup([(c) => (c.url.includes('/duplicates') ? json({ error: 'Down' }, 500) : undefined)])
+  await user.type(screen.getByLabelText('Name'), 'Acme{Enter}')
+  await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
+  expect(api.writes()).toHaveLength(1)
+})

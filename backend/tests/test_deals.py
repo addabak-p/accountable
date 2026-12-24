@@ -120,6 +120,26 @@ def test_close_date_given_in_the_same_edit_as_won_is_kept(api):
     assert deal["close_date"] == YESTERDAY
 
 
+@pytest.mark.parametrize("closed", ["won", "lost"])
+def test_clearing_the_close_date_while_closing_gives_today(api, closed):
+    deal = api.deal(stage="negotiation", close_date=NEXT_MONTH)
+    deal = api.put(f"/api/deals/{deal['id']}", api.deal_body(deal, stage=closed, close_date=None))
+    assert deal["close_date"] == TODAY.isoformat()
+
+
+@pytest.mark.parametrize("closed", ["won", "lost"])
+def test_clearing_the_close_date_of_a_closed_deal_gives_today(api, closed):
+    deal = api.deal(stage=closed, close_date=YESTERDAY)
+    deal = api.put(f"/api/deals/{deal['id']}", api.deal_body(deal, close_date=None))
+    assert deal["close_date"] == TODAY.isoformat()
+
+
+def test_clearing_the_close_date_of_an_open_deal_leaves_it_empty(api):
+    deal = api.deal(stage="proposal", close_date=NEXT_MONTH)
+    deal = api.put(f"/api/deals/{deal['id']}", api.deal_body(deal, close_date=None))
+    assert deal["close_date"] is None
+
+
 def test_won_to_lost_is_not_a_reopen(api):
     deal = api.deal(stage="won", close_date="2026-11-01")
     deal = api.put(f"/api/deals/{deal['id']}", api.deal_body(deal, stage="lost"))

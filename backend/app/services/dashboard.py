@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date, datetime, time, timedelta
 from typing import Any
 
-from sqlalchemy import Connection, and_, func, select
+from sqlalchemy import Connection, and_
 
 from .. import config
 from ..db import activities, deal_stage_history, deals, live_deals
@@ -49,36 +49,40 @@ def _monthly(conn: Connection, today: date) -> list[dict[str, Any]]:
     return months
 
 
+def _stages_reached(from_stage: str | None, to_stage: str) -> tuple[str, ...]:
+    """The funnel stages a stage change reaches. A jump forward passes the
+    stages in between, so a deal added straight at Proposal also reaches New
+    and Qualified. Lost isn't in the funnel."""
+    if to_stage not in FUNNEL_STAGES:
+        return ()
+    end = FUNNEL_STAGES.index(to_stage)
+    if from_stage is None:
+        start = 0
+    elif from_stage in FUNNEL_STAGES:
+        start = min(FUNNEL_STAGES.index(from_stage) + 1, end)
+    else:  # reopened from Lost, or Lost to Won
+        start = end
+    return FUNNEL_STAGES[start : end + 1]
+
+
 def _funnel(conn: Connection, today: date) -> list[dict[str, Any]]:
-    """R42, concern 12: value of the deals that reached each stage, for deals
-    with a stage change in the last 12 months. A deal that reached a later
-    stage (or Won) also counts for the earlier ones, so a deal added straight
-    at Proposal counts for New and Qualified."""
+    """R42, concern 12: value of the deals that reached each stage in the last
+    12 months. Stages a deal reached before that don't count."""
     since = datetime.combine(today - timedelta(days=365), time())
-    active = (
-        select(deal_stage_history.c.deal_id)
-        .where(deal_stage_history.c.changed_at >= since)
-        .distinct()
-        .subquery()
-    )
+    h = deal_stage_history.c
     rows = conn.execute(
-        select(deals.c.id, deals.c.value_cents, deal_stage_history.c.to_stage)
-        .select_from(deals.join(deal_stage_history, deal_stage_history.c.deal_id == deals.c.id))
-        .where(deals.c.deleted_at.is_(None), deals.c.id.in_(select(active.c.deal_id)))
+        live_deals(deals.c.id, deals.c.value_cents, h.from_stage, h.to_stage)
+        .select_from(deals.join(deal_stage_history, h.deal_id == deals.c.id))
+        .where(h.changed_at >= since)
     ).all()
-    furthest: dict[int, int] = {}
-    values: dict[int, int] = {}
+    reached: dict[str, dict[int, int]] = {stage: {} for stage in FUNNEL_STAGES}
     for r in rows:
-        if r.to_stage in FUNNEL_STAGES:
-            furthest[r.id] = max(furthest.get(r.id, -1), FUNNEL_STAGES.index(r.to_stage))
-        else:
-            furthest.setdefault(r.id, -1)
-        values[r.id] = r.value_cents
-    result = []
-    for index, stage in enumerate(FUNNEL_STAGES):
-        reached = [deal_id for deal_id, top in furthest.items() if top >= index]
-        result.append({"stage": stage, "count": len(reached), "value_cents": sum(values[d] for d in reached)})
-    return result
+        for stage in _stages_reached(r.from_stage, r.to_stage):
+            reached[stage][r.id] = r.value_cents
+    return [
+        {"stage": stage, "count": len(values), "value_cents": sum(values.values())}
+        for stage, values in reached.items()
+    ]
 
 
 def _pipeline(conn: Connection) -> list[dict[str, Any]]:
@@ -133,19 +137,9 @@ def _recent(conn: Connection) -> list[dict[str, Any]]:
 
 def dashboard(conn: Connection) -> dict[str, Any]:
     today = config.today()
-    this_month = _month_start(today)
-    last_month = _month_start(today, 1)
-
-    def won_between(start: date, end: date) -> tuple[int, int]:
-        row = conn.execute(
-            live_deals(func.count(), func.coalesce(func.sum(deals.c.value_cents), 0)).where(
-                deals.c.stage == "won", deals.c.close_date >= start, deals.c.close_date < end
-            )
-        ).one()
-        return row[0], row[1]
-
-    won_now, revenue_now = won_between(this_month, _month_start(today, -1))
-    won_before, revenue_before = won_between(last_month, this_month)
+    monthly = _monthly(conn, today)
+    # The tiles read the chart's months, so the two can't disagree (R39–R41).
+    last_month, this_month = monthly[-2:]
     open_rows = conn.execute(
         live_deals(deals.c.value_cents, deals.c.probability, deals.c.close_date).where(
             deals.c.stage.in_(OPEN_STAGES)
@@ -154,16 +148,16 @@ def dashboard(conn: Connection) -> dict[str, Any]:
     return {
         "today": today,
         "kpis": {
-            "revenue_won_this_month_cents": revenue_now,
-            "revenue_won_last_month_cents": revenue_before,
-            "deals_won_this_month": won_now,
-            "deals_won_last_month": won_before,
+            "revenue_won_this_month_cents": this_month["revenue_cents"],
+            "revenue_won_last_month_cents": last_month["revenue_cents"],
+            "deals_won_this_month": this_month["deals_won"],
+            "deals_won_last_month": last_month["deals_won"],
             "open_pipeline_cents": sum(r.value_cents for r in open_rows),
             "open_deal_count": len(open_rows),
             "expected_revenue_cents": sum(_expected(r.value_cents, r.probability) for r in open_rows),
             "late_count": sum(1 for r in open_rows if r.close_date is not None and r.close_date < today),
         },
-        "monthly": _monthly(conn, today),
+        "monthly": monthly,
         "funnel": _funnel(conn, today),
         "pipeline": _pipeline(conn),
         "follow_ups": _follow_ups(conn, today),

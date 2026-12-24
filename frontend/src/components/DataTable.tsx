@@ -20,7 +20,8 @@ import {
   type SortingState,
 } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { useId, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { useId, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
+import { hasModifier, useArrowStart, useSlashToSearch } from '../lib/keyboard'
 import { Icon } from './Icon'
 
 export interface DataColumnMeta {
@@ -118,6 +119,41 @@ export function DataTable<T extends RowData>({
     onRowClick?.(row)
   }
 
+  // Up and Down move between the rows' links, and Down goes from the search box
+  // to the first row. A row outside the drawn range is scrolled to first.
+  function focusRow(index: number) {
+    if (index < 0 || index >= rows.length) return
+    if (virtual) virtualizer.scrollToIndex(index, { align: 'auto' })
+    let tries = 0
+    const attempt = () => {
+      const link = scrollRef.current?.querySelector<HTMLElement>(`tr[data-index="${index}"] a`)
+      if (link) link.focus()
+      else if (tries++ < 10) requestAnimationFrame(attempt)
+    }
+    attempt()
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if ((event.key !== 'ArrowDown' && event.key !== 'ArrowUp') || hasModifier(event)) return
+    const down = event.key === 'ArrowDown'
+    if (event.target === searchRef.current) {
+      if (!down) return
+      event.preventDefault()
+      focusRow(0)
+      return
+    }
+    const row = (event.target as HTMLElement).closest<HTMLElement>('tr[data-index]')
+    if (!row) return
+    event.preventDefault()
+    const next = Number(row.dataset.index) + (down ? 1 : -1)
+    if (next < 0) searchRef.current?.focus()
+    else focusRow(next)
+  }
+
+  const searchRef = useRef<HTMLInputElement>(null)
+  useSlashToSearch(searchRef)
+  useArrowStart(() => focusRow(0))
+
   const total = data.length
   const count =
     globalFilter && rows.length !== total
@@ -125,7 +161,7 @@ export function DataTable<T extends RowData>({
       : `${total} ${total === 1 ? noun.one : noun.many}`
 
   return (
-    <div className="table-panel">
+    <div className="table-panel" onKeyDown={onKeyDown}>
       <div className="table-tools">
         <div className="search" role="search">
           <Icon name="search" size={16} />
@@ -134,6 +170,7 @@ export function DataTable<T extends RowData>({
           </label>
           <input
             id={searchId}
+            ref={searchRef}
             type="search"
             placeholder={`Search ${noun.many}`}
             value={globalFilter}
@@ -143,6 +180,7 @@ export function DataTable<T extends RowData>({
             }}
             autoComplete="off"
           />
+          <kbd aria-hidden="true">/</kbd>
         </div>
         {tools}
         <span className="count" aria-live="polite">
@@ -190,8 +228,8 @@ export function DataTable<T extends RowData>({
                 <td colSpan={columnCount} style={{ height: padTop }} />
               </tr>
             ) : null}
-            {shown.map((row) => (
-              <tr key={row.id} className="row" onClick={(e) => onClick(e, row.original)}>
+            {shown.map((row, i) => (
+              <tr key={row.id} data-index={items ? items[i].index : i} className="row" onClick={(e) => onClick(e, row.original)}>
                 {row.getAllCells().map((cell) => (
                   <td key={cell.id} className={cell.column.columnDef.meta?.numeric ? 'num' : undefined}>
                     <table.FlexRender cell={cell} />

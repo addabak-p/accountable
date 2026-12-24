@@ -14,7 +14,7 @@ import { addDaysISO, type ISODate } from '../../lib/dates'
 import { money, percent, shortDate, shortMoney } from '../../lib/format'
 import { stage, stageName } from '../../lib/stages'
 import { ChartPanel, FigureTable } from './Charts'
-import { funnelSummary, monthName, movedOn, pipelineSummary } from './summaries'
+import { funnelSummary, monthName, movedOn, movedOnRate, pipelineSummary } from './summaries'
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
@@ -39,10 +39,10 @@ export function KpiTiles({ data }: { data: Dashboard }) {
   return (
     <section className="grid kpis" aria-label="Key figures">
       <Tile label="Revenue won this month" color={stage('won').color} value={money(k.revenue_won_this_month_cents)}>
-        <b className="mono">{money(k.revenue_won_last_month_cents)}</b> in {lastMonth}
+        Last month ({lastMonth}): <b className="mono">{money(k.revenue_won_last_month_cents)}</b>
       </Tile>
       <Tile label="Deals won this month" color={stage('qualified').color} value={String(k.deals_won_this_month)}>
-        <b className="mono">{k.deals_won_last_month}</b> in {lastMonth}
+        Last month ({lastMonth}): <b className="mono">{k.deals_won_last_month}</b>
       </Tile>
       <Tile label="Open pipeline" color={stage('negotiation').color} value={money(k.open_pipeline_cents)}>
         <b className="mono">{k.open_deal_count}</b> open {k.open_deal_count === 1 ? 'deal' : 'deals'}
@@ -77,7 +77,7 @@ export function FunnelPanel({ funnel }: { funnel: Dashboard['funnel'] }) {
             stageName(f.stage),
             f.count,
             money(f.value_cents),
-            i === 0 ? '—' : percent(f.count, funnel[i - 1]!.count),
+            i === 0 ? '—' : (movedOnRate(f.count, funnel[i - 1]!.count) ?? '—'),
           ])}
         />
       }

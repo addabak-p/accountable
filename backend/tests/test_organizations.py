@@ -67,3 +67,9 @@ def test_a_duplicate_can_still_be_saved(api):
     api.org("Northwind")
     api.org("northwind")
     assert len(api.get("/api/organizations/duplicates?name=Northwind")) == 2
+
+
+def test_duplicates_match_accented_capitals(api):
+    org = api.org("Ünal Foods")
+    for typed in ("Ünal Foods", "ünal foods", "ÜNAL FOODS"):
+        assert api.get(f"/api/organizations/duplicates?name={typed}") == [{"id": org["id"], "name": "Ünal Foods"}]

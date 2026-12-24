@@ -58,7 +58,7 @@ def test_monthly_series_across_a_year_boundary(api, monkeypatch):
     assert months[0]["month"] == "2026-03" and months[-1]["month"] == "2027-02"
 
 
-def test_funnel_counts_the_furthest_stage_each_deal_reached(api, engine):
+def test_funnel_counts_every_stage_each_deal_reached(api, engine):
     org = api.org()
     a = api.deal("A", organization_id=org["id"], value_cents=100)
     for stage in ("qualified", "proposal", "negotiation", "won"):
@@ -85,17 +85,49 @@ def test_funnel_counts_the_furthest_stage_each_deal_reached(api, engine):
     assert [f["stage"] for f in dash(api)["funnel"]] == ["new", "qualified", "proposal", "negotiation", "won"]
 
 
-def test_funnel_includes_a_deal_with_an_old_start_and_a_recent_win(api, engine):
-    org = api.org()
-    deal = api.deal("Slow", organization_id=org["id"], value_cents=100)
+def date_history(engine, deal, when):
     with engine.begin() as conn:
         conn.execute(
-            update(deal_stage_history).where(deal_stage_history.c.deal_id == deal["id"])
-            .values(changed_at=datetime(2025, 6, 1))
+            update(deal_stage_history).where(deal_stage_history.c.deal_id == deal["id"]).values(changed_at=when)
         )
+
+
+def funnel_counts(api):
+    return [f["count"] for f in dash(api)["funnel"]]  # new, qualified, proposal, negotiation, won
+
+
+def test_funnel_leaves_out_stages_reached_over_a_year_ago(api, engine):
+    deal = api.deal("Slow", stage="qualified", value_cents=100)
+    date_history(engine, deal, datetime(2025, 6, 1))
+    assert funnel_counts(api) == [0, 0, 0, 0, 0]
+    api.move(deal["id"], stage="negotiation")  # passes Proposal
+    assert funnel_counts(api) == [0, 0, 1, 1, 0]
     api.move(deal["id"], stage="won")
-    funnel = {f["stage"]: f["count"] for f in dash(api)["funnel"]}
-    assert funnel["new"] == 1 and funnel["won"] == 1
+    assert funnel_counts(api) == [0, 0, 1, 1, 1]
+
+
+def test_funnel_ignores_an_old_deal_that_was_only_lost_recently(api, engine):
+    deal = api.deal("Lost late", stage="proposal", value_cents=100)
+    date_history(engine, deal, datetime(2025, 6, 1))
+    api.move(deal["id"], stage="lost")
+    assert funnel_counts(api) == [0, 0, 0, 0, 0]
+    api.move(deal["id"], stage="qualified", confirm_reopen=True)  # reopened: reaches Qualified only
+    assert funnel_counts(api) == [0, 1, 0, 0, 0]
+
+
+def test_funnel_counts_a_deal_once_per_stage(api):
+    deal = api.deal("Back and forth", stage="proposal", value_cents=100)
+    api.move(deal["id"], stage="new")
+    api.move(deal["id"], stage="proposal")
+    assert [(f["count"], f["value_cents"]) for f in dash(api)["funnel"]] == [(1, 100)] * 3 + [(0, 0)] * 2
+
+
+def test_tiles_and_charts_agree_on_a_won_deal_dated_later_this_month(api):
+    api.deal("Today", stage="won", value_cents=100, close_date=day(0))
+    api.deal("Next week", stage="won", value_cents=900, close_date=day(6))
+    d = dash(api)
+    assert (d["kpis"]["deals_won_this_month"], d["kpis"]["revenue_won_this_month_cents"]) == (1, 100)
+    assert (d["monthly"][-1]["deals_won"], d["monthly"][-1]["revenue_cents"]) == (1, 100)
 
 
 def test_pipeline_by_stage(api):

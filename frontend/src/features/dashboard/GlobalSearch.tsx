@@ -1,10 +1,11 @@
 // R54: the dashboard search box. It's a combobox: typing opens a list of
 // grouped results; `/` focuses it from anywhere on the page, the arrow keys
 // move through the results, Enter opens the chosen record and Escape closes.
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useContacts, useDeals, useOrganizations } from '../../api/hooks'
 import { Icon, type IconName } from '../../components/Icon'
+import { useSlashToSearch } from '../../lib/keyboard'
 import { highlight, searchAll, type ResultKind, type SearchResult } from './search'
 
 const ICONS: Record<ResultKind, IconName> = { deal: 'deals', organization: 'organizations', contact: 'contacts' }
@@ -20,10 +21,6 @@ function Marked({ text, query }: { text: string; query: string }) {
     </>
   )
 }
-
-/** `/` is for typing when focus is already in a text field. */
-const typingIn = (el: Element | null) =>
-  el instanceof HTMLElement && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName))
 
 export function GlobalSearch() {
   const navigate = useNavigate()
@@ -46,16 +43,7 @@ export function GlobalSearch() {
   const shown = open && query.trim() !== ''
   const current = Math.min(active, Math.max(flat.length - 1, 0))
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !typingIn(document.activeElement)) {
-        e.preventDefault()
-        input.current?.focus()
-      }
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [])
+  useSlashToSearch(input)
 
   function go(result: SearchResult) {
     setOpen(false)

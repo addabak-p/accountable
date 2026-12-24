@@ -140,3 +140,29 @@ test('long lists draw only the rows in view, with space for the rest', () => {
     height.mockRestore()
   }
 })
+
+test('"/" goes to the search box, and the arrow keys move between it and the rows (R47)', async () => {
+  const linked: DataColumn<Row>[] = [col.accessor('name', { header: 'Name', sortFn: 'text', cell: (c) => <a href={`#${c.row.original.id}`}>{c.getValue()}</a> })]
+  const user = setup({ columns: linked })
+  const search = screen.getByRole('searchbox', { name: 'Search organizations' })
+  const link = (name: string) => screen.getByRole('link', { name })
+  await user.keyboard('/')
+  expect(search).toHaveFocus()
+  expect(search).toHaveValue('')
+  await user.keyboard('{ArrowDown}')
+  expect(link('northwind')).toHaveFocus()
+  await user.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}')
+  expect(link('Corvid Analytics')).toHaveFocus() // the last row
+  await user.keyboard('{ArrowUp}{ArrowUp}{ArrowUp}{ArrowUp}')
+  expect(search).toHaveFocus()
+  await user.keyboard('a/b')
+  expect(search).toHaveValue('a/b') // typed, not a shortcut
+})
+
+test('an arrow key goes to the first row when nothing has focus (R47)', async () => {
+  const linked: DataColumn<Row>[] = [col.accessor('name', { header: 'Name', sortFn: 'text', cell: (c) => <a href="#x">{c.getValue()}</a> })]
+  const user = setup({ columns: linked })
+  expect(document.body).toHaveFocus()
+  await user.keyboard('{ArrowDown}')
+  expect(screen.getByRole('link', { name: 'northwind' })).toHaveFocus()
+})

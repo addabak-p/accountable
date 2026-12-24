@@ -1,9 +1,9 @@
 // Add or edit an organization (R8, R10, S5). The name is checked for
-// duplicates when it loses focus; a bare domain gets https:// when the
+// duplicates when it loses focus and before saving; a bare domain gets https:// when the
 // website field loses focus, and again on submit, since pressing Enter in the
 // field submits without leaving it.
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useId, useState, type FormEvent, type ReactNode } from 'react'
+import { useId, type FormEvent } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
 import { z } from 'zod'
@@ -14,6 +14,7 @@ import { Field, FormButtons } from '../../components/Field'
 import { toast } from '../../components/Toast'
 import { applyApiErrors, blankToNull, LIMITS, optionalText, requiredName } from '../../lib/forms'
 import { withScheme } from '../../lib/safeHref'
+import { useDuplicateCheck } from '../../lib/useDuplicateCheck'
 
 const schema = z.object({
   name: requiredName,
@@ -50,14 +51,15 @@ export function OrganizationForm(props: OrganizationFormProps) {
 function OrganizationFormBody({ onOpenChange, organization, onSaved }: OrganizationFormProps) {
   const id = useId()
   const save = useSaveOrganization()
-  const [duplicate, setDuplicate] = useState<ReactNode>(null)
+  const duplicates = useDuplicateCheck((name) => fetchOrganizationDuplicates(name, organization?.id))
   const {
     register,
     handleSubmit,
     getValues,
     setValue,
     setError,
-    formState: { errors },
+    setFocus,
+    formState: { errors, isSubmitting },
   } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -68,24 +70,15 @@ function OrganizationFormBody({ onOpenChange, organization, onSaved }: Organizat
     },
   })
 
-  async function checkDuplicate(name: string) {
-    const text = name.trim()
-    if (!text) return setDuplicate(null)
-    try {
-      const found = await fetchOrganizationDuplicates(text, organization?.id)
-      setDuplicate(
-        found.length ? (
-          <>
-            An organization called <Link to={`/organizations/${found[0].id}`}>{found[0].name}</Link> already exists.
-          </>
-        ) : null,
-      )
-    } catch {
-      setDuplicate(null) // A warning only: never block saving on it.
-    }
-  }
+  const found = duplicates.duplicate
+  const warning = found ? (
+    <>
+      An organization called <Link to={`/organizations/${found.id}`}>{found.name}</Link> already exists.
+    </>
+  ) : null
 
   const submit = handleSubmit(async (values) => {
+    if (!(await duplicates.readyToSave(values.name))) return setFocus('name')
     const data = {
       name: values.name.trim(),
       website: blankToNull(values.website),
@@ -113,14 +106,18 @@ function OrganizationFormBody({ onOpenChange, organization, onSaved }: Organizat
   const websiteField = register('website')
   return (
     <form onSubmit={onSubmit} noValidate>
-      <Field id={`${id}-name`} label="Name" error={errors.name?.message} warning={duplicate}>
+      <Field id={`${id}-name`} label="Name" error={errors.name?.message} warning={warning}>
         <input
           type="text"
           autoComplete="off"
           {...nameField}
+          onChange={(e) => {
+            duplicates.clear()
+            return nameField.onChange(e)
+          }}
           onBlur={(e) => {
-            nameField.onBlur(e)
-            void checkDuplicate(e.target.value)
+            duplicates.onBlur(e)
+            return nameField.onBlur(e)
           }}
         />
       </Field>
@@ -144,7 +141,11 @@ function OrganizationFormBody({ onOpenChange, organization, onSaved }: Organizat
       <Field id={`${id}-notes`} label="Notes" optional error={errors.notes?.message}>
         <textarea {...register('notes')} />
       </Field>
-      <FormButtons submitLabel={organization ? 'Save organization' : 'Add organization'} busy={save.isPending} onCancel={() => onOpenChange(false)} />
+      <FormButtons
+        submitLabel={duplicates.stopped ? 'Save anyway' : organization ? 'Save organization' : 'Add organization'}
+        busy={isSubmitting || save.isPending}
+        onCancel={() => onOpenChange(false)}
+      />
     </form>
   )
 }

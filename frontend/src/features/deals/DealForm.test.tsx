@@ -180,3 +180,28 @@ test('editing keeps a hand-set probability when the stage does not change', asyn
   // null means "follow the stage", which keeps 60 while the stage stays the same.
   expect(api.writes()[0].body).toMatchObject({ name: 'Support plan 2027', probability: null, value_cents: 4_200_000 })
 })
+
+test('typing the old probability again after a stage change sends it (R11)', async () => {
+  const { api, user, onOpenChange } = setup({ ...WON, stage: 'proposal', probability: 35 })
+  const probability = screen.getByLabelText('Probability (%)')
+  await user.selectOptions(screen.getByLabelText('Stage'), 'negotiation')
+  expect(probability).toHaveValue('40')
+  await user.clear(probability)
+  await user.type(probability, '35')
+  await user.click(screen.getByRole('button', { name: 'Save deal' }))
+  await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
+  expect(api.writes()[0].body).toMatchObject({ stage: 'negotiation', probability: 35 })
+})
+
+test('a typed probability that is cleared again follows the stage (R11)', async () => {
+  const { api, user, onOpenChange } = setup({ ...WON, stage: 'proposal', probability: 35 })
+  const probability = screen.getByLabelText('Probability (%)')
+  await user.clear(probability)
+  await user.type(probability, '60')
+  await user.clear(probability)
+  await user.selectOptions(screen.getByLabelText('Stage'), 'negotiation')
+  expect(probability).toHaveValue('40')
+  await user.click(screen.getByRole('button', { name: 'Save deal' }))
+  await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
+  expect(api.writes()[0].body).toMatchObject({ probability: null })
+})

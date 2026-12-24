@@ -9,6 +9,7 @@ test('organization: the spec 2.7 example', () => {
       contacts_to_unlink: 3,
       deals_to_unlink: 2,
       deals_to_delete: [{ id: 9, name: 'Northwind renewal' }],
+      activities_to_delete: 0,
     }),
   ).toEqual([
     'Its 3 contacts and 2 deals will stay, with no organization.',
@@ -17,7 +18,7 @@ test('organization: the spec 2.7 example', () => {
 })
 
 test('organization: singular, only one kind, and nothing at all', () => {
-  expect(organizationDeleteLines({ name: 'A', contacts_to_unlink: 1, deals_to_unlink: 0, deals_to_delete: [] })).toEqual([
+  expect(organizationDeleteLines({ name: 'A', contacts_to_unlink: 1, deals_to_unlink: 0, deals_to_delete: [], activities_to_delete: 0 })).toEqual([
     'Its 1 contact will stay, with no organization.',
   ])
   expect(
@@ -29,10 +30,20 @@ test('organization: singular, only one kind, and nothing at all', () => {
         { id: 1, name: 'Alpha' },
         { id: 2, name: 'Beta' },
       ],
+      activities_to_delete: 0,
     }),
   ).toEqual(['Its 1 deal will stay, with no organization.', '2 deals with no main contact will be deleted: Alpha, Beta.'])
-  expect(organizationDeleteLines({ name: 'A', contacts_to_unlink: 0, deals_to_unlink: 0, deals_to_delete: [] })).toEqual([
+  expect(organizationDeleteLines({ name: 'A', contacts_to_unlink: 0, deals_to_unlink: 0, deals_to_delete: [], activities_to_delete: 0 })).toEqual([
     'It has no contacts or deals.',
+  ])
+})
+
+test('organization: the kept activities of its deleted contacts go too', () => {
+  const check = { name: 'A', contacts_to_unlink: 0, deals_to_unlink: 0, deals_to_delete: [] }
+  expect(organizationDeleteLines({ ...check, activities_to_delete: 1 })).toEqual(['1 activity kept from its deleted contacts will be deleted too.'])
+  expect(organizationDeleteLines({ ...check, contacts_to_unlink: 2, activities_to_delete: 3 })).toEqual([
+    'Its 2 contacts will stay, with no organization.',
+    '3 activities kept from its deleted contacts will be deleted too.',
   ])
 })
 

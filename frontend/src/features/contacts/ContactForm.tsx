@@ -1,7 +1,7 @@
 // Add or edit a contact (R8, R10). The email is checked for duplicates when
-// it loses focus. The organization is optional and can be cleared.
+// it loses focus and before saving. The organization is optional and can be cleared.
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useId, useMemo, useState, type ReactNode } from 'react'
+import { useId, useMemo } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
 import { z } from 'zod'
@@ -13,6 +13,7 @@ import { describedBy, errorId, Field, FormButtons } from '../../components/Field
 import { SearchableSelect } from '../../components/SearchableSelect'
 import { toast } from '../../components/Toast'
 import { applyApiErrors, blankToNull, optionalEmail, optionalText, requiredName } from '../../lib/forms'
+import { useDuplicateCheck } from '../../lib/useDuplicateCheck'
 
 export const STATUSES: ContactStatus[] = ['lead', 'qualified', 'customer']
 
@@ -47,13 +48,14 @@ function ContactFormBody({ onOpenChange, contact, organizationId = null, onSaved
   const id = useId()
   const save = useSaveContact()
   const organizations = useOrganizations()
-  const [duplicate, setDuplicate] = useState<ReactNode>(null)
+  const duplicates = useDuplicateCheck((email) => fetchContactDuplicates(email, contact?.id))
   const {
     register,
     control,
     handleSubmit,
     setError,
-    formState: { errors },
+    setFocus,
+    formState: { errors, isSubmitting },
   } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -71,24 +73,15 @@ function ContactFormBody({ onOpenChange, contact, organizationId = null, onSaved
     [organizations.data],
   )
 
-  async function checkDuplicate(email: string) {
-    const text = email.trim()
-    if (!text) return setDuplicate(null)
-    try {
-      const found = await fetchContactDuplicates(text, contact?.id)
-      setDuplicate(
-        found.length ? (
-          <>
-            <Link to={`/contacts/${found[0].id}`}>{found[0].name}</Link> already has this email.
-          </>
-        ) : null,
-      )
-    } catch {
-      setDuplicate(null)
-    }
-  }
+  const found = duplicates.duplicate
+  const warning = found ? (
+    <>
+      <Link to={`/contacts/${found.id}`}>{found.name}</Link> already has this email.
+    </>
+  ) : null
 
   const onSubmit = handleSubmit(async (values) => {
+    if (!(await duplicates.readyToSave(values.email))) return setFocus('email')
     const data = {
       name: values.name.trim(),
       organization_id: values.organization_id,
@@ -149,14 +142,18 @@ function ContactFormBody({ onOpenChange, contact, organizationId = null, onSaved
         ) : null}
       </div>
       <div className="field-row">
-        <Field id={`${id}-email`} label="Email" optional error={errors.email?.message} warning={duplicate}>
+        <Field id={`${id}-email`} label="Email" optional error={errors.email?.message} warning={warning}>
           <input
             type="email"
             autoComplete="off"
             {...emailField}
+            onChange={(e) => {
+              duplicates.clear()
+              return emailField.onChange(e)
+            }}
             onBlur={(e) => {
-              emailField.onBlur(e)
-              void checkDuplicate(e.target.value)
+              duplicates.onBlur(e)
+              return emailField.onBlur(e)
             }}
           />
         </Field>
@@ -178,7 +175,11 @@ function ContactFormBody({ onOpenChange, contact, organizationId = null, onSaved
           </select>
         </Field>
       </div>
-      <FormButtons submitLabel={contact ? 'Save contact' : 'Add contact'} busy={save.isPending} onCancel={() => onOpenChange(false)} />
+      <FormButtons
+        submitLabel={duplicates.stopped ? 'Save anyway' : contact ? 'Save contact' : 'Add contact'}
+        busy={isSubmitting || save.isPending}
+        onCancel={() => onOpenChange(false)}
+      />
     </form>
   )
 }

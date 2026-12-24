@@ -76,3 +76,16 @@ test('the organization can be chosen with the keyboard and is sent', async () =>
   await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
   expect(api.writes()[0].body).toMatchObject({ organization_id: 3, status: 'customer', email: null, phone: null, job_title: null })
 })
+
+test('pressing Enter in the email field stops once to show the duplicate warning (R10)', async () => {
+  const { api, user, onOpenChange } = setup()
+  await user.type(screen.getByLabelText('Name'), 'J. Smith')
+  const email = screen.getByLabelText('Email (optional)')
+  await user.type(email, 'JANE@northwind.example{Enter}')
+  await screen.findByRole('button', { name: 'Save anyway' })
+  expect(email).toHaveAccessibleDescription('Jane Smith already has this email.')
+  expect(api.writes()).toEqual([])
+  await user.click(screen.getByRole('button', { name: 'Save anyway' }))
+  await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
+  expect(api.writes()).toHaveLength(1)
+})

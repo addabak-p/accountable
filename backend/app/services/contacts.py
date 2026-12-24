@@ -78,12 +78,12 @@ def find_duplicates(conn: Connection, email: str, exclude_id: int | None = None)
     email = email.strip()
     if not email:
         return []
-    stmt = live_contacts(contacts.c.id, contacts.c.name, contacts.c.email).where(
-        func.lower(contacts.c.email) == email.lower()
-    )
+    stmt = live_contacts(contacts.c.id, contacts.c.name, contacts.c.email).where(contacts.c.email.is_not(None))
     if exclude_id is not None:
         stmt = stmt.where(contacts.c.id != exclude_id)
-    return [as_dict(r) for r in conn.execute(stmt.order_by(contacts.c.id))]
+    # Compared here, not in SQL: SQLite's lower() only changes ASCII letters, so "Ü" would never match.
+    wanted = email.casefold()
+    return [as_dict(r) for r in conn.execute(stmt.order_by(contacts.c.id)) if r.email.strip().casefold() == wanted]
 
 
 def delete_check(conn: Connection, contact_id: int) -> dict[str, Any]:

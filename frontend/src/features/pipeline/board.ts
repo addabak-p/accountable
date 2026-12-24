@@ -120,3 +120,22 @@ export function moveMessage(name: string, from: StageKey, to: StageKey): string 
   const verb = isReopen(from, to) ? 'Reopened' : 'Moved'
   return `${verb} ${name} from ${stageInfo(from).name} to ${stageInfo(to).name}`
 }
+
+/**
+ * R35: the card an arrow key goes to. Up and Down stay in the column; Left and
+ * Right go to the next column that shows a card, at the same place or its last card.
+ */
+export function neighbourCard(board: Board, from: Deal, key: string): Deal | null {
+  const { columns } = board
+  const at = columns.findIndex((c) => c.stage === from.stage)
+  const index = columns[at]?.shown.findIndex((d) => d.id === from.id) ?? -1
+  if (index < 0) return null
+  if (key === 'ArrowUp') return columns[at]!.shown[index - 1] ?? null
+  if (key === 'ArrowDown') return columns[at]!.shown[index + 1] ?? null
+  const step = key === 'ArrowLeft' ? -1 : 1
+  for (let i = at + step; i >= 0 && i < columns.length; i += step) {
+    const { shown } = columns[i]!
+    if (shown.length > 0) return shown[Math.min(index, shown.length - 1)]!
+  }
+  return null
+}

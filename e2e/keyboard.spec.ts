@@ -144,3 +144,31 @@ test('the rail, the skip link and the dashboard search work from the keyboard (R
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: 'Route planning', level: 1 })).toBeVisible()
 })
+
+test('tables: "/" and the arrow keys find and open a record, from a fresh page (R47)', async ({ page }) => {
+  for (const [path, search, name] of [
+    ['/organizations', 'northwind', 'Northwind Traders'],
+    ['/contacts', 'priya', 'Priya Nair'],
+    ['/deals', 'annual support', 'Annual support plan'],
+  ] as const) {
+    await page.goto(path)
+    await expect(page.locator('table.data tr.row').first()).toBeVisible()
+    await page.keyboard.press('/')
+    await page.keyboard.type(search)
+    await expect(page.locator('table.data tr.row')).toHaveCount(1)
+    await page.keyboard.press('ArrowDown')
+    await expect(page.getByRole('link', { name })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible()
+  }
+})
+
+test('tables: holding Down goes through a long list, keeping the focused row in view (R47)', async ({ page }) => {
+  await page.goto('/contacts')
+  await expect(page.locator('table.data tr.row').first()).toBeVisible()
+  for (let i = 0; i < 60; i++) {
+    await page.keyboard.press('ArrowDown')
+    await expect(page.locator(`table.data tr[data-index="${i}"] a:focus`)).toHaveCount(1)
+  }
+  await expect(page.locator('table.data a:focus')).toBeInViewport({ ratio: 1 })
+})

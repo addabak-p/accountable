@@ -115,6 +115,8 @@ export interface OrganizationDeleteCheck {
   contacts_to_unlink: number
   deals_to_unlink: number
   deals_to_delete: Ref[]
+  /** Kept activities of its deleted contacts, which only its timeline shows. */
+  activities_to_delete: number
 }
 
 export interface ContactDeleteCheck {

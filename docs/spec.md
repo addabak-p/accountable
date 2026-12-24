@@ -18,6 +18,7 @@ Each concern below needs a decision or carries a risk. Each has a proposed answe
 3. **Kept activities of a deleted contact elsewhere in the app.** These activities are not deleted, so they still count as activities. Decided:
    - They still show in the dashboard's recent activity and follow-ups, linking to the organization instead of the contact.
    - They can still be edited, deleted and marked done from the organization timeline.
+   - If the organization is deleted later, they are deleted with it (R18), since no other timeline shows them.
 4. **Matching a deal's organization and main contact. Decided:** there's no hard rule. Both are optional, but at least one is required. A rule such as "the main contact must belong to the deal's organization" would break when a contact changes organization or has none. When an organization is chosen, the contact picker lists that organization's contacts first and then everyone else.
 5. **A deal's first stage. Decided:** the funnel and the stage history need to know where a deal started, so creating a deal also records a history row with no from stage. The timeline shows it as "Added at Proposal".
 6. **Duplicate warnings and deleted records. Decided:**
@@ -37,7 +38,7 @@ Each concern below needs a decision or carries a risk. Each has a proposed answe
 11. **Board speed at 2,000 deals. Decided:** showing every card in six columns at once could make dragging slow. So:
     - Each column draws only the cards on screen (virtualized lists), measured against success criterion 8.
     - If drag and drop doesn't work well with virtualization, the fallback shows the newest 200 cards in Won and Lost, with a "Show all" link. This fallback is agreed and is in the intent.
-12. **What "the funnel" counts. Decided:** the value of deals that reached each stage in the last 12 months, worked out from the stage history. That's what a funnel usually shows. The sample data therefore includes a full stage history. A one-line caption under the funnel says what it counts (R42).
+12. **What "the funnel" counts. Decided:** the value of deals that reached each stage in the last 12 months, worked out from the stage history. That's what a funnel usually shows. Each stage change in those 12 months counts the stage it reaches and any it skips on the way forward. A stage reached earlier than that doesn't count, even if the deal has moved since. The sample data therefore includes a full stage history. A one-line caption under the funnel says what it counts (R42).
 13. **Activities follow the deal's current main contact. Decided:** an activity on a deal shows on its main contact's timeline. This is worked out each time the timeline is read, and the activity is not copied to the contact. If the main contact changes or is removed, the activities move with it.
 14. **Money format. Decided:** the brand says money always shows its currency. We show `US$48,500` everywhere. Cards and chart axes may shorten it to `US$48.5K` or `US$1.2M`.
 15. **"One command" still needs two tools installed. Decided:** `npm run dev` only works once Node.js and uv are installed. For a non-technical person (success criterion 1), `docs/STATUS.md` must give those two installs as plain steps before the command.
@@ -75,7 +76,7 @@ Requirements are numbered so tests and status notes can refer to them.
 
 - R8. Required fields are checked in the form and again by the API. A missing or wrong field shows a message next to that field.
 - R9. A deal must have an organization, a main contact or both. Saving one with neither shows "Choose an organization or a main contact".
-- R10. Adding or editing a contact whose email, or an organization whose name, matches an existing record shows a warning such as "Jane Doe already has this email", with a link (concern 6). The user can still save.
+- R10. Adding or editing a contact whose email, or an organization whose name, matches an existing record shows a warning such as "Jane Doe already has this email", with a link (concern 6). The user can still save. If the warning hasn't been seen yet when they save, the save stops once to show it, and the button becomes "Save anyway".
 - R11. Each stage has a usual probability: New 5, Qualified 10, Proposal 20, Negotiation 40, Won 100, Lost 0.
   - A new deal takes its stage's probability.
   - When the stage changes, the probability is reset to the new stage's value.
@@ -84,7 +85,7 @@ Requirements are numbered so tests and status notes can refer to them.
 
 ### 1.3 Stage changes and history
 
-- R13. Moving a deal into Won or Lost sets its close date to today. The date can be edited afterwards.
+- R13. Moving a deal into Won or Lost sets its close date to today. The date can be edited afterwards. A Won or Lost deal always has a close date: if it's cleared, it is set to today.
 - R14. Every stage change adds a stage history row (from stage, to stage, changed at now). This applies to changes from the board, the keyboard, the "Move to…" menu and the edit form. Creating a deal adds a row with no from stage (concern 5). Moving a card within its own column is not a stage change. The history has no edit or delete, in the app or the API.
 - R15. **Reopening.** Moving a Won or Lost deal to an open stage first shows a dialog: "Reopen Acme Rollout? It will move from Won to Proposal and its close date will be cleared." The dialog has an optional "New expected close date" field, and the buttons "Reopen deal" and "Cancel".
   - Confirm: the stage changes, the history row is written, the close date is cleared, and it's replaced by the new expected close date if one was given. The probability follows R11.
@@ -100,6 +101,7 @@ Nothing is ever permanently deleted. Deleting sets `deleted_at` on the record. A
 - R18. **Organization.**
   - Its contacts and deals stay, with no organization.
   - Any of its deals that has no main contact is deleted too, with its activities.
+  - The kept activities of its deleted contacts (R19) are deleted too, and the dialog gives their number.
   - The dialog lists those deals by name before the Delete button, and gives the number of contacts and deals that will lose their organization.
 - R19. **Contact.**
   - With an organization: the contact is deleted. Its activities are kept and show on the organization's timeline, marked with the contact's name (concerns 2 and 3).
@@ -147,7 +149,8 @@ Nothing is ever permanently deleted. Deleting sets `deleted_at` on the record. A
   - The move shows at once. If saving fails, the card goes back and an error message shows.
   - Dropping a Won or Lost card on an open column asks first (R15).
 - R35. Keyboard: each card can be focused.
-  - Space picks it up, the arrow keys move it, Space drops it and Escape cancels.
+  - The arrow keys go from card to card, and to the first card when nothing has focus. Enter opens the deal.
+  - Space picks it up, the arrow keys move it, Space drops it and Escape cancels. While a card is picked up, a line above the board says where it is and which keys to use.
   - Each card also has a "Move to…" menu with the six stages.
 - R36. The board header shows "Open pipeline" and "Expected revenue" as a small label above a large JetBrains Mono figure, next to the Add deal button (as in mockup A). Each column header shows its count, total value and expected revenue. All of these update as soon as a card moves.
 - R37. There is one "Add deal" button, at the top right of the board, and none in the columns. It opens the new-deal form with a Stage field (default New). The new card goes to the top of its stage's column.
@@ -159,8 +162,8 @@ Nothing is ever permanently deleted. Deleting sets `deleted_at` on the record. A
 
 ### 1.8 Dashboard
 
-- R39. KPI tiles:
-  - revenue won this month, compared with last month
+- R39. KPI tiles (this month's figures are the same as the charts' last month, so a won deal dated after today isn't counted yet):
+  - revenue won this month, compared with last month (labelled "Last month (November)")
   - deals won this month
   - open pipeline value
   - expected revenue (value × probability, open deals)
@@ -182,7 +185,7 @@ Nothing is ever permanently deleted. Deleting sets `deleted_at` on the record. A
 
 ### 1.9 Accessibility
 
-- R47. Everything can be done from the keyboard, and the focus is always visible (a 2px Cerulean ring).
+- R47. Everything can be done from the keyboard, and the focus is always visible (a 2px Cerulean ring). On the tables and the board, `/` goes to the search box. On the tables, Down goes from the search box to the rows, and Up and Down move between them.
 - R48. Every form field has a visible label, and errors and duplicate warnings are linked to their field.
 - R49. Text contrast is at least 4.5:1 (3:1 for large text and chart marks).
 - R50. Dialogs trap focus, close with Escape, and return focus to the button that opened them. A cancelled reopen returns focus to the card.
@@ -282,7 +285,7 @@ All paths start with `/api`. Lists return every non-deleted row, without paging.
 | Method and path | Purpose |
 |---|---|
 | `GET/POST /organizations`, `GET/PUT/DELETE /organizations/{id}` | CRUD. `GET` one includes contacts and deals. `DELETE` soft-deletes per R18. |
-| `GET /organizations/{id}/delete-check` | Counts of contacts and deals to unlink, and the deals that will be deleted. |
+| `GET /organizations/{id}/delete-check` | Counts of contacts and deals to unlink, the deals that will be deleted, and the number of deleted contacts' activities that will go too. |
 | `GET /organizations/{id}/timeline` | The timeline in concern 2, newest first. |
 | `GET /organizations/duplicates?name=&exclude_id=` | Matching live organizations (R10). |
 | `GET/POST /contacts`, `GET/PUT/DELETE /contacts/{id}` | CRUD. `GET /contacts?status=lead` filters. `DELETE` per R19. |

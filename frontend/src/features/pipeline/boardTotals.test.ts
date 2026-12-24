@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Deal } from '../../api/types'
-import { applyMove, buildBoard, columnCount, dropRequest, matchesSearch, moveMessage } from './board'
+import { applyMove, buildBoard, columnCount, dropRequest, matchesSearch, moveMessage, neighbourCard } from './board'
 
 const TODAY = '2026-12-16'
 let nextId = 1
@@ -176,5 +176,32 @@ describe('moveMessage', () => {
     expect(moveMessage('Route planning', 'proposal', 'negotiation')).toBe('Moved Route planning from Proposal to Negotiation')
     expect(moveMessage('Payroll integration', 'won', 'proposal')).toBe('Reopened Payroll integration from Won to Proposal')
     expect(moveMessage('Data audit', 'new', 'new')).toBe('Moved Data audit within New')
+  })
+})
+
+describe('neighbourCard (R35)', () => {
+  const go = (from: number, key: string, search = '') => {
+    const deals = sample()
+    return neighbourCard(buildBoard(deals, search), deals.find((d) => d.id === from)!, key)?.id ?? null
+  }
+
+  it('goes up and down within the column, and stops at its ends', () => {
+    expect(go(1, 'ArrowDown')).toBe(2)
+    expect(go(2, 'ArrowUp')).toBe(1)
+    expect(go(1, 'ArrowUp')).toBeNull()
+    expect(go(6, 'ArrowDown')).toBeNull()
+  })
+
+  it('goes left and right past empty columns, to the same place or the last card', () => {
+    expect(go(6, 'ArrowRight')).toBe(3) // Qualified is empty; Proposal has one card
+    expect(go(3, 'ArrowRight')).toBe(4)
+    expect(go(3, 'ArrowLeft')).toBe(1)
+    expect(go(1, 'ArrowLeft')).toBeNull()
+    expect(go(5, 'ArrowRight')).toBeNull()
+  })
+
+  it('goes only to cards the search shows', () => {
+    expect(go(1, 'ArrowDown', 'halden')).toBeNull()
+    expect(go(1, 'ArrowRight', 'halden')).toBe(3)
   })
 })

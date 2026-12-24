@@ -99,7 +99,8 @@ def _stage_change(
 
     - R11: the probability resets to the new stage's, unless one is given.
     - R13, R16: into Won or Lost (also Won <-> Lost), the close date becomes
-      today, unless a different date was given in the same edit.
+      today, unless a different date was given in the same edit. Clearing the
+      date also gives today: a won deal with no date would be in no month's revenue.
     - R15: from Won or Lost to an open stage is a reopen. It needs
       confirm_reopen, clears the close date and sets the new one if given.
     """
@@ -114,7 +115,7 @@ def _stage_change(
         "probability": DEFAULT_PROBABILITY[new_stage] if probability is None else probability,
     }
     if new_stage in CLOSED_STAGES:
-        values["close_date"] = config.today() if close_date is _KEEP else close_date
+        values["close_date"] = config.today() if close_date is _KEEP or close_date is None else close_date
     elif reopen:
         values["close_date"] = new_close_date
     elif close_date is not _KEEP:
@@ -235,6 +236,8 @@ def update_deal(conn: Connection, deal_id: int, data: DealIn) -> dict[str, Any]:
         values["position"] = _top_position(conn, data.stage)
     else:
         values["probability"] = deal["probability"] if data.probability is None else data.probability
+        if data.stage in CLOSED_STAGES and data.close_date is None:
+            values["close_date"] = config.today()
     conn.execute(update(deals).where(deals.c.id == deal_id).values(**values))
     return get_deal(conn, deal_id)
 

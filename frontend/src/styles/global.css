@@ -145,6 +145,8 @@ table.data td.row-actions { width: 1%; text-align: right; overflow: visible; }
 table.data td.row-actions .acts { display: inline-flex; gap: 4px; opacity: 0; }
 table.data tr.row:hover .acts, table.data tr.row:focus-within .acts { opacity: 1; }
 table.data td a.cell-link { color: var(--ink); font-weight: 500; }
+/* Clear of the sticky header when the arrow keys move between rows. */
+table.data td a { scroll-margin: 64px 0 24px; }
 table.data .none { color: var(--ink-muted); }
 table.data tr.spacer td { height: auto; padding: 0; box-shadow: none; }
 
@@ -364,6 +366,7 @@ table.history .num { text-align: right; }
 .kpi .dot { width: 8px; height: 8px; border-radius: 50%; }
 .kpi .value { font-size: 28px; font-weight: 500; margin: 8px 0 6px; }
 .kpi .cmp { font-size: var(--size-small); color: var(--ink-muted); display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.moving { margin: 0 0 12px; padding: 10px 14px; border-radius: var(--radius-button); background: var(--ink); color: #fff; font-size: var(--size-small); }
 .kpi .cmp b { font-weight: 600; color: var(--ink); }
 .kpi .cmp .sep { margin: 0; } /* the row's 4px gap already spaces it, as in the mockup */
 .chart { margin: 0; }

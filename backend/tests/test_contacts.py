@@ -60,3 +60,10 @@ def test_organization_name_disappears_when_organization_is_deleted(api):
     jane = api.contact("Jane", organization_id=org["id"])
     api.delete(f"/api/organizations/{org['id']}")
     assert api.get(f"/api/contacts/{jane['id']}")["organization_id"] is None
+
+
+def test_duplicate_emails_match_accented_capitals(api):
+    api.contact("No email")
+    elodie = api.contact("Élodie", email="Élodie@x.example")
+    for typed in ("Élodie@x.example", "élodie@X.example"):
+        assert [c["id"] for c in api.get(f"/api/contacts/duplicates?email={typed}")] == [elodie["id"]]

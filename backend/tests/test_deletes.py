@@ -46,6 +46,7 @@ def test_organization_delete_check(api, northwind):
         "contacts_to_unlink": 2,
         "deals_to_unlink": 1,
         "deals_to_delete": [{"id": northwind["lone"]["id"], "name": "Northwind renewal"}],
+        "activities_to_delete": 0,
     }
 
 
@@ -70,6 +71,25 @@ def test_organization_delete_check_ignores_deleted_records(api, northwind):
     api.delete(f"/api/contacts/{northwind['ali']['id']}")
     check = api.get(f"/api/organizations/{northwind['org']['id']}/delete-check")
     assert check["contacts_to_unlink"] == 1
+
+
+def test_organization_delete_takes_the_kept_activities_of_its_deleted_contacts(api, engine, northwind):
+    n = northwind
+    other = api.contact("Other", organization_id=api.org("Elsewhere")["id"])
+    elsewhere = api.activity("Kept elsewhere", contact_id=other["id"], follow_up_date="2026-12-15")
+    ali = api.activity("Called Ali", contact_id=n["ali"]["id"])  # Ali isn't deleted
+    late = api.activity("Ring Jane", contact_id=n["jane"]["id"], follow_up_date="2026-12-15")
+    api.delete(f"/api/contacts/{n['jane']['id']}")
+    api.delete(f"/api/contacts/{other['id']}")
+    assert api.get(f"/api/organizations/{n['org']['id']}/delete-check")["activities_to_delete"] == 2
+
+    api.delete(f"/api/organizations/{n['org']['id']}")
+    for gone in (late, n["acts"]["jane"]):
+        assert raw(engine, activities, gone["id"])["deleted_at"] is not None
+    for kept in (elsewhere, ali):
+        assert raw(engine, activities, kept["id"])["deleted_at"] is None
+    upcoming = api.get("/api/dashboard")["follow_ups"]["upcoming"]
+    assert [f["description"] for f in upcoming] == ["Kept elsewhere"]
 
 
 # ---------- contact (R19) ----------
@@ -169,7 +189,7 @@ def test_failure_mid_delete_changes_nothing(client, api, engine, northwind, monk
     response = client.delete(f"/api/organizations/{n['org']['id']}")
     assert response.status_code == 500
     assert response.json() == {"error": "Something went wrong. Try again."}
-    assert calls == ["activities", "deals", "organizations"]
+    assert calls == ["activities", "deals", "activities", "organizations"]
     assert api.get("/api/deals") == before["deals"]
     assert api.get("/api/contacts") == before["contacts"]
     assert api.get("/api/organizations") == before["orgs"]

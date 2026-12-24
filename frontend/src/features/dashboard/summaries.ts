@@ -53,10 +53,10 @@ export function dealsWonSummary(months: readonly Month[]): string {
 export function funnelSummary(funnel: Dashboard['funnel']): string {
   const first = funnel[0]
   const last = funnel[funnel.length - 1]
-  if (!first || first.count === 0 || !last) return 'No deals moved in the last 12 months.'
+  if (!first || !last || funnel.every((f) => f.count === 0)) return 'No deals moved in the last 12 months.'
   return (
-    `${plural(first.count, 'deal')} (${money(first.value_cents)}) were worked on in the last 12 months; ` +
-    `${last.count} reached ${stageName(last.stage)} (${percent(last.count, first.count)}), worth ${money(last.value_cents)}.`
+    `In the last 12 months, ${plural(first.count, 'deal')} (${money(first.value_cents)}) reached ${stageName(first.stage)} ` +
+    `and ${last.count} (${money(last.value_cents)}) reached ${stageName(last.stage)}.`
   )
 }
 
@@ -71,5 +71,15 @@ export function pipelineSummary(pipeline: Dashboard['pipeline']): string {
   )
 }
 
-/** The rate between two funnel steps, as the mockup words it: "82% of deals moved on". */
-export const movedOn = (count: number, previous: number) => `${percent(count, previous)} of deals moved on`
+/**
+ * The rate between two funnel steps. Null when more deals reached this step than
+ * the one before: some passed the earlier stage before the 12 months began, so
+ * a rate would be over 100% and mean nothing.
+ */
+export const movedOnRate = (count: number, previous: number) => (count > previous ? null : percent(count, previous))
+
+/** As the mockup words it: "82% of deals moved on". */
+export function movedOn(count: number, previous: number): string {
+  const rate = movedOnRate(count, previous)
+  return rate === null ? 'Includes deals from before this period' : `${rate} of deals moved on`
+}

@@ -54,7 +54,10 @@ test('the KPI tiles and month charts match the deals (R39–R41, R46)', async ({
   await page.goto('/')
 
   await expect(tile(page, 'Revenue won this month').locator('.value')).toHaveText(usd(f.revenueThisMonth))
-  await expect(tile(page, 'Revenue won this month').locator('.cmp')).toContainText(usd(f.revenueLastMonth))
+  // The comparison says it's last month, so it can't be taken for this month's figure.
+  const lastMonth = new Date(`${month(-1)}-01T00:00`).toLocaleString('en-US', { month: 'long' })
+  await expect(tile(page, 'Revenue won this month').locator('.cmp')).toHaveText(`Last month (${lastMonth}): ${usd(f.revenueLastMonth)}`)
+  await expect(tile(page, 'Deals won this month').locator('.cmp')).toHaveText(`Last month (${lastMonth}): ${f.wonLastMonth}`)
   await expect(tile(page, 'Deals won this month').locator('.value')).toHaveText(String(f.wonThisMonth))
   await expect(tile(page, 'Open pipeline').locator('.value')).toHaveText(usd(f.openValue))
   await expect(tile(page, 'Open pipeline').locator('.cmp')).toContainText(`${f.openCount} open deals`)

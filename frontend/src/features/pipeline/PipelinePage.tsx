@@ -5,7 +5,7 @@
 //   pointer, the card fades in place, and the drop point is worked out from
 //   the pointer and the column's card measurements (so it works with the
 //   virtualized lists);
-// - keyboard: Space picks up the focused card, the arrow keys move the drop
+// - keyboard: the arrow keys go from card to card; Space picks up the focused card, the arrow keys move the drop
 //   line, Space drops and Escape cancels (R35);
 // - the card's ⋯ "Move to…" menu, which puts it at the top of the column.
 // Taking a Won or Lost card to an open column asks first (R15). The move
@@ -23,15 +23,16 @@ import { QueryState } from '../../components/QueryState'
 import { toast } from '../../components/Toast'
 import { todayISO } from '../../lib/dates'
 import { money } from '../../lib/format'
+import { hasModifier, useArrowStart, useSlashToSearch } from '../../lib/keyboard'
 import { STAGE_KEYS, stageName, type StageKey } from '../../lib/stages'
 import { DealForm } from '../deals/DealForm'
 import { ReopenDialog } from '../deals/ReopenDialog'
-import { buildBoard, dropRequest, isReopen, moveMessage, type Board } from './board'
+import { buildBoard, dropRequest, neighbourCard, isReopen, moveMessage, type Board } from './board'
 import { BoardColumn, type ColumnHandle } from './BoardColumn'
 import { CardBody } from './DealCard'
 import { useBoardMove } from './useBoardMove'
 
-const HINT = 'Drag a card to change its stage, or use its ⋯ menu from the keyboard.'
+const HINT = 'Drag a card to change its stage. Keyboard: arrow keys choose a card, Space picks it up, Enter opens it.'
 
 export function PipelinePage() {
   return (
@@ -185,7 +186,12 @@ function Pipeline({ query }: { query: UseQueryResult<Deal[]> }) {
 
   const onCardKeyDown = useCallback(
     (deal: Deal, event: KeyboardEvent<HTMLElement>) => {
-      if (event.target !== event.currentTarget) return
+      if (event.target !== event.currentTarget || hasModifier(event)) return
+      // A held key repeats: without this, Space would pick the card up and drop it over and over.
+      if (event.repeat && (event.key === ' ' || event.key === 'Enter')) {
+        event.preventDefault()
+        return
+      }
       const { board: b, drag: d } = latest.current
       if (d && d.mode === 'pointer') return
 
@@ -201,6 +207,10 @@ function Pipeline({ query }: { query: UseQueryResult<Deal[]> }) {
         } else if (event.key === 'Enter') {
           event.preventDefault()
           navigate(`/deals/${deal.id}`)
+        } else if (event.key.startsWith('Arrow')) {
+          event.preventDefault()
+          const next = neighbourCard(b, deal, event.key)
+          if (next) setFocus({ id: next.id, stage: next.stage })
         }
         return
       }
@@ -239,7 +249,9 @@ function Pipeline({ query }: { query: UseQueryResult<Deal[]> }) {
       event.preventDefault()
       if (!sameTarget(next, t)) {
         setDrag({ ...d, target: next })
-        handles.current.get(next.stage)?.scrollToIndex(next.index)
+        const handle = handles.current.get(next.stage)
+        handle?.scrollToIndex(next.index)
+        handle?.list?.closest('.col')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
         announce(describe(b, deal.id, next))
       }
     },
@@ -269,6 +281,13 @@ function Pipeline({ query }: { query: UseQueryResult<Deal[]> }) {
     }),
     [],
   )
+
+  const searchRef = useRef<HTMLInputElement>(null)
+  useSlashToSearch(searchRef)
+  useArrowStart(() => {
+    const first = board.columns.find((c) => c.shown.length > 0)?.shown[0]
+    if (first) setFocus({ id: first.id, stage: first.stage })
+  })
 
   const active = drag ? (deals.find((d) => d.id === drag.id) ?? null) : null
 
@@ -309,12 +328,14 @@ function Pipeline({ query }: { query: UseQueryResult<Deal[]> }) {
               <label className="search">
                 <Icon name="search" size={16} />
                 <input
+                  ref={searchRef}
                   type="search"
                   placeholder="Search deals, organizations, contacts"
                   aria-label="Search the board"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
+                <kbd aria-hidden="true">/</kbd>
               </label>
               <span className="chip">
                 <LateBadge />
@@ -325,8 +346,15 @@ function Pipeline({ query }: { query: UseQueryResult<Deal[]> }) {
               </span>
             </div>
 
+            {/* The same for people who can see: the live region below reads it out. */}
+            {active && drag?.mode === 'keyboard' && drag.target ? (
+              <div className="moving" aria-hidden="true">
+                <b>Moving {active.name}:</b> {describe(board, active.id, drag.target)}. Arrow keys move it, Space drops it, Escape cancels.
+              </div>
+            ) : null}
+
             <p id={instructionsId} className="visually-hidden">
-              Press Enter to open the deal. Press Space to pick the card up, the arrow keys to move it, Space to drop it and Escape to
+              The arrow keys go to other cards. Press Enter to open the deal. Press Space to pick the card up, the arrow keys to move it, Space to drop it and Escape to
               cancel.
             </p>
             <div className="visually-hidden" role="status" aria-live="assertive">

@@ -18,28 +18,28 @@ Use the app end to end in Chrome, the way a salesperson would. Keep the browser'
 
 | # | Check | Agent (2026-12-17) | Owner |
 |---|---|---|---|
-| 1 | `npm run dev` starts; http://127.0.0.1:5173 opens on the dashboard, with sample data on every screen | ✓ | |
-| 2 | Every screen looks like mockup D (`docs/mockups/d-*.png`): Midnight rail, brand colors and fonts, nothing cut off or overlapping | ✓ | |
-| 3 | Organizations: add one with a bare website (it gets `https://`); an empty name says "Required"; "northwind traders" warns, with a link, and can still be saved | ✓ | |
-| 4 | Organizations: search, sort by each column, edit, delete; the delete dialog says what happens to its contacts and deals | ✓ | |
-| 5 | Contacts: add one with an organization and a status; a duplicate email warns; the All, Lead, Qualified and Customer filter | ✓ | |
-| 6 | Deals: adding with no organization and no contact says "Choose an organization or a main contact"; the organization's contacts are listed first; a past close date shows Late | ✓ | |
-| 7 | Record pages: an organization shows its contacts, deals and timeline; a contact shows its organization, deals and timeline; a deal shows details, the stage buttons, the timeline and the stage history | ✓ | |
-| 8 | Log activity on a contact and on a deal, with a follow-up; Mark done, Edit, Delete; the timeline is newest first and includes stage changes | ✓ | |
-| 9 | Deal page: Won sets today's close date; going back to an open stage asks first, with an optional new date, and Cancel changes nothing | ✓ | |
-| 10 | Pipeline: drag a card with the mouse to another column and within a column; it stays put after a refresh; the column and header totals change at once | ✓ | |
-| 11 | Pipeline: keyboard (Space, arrows, Space; Escape cancels) and the ⋯ Move to… menu; dropping a Won or Lost card on an open column asks first | ✓ | |
-| 12 | Pipeline: search shows "n of m" counts and "No matching deals"; Add deal puts the card at the top of the chosen stage; Late cards stand out; clicking a card opens the deal | ✓ | |
-| 13 | Deals table shows the new stage and probability after a move | ✓ | |
-| 14 | Dashboard: winning a deal changes the KPIs and charts; a new follow-up shows under Upcoming or Overdue until it's marked done | ✓ | |
-| 15 | Dashboard: `/` focuses search; results are grouped and highlighted; arrows, Enter and Escape work; each chart's "Show as table" | ✓ | |
-| 16 | Keyboard only: Tab reaches everything with a visible ring; "Skip to content" comes first; dialogs close with Escape and give focus back | ✓ | |
-| 17 | At 1024px wide every screen still works (tables scroll sideways inside their panel) | ✓ | |
-| 18 | A refresh, and stopping and restarting `npm run dev`, keep every change | ✓ (a second server process on the same file showed the changes) | |
-| 19 | `npm run seed`: answering "no" changes nothing; "yes" brings back the sample data | ✓ | |
-| 20 | `npm run seed:large`: search, sort and the board still respond instantly (then `npm run seed` to go back) | ✓ (measured in `c8-speed.spec.ts`) | |
-| 21 | From another computer on the same network, http://[this computer's address]:5173 does not open | Listening addresses checked: 127.0.0.1 only. Needs a second computer | |
-| 22 | `git check-ignore data/accountable.db .env` lists both | ✓ | |
+| 1 | `npm run dev` starts; http://127.0.0.1:5173 opens on the dashboard, with sample data on every screen | ✓ | ✓ |
+| 2 | Every screen looks like mockup D (`docs/mockups/d-*.png`): Midnight rail, brand colors and fonts, nothing cut off or overlapping | ✓ | ✓ |
+| 3 | Organizations: add one with a bare website (it gets `https://`); an empty name says "Required"; "northwind traders" warns, with a link, and can still be saved | ✓ |✓ |
+| 4 | Organizations: search, sort by each column, edit, delete; the delete dialog says what happens to its contacts and deals | ✓ | ✓|
+| 5 | Contacts: add one with an organization and a status; a duplicate email warns; the All, Lead, Qualified and Customer filter | ✓ |✓ |
+| 6 | Deals: adding with no organization and no contact says "Choose an organization or a main contact"; the organization's contacts are listed first; a past close date shows Late | ✓ |✓ |
+| 7 | Record pages: an organization shows its contacts, deals and timeline; a contact shows its organization, deals and timeline; a deal shows details, the stage buttons, the timeline and the stage history | ✓ | ✓|
+| 8 | Log activity on a contact and on a deal, with a follow-up; Mark done, Edit, Delete; the timeline is newest first and includes stage changes | ✓ | ✓|
+| 9 | Deal page: Won sets today's close date; going back to an open stage asks first, with an optional new date, and Cancel changes nothing | ✓ |✓ |
+| 10 | Pipeline: drag a card with the mouse to another column and within a column; it stays put after a refresh; the column and header totals change at once | ✓ |✓ |
+| 11 | Pipeline, keyboard: open the page and press an arrow key; the first card gets a blue ring, and the arrows go from card to card. Space picks the card up (a dark bar says so), the arrows move it, Space drops it, Escape cancels. The ⋯ button on a card opens Move to…. Moving a Won or Lost card to an open column asks first | ✓ (again on 2026-12-23) | cannot use keyboard - works|
+| 12 | Pipeline: search shows "n of m" counts and "No matching deals"; Add deal puts the card at the top of the chosen stage; Late cards stand out; clicking a card opens the deal | ✓ |✓ |
+| 13 | Move a card on the Pipeline, then open Deals: that deal's row shows the stage you moved it to, and that stage's probability | ✓ | deals table shows the current state and its probability - works|
+| 14 | Dashboard: winning a deal changes the KPIs and charts (the big figure is this month; the line under it is labelled "Last month"); a new follow-up shows under Upcoming or Overdue until it's marked done | ✓ | winning a deal changes kpi, but even if the deal closes today in december, the month still shows november in Revenue won this month.  - works now|
+| 15 | Dashboard search: press the `/` key and the search box at the top right is ready to type in. Type "hal": results appear under Deals, Organizations and Contacts, with "hal" highlighted. The up and down arrows choose one, Enter opens it, Escape closes the list. Charts: "Show as table" at the top right of a chart swaps it for its numbers | ✓ (again on 2026-12-23) | not sure what this is - works now|
+| 16 | Keyboard only: refresh a page and press Tab; "Skip to content" appears first, and each further Tab moves a blue ring to the next button or link (Enter presses it). On Organizations, Contacts and Deals, `/` goes to the search box and the up and down arrows go through the rows. Escape closes a dialog, and the ring goes back to the button that opened it | ✓ (again on 2026-12-23) | keyboard not working - now works |
+| 17 | At 1024px wide every screen still works (tables scroll sideways inside their panel) | ✓ | ✓|
+| 18 | A refresh, and stopping and restarting `npm run dev`, keep every change | ✓ (a second server process on the same file showed the changes) |✓ |
+| 19 | `npm run seed`: answering "no" changes nothing; "yes" brings back the sample data | ✓ | ✓|
+| 20 | `npm run seed:large`: search, sort and the board still respond instantly (then `npm run seed` to go back) | ✓ (measured in `c8-speed.spec.ts`) |✓ |
+| 21 | From another computer on the same network, http://[this computer's address]:5173 does not open | Listening addresses checked: 127.0.0.1 only. Needs a second computer |✓ |
+| 22 | `git check-ignore data/accountable.db .env` lists both | ✓ |✓ |
 
 ## Progress
 
@@ -187,6 +187,25 @@ Use the app end to end in Chrome, the way a salesperson would. Keep the browser'
     - **"Latest 10" in place of "Show all":** there's no page listing all activity.
     - **Figures, dates and the order of some items** come from today's sample data.
   - **Results:** `npm test` passes, with exit code 0: 205 pytest, 216 Vitest and 69 Playwright tests.
+- 2026-12-23: The branch was reviewed against `docs/REVIEW.md`, and all seven findings are fixed, each with tests. `docs/spec.md` is updated to match (concerns 3 and 12, R10, R13, R18, R39).
+  - **Duplicate warnings (R10):** saving straight from the name or email field skipped the warning. The save now stops once to show it, and the button becomes "Save anyway" (`frontend/src/lib/useDuplicateCheck.ts`).
+  - **Accented duplicates (R10):** SQLite's `lower()` only changes ASCII letters, so "Ünal Foods" never matched itself. Names and emails are now compared in Python.
+  - **Typed probability (R11):** typing the old number again after a stage change was treated as untouched and replaced by the stage's usual one. It's now kept.
+  - **Close date (R13):** clearing the date of a Won or Lost deal, or while closing one, now gives today. Before, a won deal with no date was missing from the revenue figures.
+  - **Funnel (R42):** it counted stages reached over 12 months ago. Now only stage changes in the last 12 months count.
+  - **Deleting an organization (R18):** the kept activities of its deleted contacts are deleted too, and the dialog says how many. Before, they stayed on the dashboard with no link.
+  - **Dashboard tiles (R39):** they now read the charts' monthly figures, so the two always agree.
+  - **Results:** 216 pytest, 224 Vitest and 72 Playwright tests pass. The three suites ran side by side, with `c8-speed.spec.ts` on its own afterwards.
+- 2026-12-23: The owner's checklist notes on rows 11 and 13–16 worked through. Those rows now say exactly what to press.
+  - **Keyboard on the board (rows 11, 16):** the keys worked only once a card had focus, and that took nine Tab presses. The arrow keys did nothing before Space, and the instructions were for screen readers only. The end-to-end tests missed it because they put focus on a card in code. Now an arrow key goes to the first card and then from card to card, and a bar above the board says what is being moved and which keys to use.
+  - **Holding Space:** the key's repeat picked the card up and dropped it over and over. Repeats are now ignored.
+  - **Cards off to the right:** a card focused in Won or Lost could be outside the window. The board now scrolls to it.
+  - **Tables (row 16):** the up and down arrows go through the rows.
+  - **`/` (row 15):** it worked only on the dashboard. It now goes to the search box on the tables and the board too.
+  - **Dashboard tiles (row 14):** "US$56,800 in November" was last month's figure for comparison, with nothing to say so. It now reads "Last month (November): US$56,800".
+  - **Row 13:** no defect found; the check was unclear.
+  - **Tests:** the new end-to-end tests start from a freshly opened page and use only real key presses.
+  - **Results:** 216 pytest, 229 Vitest and 77 Playwright tests pass. The three suites ran side by side, with `c8-speed.spec.ts` on its own afterwards.
 
 ## Security notes
 

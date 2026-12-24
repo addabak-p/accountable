@@ -121,9 +121,13 @@ describe('chart summaries (R51)', () => {
       { stage: 'won' as const, count: 22, value_cents: 50_440_000 },
     ]
     expect(funnelSummary(funnel)).toBe(
-      '50 deals (US$1,040,000) were worked on in the last 12 months; 22 reached Won (44%), worth US$504,400.',
+      'In the last 12 months, 50 deals (US$1,040,000) reached New and 22 (US$504,400) reached Won.',
     )
     expect(movedOn(41, 50)).toBe('82% of deals moved on')
+    // More than the step before: some passed it over a year ago, so there's no rate over 100%.
+    expect(movedOn(3, 2)).toBe('Includes deals from before this period')
+    expect(funnelSummary([{ ...funnel[0]!, count: 0, value_cents: 0 }, funnel[1]!])).toContain('22 (US$504,400) reached Won')
+    expect(funnelSummary(funnel.map((f) => ({ ...f, count: 0, value_cents: 0 })))).toBe('No deals moved in the last 12 months.')
     const pipeline = [
       { stage: 'new' as const, count: 8, value_cents: 9_600_000, expected_cents: 480_000 },
       { stage: 'proposal' as const, count: 6, value_cents: 18_700_000, expected_cents: 3_740_000 },

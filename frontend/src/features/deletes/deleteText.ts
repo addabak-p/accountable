@@ -17,6 +17,9 @@ export function organizationDeleteLines(check: OrganizationDeleteCheck): string[
   if (doomed.length) {
     lines.push(`${count(doomed.length, 'deal', 'deals')} with no main contact will be deleted: ${names(doomed)}.`)
   }
+  if (check.activities_to_delete) {
+    lines.push(`${count(check.activities_to_delete, 'activity', 'activities')} kept from its deleted contacts will be deleted too.`)
+  }
   if (!lines.length) lines.push('It has no contacts or deals.')
   return lines
 }

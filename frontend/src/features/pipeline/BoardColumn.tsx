@@ -94,6 +94,8 @@ export function BoardColumn(props: BoardColumnProps) {
       const card = list.current?.querySelector<HTMLElement>(`[data-card-id="${focus.id}"]`)
       if (card) {
         if (!focus.scrollOnly) card.focus({ preventScroll: true })
+        // Won and Lost can be off to the right of the window.
+        card.scrollIntoView({ block: 'nearest', inline: 'nearest' })
         onFocused()
       } else if (tries++ < 10) frame = requestAnimationFrame(attempt)
     }

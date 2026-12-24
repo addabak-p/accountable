@@ -5,7 +5,7 @@
 //   sends a probability only when you've edited it, otherwise null ("follow the stage").
 // - Moving a Won or Lost deal back to an open stage asks first (the reopen dialog).
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useId, useMemo, useState } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import { ApiError } from '../../api/client'
@@ -81,7 +81,6 @@ function DealFormBody({ onOpenChange, deal, defaults, onSaved }: DealFormProps) 
     handleSubmit,
     setError,
     setValue,
-    getFieldState,
     formState: { errors },
   } = useForm<Values>({
     resolver: zodResolver(schema),
@@ -96,6 +95,9 @@ function DealFormBody({ onOpenChange, deal, defaults, onSaved }: DealFormProps) 
     },
   })
 
+  // Typed in by hand (R11). Not the form's dirty flag: that compares with the
+  // starting value, so typing the old number again after a stage change would look untouched.
+  const probabilityTyped = useRef(false)
   const organizationId = useWatch({ control, name: 'organization_id' })
   const stage = useWatch({ control, name: 'stage' })
 
@@ -133,20 +135,20 @@ function DealFormBody({ onOpenChange, deal, defaults, onSaved }: DealFormProps) 
   }
 
   const onSubmit = handleSubmit(async (values) => {
-    const probabilityEdited = getFieldState('probability').isDirty && values.probability.trim() !== ''
     const data: DealInput = {
       name: values.name.trim(),
       organization_id: values.organization_id,
       main_contact_id: values.main_contact_id,
       stage: values.stage,
       value_cents: parseMoney(values.value) ?? 0,
-      probability: probabilityEdited ? Number(values.probability) : null,
+      probability: probabilityTyped.current ? Number(values.probability) : null,
       close_date: values.close_date || null,
     }
     await send(data)
   })
 
   const stageField = register('stage')
+  const probabilityField = register('probability')
   const orgId = `${id}-organization`
   const contactId = `${id}-contact`
   const linkError = errors.organization_id?.message
@@ -213,7 +215,7 @@ function DealFormBody({ onOpenChange, deal, defaults, onSaved }: DealFormProps) 
               onChange={(e) => {
                 void stageField.onChange(e)
                 // Show the new stage's usual probability unless it was typed in by hand (R11).
-                if (!getFieldState('probability').isDirty) {
+                if (!probabilityTyped.current) {
                   setValue('probability', deal ? String(stageInfo(e.target.value as StageKey).probability) : '')
                 }
               }}
@@ -231,7 +233,17 @@ function DealFormBody({ onOpenChange, deal, defaults, onSaved }: DealFormProps) 
             error={errors.probability?.message}
             help={`Usually ${stageInfo(stage).probability}% at ${stageInfo(stage).name}. It changes with the stage unless you set it.`}
           >
-            <input type="text" inputMode="numeric" className="mono" placeholder={String(stageInfo(stage).probability)} {...register('probability')} />
+            <input
+              type="text"
+              inputMode="numeric"
+              className="mono"
+              placeholder={String(stageInfo(stage).probability)}
+              {...probabilityField}
+              onChange={(e) => {
+                probabilityTyped.current = e.target.value.trim() !== ''
+                return probabilityField.onChange(e)
+              }}
+            />
           </Field>
         </div>
         <div className="field-row">
@@ -243,7 +255,7 @@ function DealFormBody({ onOpenChange, deal, defaults, onSaved }: DealFormProps) 
             label="Close date"
             optional
             error={errors.close_date?.message}
-            help={reopening ? 'Reopening clears the close date. You can give a new one when you confirm.' : undefined}
+            help={reopening ? 'Reopening clears the close date. You can give a new one when you confirm.' : isOpenStage(stage) ? undefined : 'Left empty, it is set to today.'}
           >
             <input type="date" className="mono" {...register('close_date')} disabled={!!reopening} />
           </Field>

@@ -2,7 +2,7 @@
 // record is gone from every screen. Records are made through the API so the
 // dialog text is exact.
 import type { Page } from '@playwright/test'
-import { api } from './api'
+import { api, isoDay } from './api'
 import { expect, test } from './fixtures'
 
 // Opening a deleted record's old address gets a 404, which Chrome logs.
@@ -81,6 +81,27 @@ test('contact with an organization: activities stay on its timeline, deals lose 
   await page.goto(`/deals/${deal.id}`)
   await expect(page.getByRole('region', { name: 'Details' })).toContainText('Main contactNone')
   await showsNoLongerExists(page, `/contacts/${kim.id}`)
+})
+
+test('organization: the kept activities of its deleted contacts go with it (R18)', async ({ page, request }) => {
+  const a = api(request)
+  const org = await a.organization({ name: 'Orphan Ltd' })
+  const kim = await a.contact({ name: 'Kim Orphan', organization_id: org.id })
+  await a.activity({ contact_id: kim.id, description: 'Ring Kim back', follow_up_date: isoDay(1) })
+  expect((await request.delete(`/api/contacts/${kim.id}`)).status()).toBe(204)
+
+  await page.goto('/')
+  const followUp = page.getByRole('list', { name: 'Upcoming follow-ups' }).getByRole('listitem').filter({ hasText: 'Ring Kim back' })
+  await expect(followUp).toContainText('on Orphan Ltd')
+
+  await page.goto(`/organizations/${org.id}`)
+  await page.getByRole('button', { name: 'Delete organization' }).click()
+  await expect(consequences(page)).toHaveText(['1 activity kept from its deleted contacts will be deleted too.'])
+  await dialog(page).getByRole('button', { name: 'Delete organization' }).click()
+  await expect(page).toHaveURL(/\/organizations$/)
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Follow-ups' })).toBeVisible()
+  await expect(followUp).toHaveCount(0)
 })
 
 test('contact without an organization: activities go, and their deals with no organization go (R19)', async ({ page, request }) => {

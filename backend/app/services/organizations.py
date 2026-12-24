@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from sqlalchemy import Connection, func, insert, update
+from sqlalchemy import Connection, func, insert, select, update
 
 from .. import config
-from ..db import activities, contacts, deals, live_contacts, live_deals, live_organizations, organizations
+from ..db import activities, contacts, deals, live_activities, live_contacts, live_deals, live_organizations, organizations
 from ..schemas import OrganizationIn
 from ..stages import OPEN_STAGES
 from .common import as_dict, get_live, soft_delete
@@ -75,12 +75,12 @@ def find_duplicates(conn: Connection, name: str, exclude_id: int | None = None) 
     name = name.strip()
     if not name:
         return []
-    stmt = live_organizations(organizations.c.id, organizations.c.name).where(
-        func.lower(organizations.c.name) == name.lower()
-    )
+    stmt = live_organizations(organizations.c.id, organizations.c.name)
     if exclude_id is not None:
         stmt = stmt.where(organizations.c.id != exclude_id)
-    return [as_dict(r) for r in conn.execute(stmt.order_by(organizations.c.id))]
+    # Compared here, not in SQL: SQLite's lower() only changes ASCII letters, so "Ü" would never match.
+    wanted = name.casefold()
+    return [as_dict(r) for r in conn.execute(stmt.order_by(organizations.c.id)) if r.name.strip().casefold() == wanted]
 
 
 def _deals_to_delete(org_id: int):
@@ -88,6 +88,15 @@ def _deals_to_delete(org_id: int):
     return live_deals(deals.c.id, deals.c.name).where(
         deals.c.organization_id == org_id, deals.c.main_contact_id.is_(None)
     )
+
+
+def _kept_activities(org_id: int):
+    # Kept when a contact of this organization was deleted (R19). Only this
+    # organization's timeline shows them, so they go with it (R18).
+    deleted_contacts = select(contacts.c.id).where(
+        contacts.c.organization_id == org_id, contacts.c.deleted_at.is_not(None)
+    )
+    return activities.c.contact_id.in_(deleted_contacts)
 
 
 def delete_check(conn: Connection, org_id: int) -> dict[str, Any]:
@@ -104,6 +113,9 @@ def delete_check(conn: Connection, org_id: int) -> dict[str, Any]:
         "contacts_to_unlink": contact_count,
         "deals_to_unlink": deal_count,
         "deals_to_delete": doomed,
+        "activities_to_delete": conn.execute(
+            live_activities(func.count()).where(_kept_activities(org_id))
+        ).scalar_one(),
     }
 
 
@@ -113,6 +125,7 @@ def delete_organization(conn: Connection, org_id: int) -> None:
     if doomed:
         soft_delete(conn, activities, activities.c.deal_id.in_(doomed))
         soft_delete(conn, deals, deals.c.id.in_(doomed))
+    soft_delete(conn, activities, _kept_activities(org_id))
     now = config.now()
     conn.execute(
         update(deals)

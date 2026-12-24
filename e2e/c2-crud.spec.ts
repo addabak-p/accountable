@@ -145,6 +145,44 @@ test('a duplicate name or email warns with a link, and saving is still allowed (
   await expect(dialog(page)).toBeHidden()
 })
 
+test('a duplicate name typed and saved straight away still warns first (R10)', async ({ page }) => {
+  await page.goto('/organizations')
+  for (const how of ['Enter', 'click']) {
+    await page.getByRole('button', { name: 'Add organization' }).click()
+    const name = dialog(page).getByLabel('Name')
+    await name.fill('northwind traders')
+    if (how === 'Enter') await name.press('Enter')
+    else await dialog(page).getByRole('button', { name: 'Add organization' }).click()
+    await expect(dialog(page).locator('.warning')).toHaveText('An organization called Northwind Traders already exists.')
+    await expect(name).toBeFocused()
+    await expect(page.getByText('25 organizations')).toBeVisible()
+    if (how === 'Enter') await dialog(page).getByRole('button', { name: 'Cancel' }).click()
+    else await dialog(page).getByRole('button', { name: 'Save anyway' }).click()
+    await expect(dialog(page)).toBeHidden()
+  }
+  await expect(page.getByText('26 organizations')).toBeVisible()
+})
+
+test('winning a deal in the form with its close date cleared gives it today, and the typed probability is kept (R11, R13)', async ({ page, request }) => {
+  const a = api(request)
+  const org = await a.organization({ name: 'Form Co' })
+  const deal = await a.deal({ name: 'Form deal', organization_id: org.id, stage: 'proposal', probability: 35, close_date: isoDay(30) })
+  await page.goto(`/deals/${deal.id}`)
+  await page.getByRole('button', { name: 'Edit deal' }).click()
+  await dialog(page).getByLabel('Stage').selectOption('negotiation')
+  await dialog(page).getByLabel('Probability (%)').fill('35')
+  await dialog(page).getByRole('button', { name: 'Save deal' }).click()
+  await expect(dialog(page)).toBeHidden()
+  expect(await a.get(`/deals/${deal.id}`)).toMatchObject({ stage: 'negotiation', probability: 35 })
+
+  await page.getByRole('button', { name: 'Edit deal' }).click()
+  await dialog(page).getByLabel('Close date (optional)').fill('')
+  await dialog(page).getByLabel('Stage').selectOption('won')
+  await dialog(page).getByRole('button', { name: 'Save deal' }).click()
+  await expect(dialog(page)).toBeHidden()
+  expect(await a.get(`/deals/${deal.id}`)).toMatchObject({ stage: 'won', probability: 100, close_date: isoDay(0) })
+})
+
 test('changes are saved to disk: still there after a refresh and in a freshly started server (R2)', async ({ page }) => {
   await page.goto('/organizations')
   await page.getByRole('button', { name: 'Add organization' }).click()

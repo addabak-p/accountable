@@ -219,3 +219,8 @@ Use the app end to end in Chrome, the way a salesperson would. Keep the browser'
 
 - The app listens on 127.0.0.1 only, so other computers can't reach it. Anyone who can use this computer can use the app: there's no sign-in yet (S1).
 - Deleted records are soft-deleted, so they stay readable in the database file until purging is added in a later intent (S14).
+
+## Ideas for later
+- Purging mechanism
+- dark/light mode switch
+- Undo action

@@ -11,6 +11,8 @@ export interface ConfirmDialogProps {
   /** Each line is one consequence. Empty while the facts are still loading. */
   lines?: ReactNode[]
   loading?: boolean
+  /** The confirm button can't be used, such as when the consequences aren't known. */
+  blocked?: boolean
   confirmLabel: string
   danger?: boolean
   /** Close happens after this resolves; if it throws, the dialog stays open (the error shows as a toast). */
@@ -25,6 +27,7 @@ export function ConfirmDialog({
   title,
   lines = [],
   loading = false,
+  blocked = false,
   confirmLabel,
   danger = false,
   onConfirm,
@@ -63,7 +66,7 @@ export function ConfirmDialog({
             Cancel
           </button>
         </DialogClose>
-        <button type="button" className={danger ? 'btn danger' : 'btn primary'} onClick={confirm} disabled={busy || loading}>
+        <button type="button" className={danger ? 'btn danger' : 'btn primary'} onClick={confirm} disabled={busy || loading || blocked}>
           {confirmLabel}
         </button>
       </div>

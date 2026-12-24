@@ -214,3 +214,66 @@ test('resetting puts the sample data back (R3)', async ({ page }) => {
   await expect(page.getByText('25 organizations')).toBeVisible()
   await expect(row(page, 'Temporary Co')).toHaveCount(0)
 })
+
+// The link in a duplicate warning goes to a record of the same kind, so the
+// page only changes its record. The form must not stay open and save the first
+// record's text onto the second. The second is opened first: a record already
+// in the cache is what let the form survive.
+for (const { kind, path, field, value, extra } of [
+  { kind: 'organization', path: '/organizations', field: 'Name', value: 'Second One', extra: { notes: 'Second notes' } },
+  { kind: 'contact', path: '/contacts', field: 'Email (optional)', value: 'second@example.com', extra: { email: 'second@example.com' } },
+] as const) {
+  test(`${kind}: following a duplicate warning's link closes the form and changes neither record (R10)`, async ({ page, request }) => {
+    const a = api(request)
+    const first = await a[kind]({ name: 'First One' })
+    const second = await a[kind]({ name: 'Second One', ...extra })
+    const before = await a.get(`${path}/${second.id}`)
+
+    const find = () => page.getByRole('searchbox').fill('One') // A long table draws only the rows on screen.
+    await page.goto(path)
+    await find()
+    await row(page, 'Second One').getByRole('link', { name: 'Second One' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Second One' })).toBeVisible()
+    await page.goBack()
+    await find()
+    await row(page, 'First One').getByRole('link', { name: 'First One' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'First One' })).toBeVisible()
+
+    await page.getByRole('button', { name: `Edit ${kind}` }).click()
+    await dialog(page).getByLabel(field).fill(value)
+    await dialog(page).getByLabel(field).press('Tab')
+    await dialog(page).getByRole('link', { name: 'Second One' }).click()
+    await expect(page).toHaveURL(new RegExp(`${path}/${second.id}$`))
+    await expect(page.getByRole('heading', { level: 1, name: 'Second One' })).toBeVisible()
+    await expect(dialog(page)).toHaveCount(0)
+
+    // Editing now starts from the second record's own values.
+    await page.getByRole('button', { name: `Edit ${kind}` }).click()
+    await expect(dialog(page).getByLabel('Name')).toHaveValue('Second One')
+    expect(await a.get(`${path}/${second.id}`)).toEqual(before)
+    expect((await a.get<{ name: string }>(`${path}/${first.id}`)).name).toBe('First One')
+  })
+}
+
+test.describe('when the server stops answering', () => {
+  test.use({ expectedConsoleErrors: [/status of 502/] })
+
+  test('a failed save on a record page keeps the form and what was typed (spec 2.5)', async ({ page, request }) => {
+    const org = await api(request).organization({ name: 'Keep My Text' })
+    await page.goto(`/organizations/${org.id}`)
+    await page.getByRole('button', { name: 'Edit organization' }).click()
+    await dialog(page).getByLabel('Notes (optional)').fill('A long note')
+
+    await page.route(/\/api\//, (route) => route.fulfill({ status: 502, body: '' }))
+    await dialog(page).getByRole('button', { name: 'Save organization' }).click()
+    await expect(page.getByText("Can't reach the Accountable server", { exact: false })).toBeVisible()
+    // The refresh after the save fails too, after its one retry.
+    await expect(page.getByText("Couldn't refresh this page", { exact: false })).toBeVisible()
+    await expect(dialog(page).getByLabel('Notes (optional)')).toHaveValue('A long note')
+
+    await page.unroute(/\/api\//)
+    await dialog(page).getByRole('button', { name: 'Save organization' }).click()
+    await expect(dialog(page)).toBeHidden()
+    expect((await api(request).get<{ notes: string }>(`/organizations/${org.id}`)).notes).toBe('A long note')
+  })
+})

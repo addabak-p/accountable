@@ -34,7 +34,10 @@ def _header(scope: Scope, name: bytes) -> str | None:
 def origin_allowed(origin: str, host: str | None) -> bool:
     if not host:
         return False
-    parts = urlsplit(origin)
+    try:
+        parts = urlsplit(origin)
+    except ValueError:  # Not an address at all, such as "http://[bad".
+        return False
     if parts.scheme != "http" or not parts.netloc:
         return False
     hostname = (parts.hostname or "").lower()

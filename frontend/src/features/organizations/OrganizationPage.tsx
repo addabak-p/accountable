@@ -18,7 +18,8 @@ import { OrganizationForm } from './OrganizationForm'
 
 export function OrganizationPage() {
   const id = useRecordId()
-  return id === null ? <NotFound /> : <OrganizationById id={id} />
+  // The key starts a fresh page for each record: without it, a form left open would save onto the next one.
+  return id === null ? <NotFound /> : <OrganizationById key={id} id={id} />
 }
 
 function OrganizationById({ id }: { id: number }) {

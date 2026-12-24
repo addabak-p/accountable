@@ -94,7 +94,7 @@ test('dropping a Won card on an open column asks first (R15)', async ({ page, re
   const won = await a.deal({ name: 'Won back', organization_id: org.id, stage: 'won', value_cents: 5_000_00 })
 
   await page.goto('/pipeline')
-  await drag(page, card(page, 'Won back'), await intoColumn(page, 'proposal'))
+  await drag(page, card(page, 'Won back'), () => intoColumn(page, 'proposal'))
   const dialog = page.getByRole('dialog', { name: 'Reopen Won back?' })
   await expect(dialog).toBeVisible()
   await expect(dialog).toContainText('It will move from Won to Proposal')
@@ -105,7 +105,7 @@ test('dropping a Won card on an open column asks first (R15)', async ({ page, re
   await expect(column(page, 'won').getByRole('article', { name: /^Won back,/ })).toBeFocused()
   expect((await a.get<DealRow>(`/deals/${won.id}`)).stage).toBe('won')
 
-  await drag(page, card(page, 'Won back'), await intoColumn(page, 'proposal'))
+  await drag(page, card(page, 'Won back'), () => intoColumn(page, 'proposal'))
   await dialog.getByLabel('New expected close date (optional)').fill(isoDay(30))
   await dialog.getByRole('button', { name: 'Reopen deal' }).click()
   await expect(page.getByText('Reopened Won back from Won to Proposal')).toBeVisible()

@@ -97,7 +97,7 @@ Requirements are numbered so tests and status notes can refer to them.
 
 Nothing is ever permanently deleted. Deleting sets `deleted_at` on the record. A deleted record disappears from every table, search, picker, board, timeline and dashboard figure, including a deleted won deal's revenue. There is no restore screen.
 
-- R17. Every delete asks first, in a dialog that says what else will happen.
+- R17. Every delete asks first, in a dialog that says what else will happen. If that can't be worked out, the dialog says so, offers "Try again" and doesn't allow the delete.
 - R18. **Organization.**
   - Its contacts and deals stay, with no organization.
   - Any of its deals that has no main contact is deleted too, with its activities.
@@ -342,7 +342,7 @@ All paths start with `/api`. Lists return every non-deleted row, without paging.
   - A duplicate warning shows under its field in Marigold text with a warning icon, after the field loses focus.
 - **Delete and reopen dialogs**: the title asks the question, the body lists the consequences as short lines, and the confirm button says what it does ("Delete contact", "Reopen deal"). Delete buttons are Raspberry with white text.
 - **Empty states**: short plain lines, such as "No deals at this stage" or "No follow-ups due this week".
-- **Errors**: a toast at the bottom right for failed saves, plus the field messages from R8.
+- **Errors**: a toast at the bottom right for failed saves, plus the field messages from R8. If refreshing a page fails, the page and any open form stay, and a toast says it may be out of date.
 
 ### 2.5a Chosen design: mockup D
 

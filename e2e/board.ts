@@ -1,6 +1,11 @@
 // Helpers for the pipeline board specs.
 import type { Locator, Page } from '@playwright/test'
 
+export interface Point {
+  x: number
+  y: number
+}
+
 export const column = (page: Page, stage: string) => page.locator(`section.col[data-stage="${stage}"]`)
 
 /** A card, found by its accessible name ("Name, Stage, US$…"). */
@@ -24,16 +29,26 @@ export const headerFigure = async (page: Page, testId: 'open-pipeline' | 'expect
 /**
  * Drag with real mouse steps (R34): press on the card, move in small steps to
  * the drop point, and let go. `onTheWay` runs while the button is still held.
+ *
+ * Pass `to` as a function when the card starts near the board's left or right
+ * edge: the board scrolls sideways while a card is held there, by an amount
+ * that depends on the machine's speed, so the place is measured again once the
+ * pointer is away from the edge.
  */
-export async function drag(page: Page, source: Locator, to: { x: number; y: number }, onTheWay?: () => Promise<void>) {
+export async function drag(page: Page, source: Locator, to: Point | (() => Promise<Point>), onTheWay?: () => Promise<void>) {
   const box = (await source.boundingBox())!
   const from = { x: box.x + box.width / 2, y: box.y + 20 }
   await page.mouse.move(from.x, from.y)
   await page.mouse.down()
   await page.mouse.move(from.x + 8, from.y + 8, { steps: 4 })
-  await page.mouse.move(to.x, to.y, { steps: 20 })
+  let at = typeof to === 'function' ? await to() : to
+  await page.mouse.move(at.x, at.y, { steps: 20 })
+  if (typeof to === 'function') {
+    at = await to()
+    await page.mouse.move(at.x, at.y, { steps: 10 })
+  }
   // One more small step so the last position is measured after any scroll settles.
-  await page.mouse.move(to.x, to.y + 1, { steps: 2 })
+  await page.mouse.move(at.x, at.y + 1, { steps: 2 })
   if (onTheWay) await onTheWay()
   await page.mouse.up()
 }

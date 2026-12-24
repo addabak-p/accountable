@@ -220,3 +220,10 @@ def test_validation_errors_do_not_echo_input(client):
     response = client.post("/api/contacts", json={"name": "Jane", "email": "<script>alert(1)</script>"})
     assert response.status_code == 422
     assert "<script>" not in response.text
+
+
+@pytest.mark.parametrize("origin", ["http://[bad", "http://[::1", "http://127.0.0.1]:8000"])
+def test_a_malformed_origin_is_refused_like_any_other_website(client, origin):
+    response = client.get("/api/health", headers={"Origin": origin})
+    assert response.status_code == 403
+    assert response.json() == {"error": "Requests from other websites are not allowed"}

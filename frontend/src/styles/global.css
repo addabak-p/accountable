@@ -250,7 +250,7 @@ fieldset.field legend { padding: 0; margin-bottom: 6px; }
   border: 0; background: var(--panel); box-shadow: var(--shadow); font-size: 13px; font-weight: 500; cursor: pointer;
 }
 .stage-control button[aria-pressed='true'] { background: var(--ink); color: #fff; font-weight: 600; }
-.stage-control button:disabled { cursor: default; }
+.stage-control button[aria-disabled='true'] { cursor: default; }
 table.history { width: 100%; border-collapse: collapse; font-size: 13px; }
 table.history th { text-align: left; color: var(--ink-muted); font-weight: 600; font-size: 12px; padding: 0 0 8px; }
 /* A border, not an inset shadow: at fractional positions the shadows left a hairline seam between cells. */

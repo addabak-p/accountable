@@ -157,3 +157,45 @@ def test_activity_type_and_dates(client, api):
 
 def test_ids_in_the_path_must_be_numbers(client):
     assert client.get("/api/deals/abc").status_code == 422
+
+
+# ---------- Malformed input is the sender's mistake: a 4xx, never a 500 ----------
+
+HUGE_ID = 10**20  # too big for a SQLite integer
+
+
+@pytest.mark.parametrize("kind", ["organizations", "contacts", "deals"])
+def test_a_huge_id_in_the_address_is_not_found(client, kind):
+    for path in ("", "/delete-check", "/timeline"):
+        assert client.get(f"/api/{kind}/{HUGE_ID}{path}").status_code == 404
+    assert client.delete(f"/api/{kind}/{HUGE_ID}").status_code == 404
+
+
+def test_a_huge_id_is_not_found_on_the_other_routes(client):
+    assert client.get(f"/api/deals/{HUGE_ID}/history").status_code == 404
+    assert client.post(f"/api/deals/{HUGE_ID}/move", json={"stage": "won"}).status_code == 404
+    assert client.get(f"/api/activities/{HUGE_ID}").status_code == 404
+    assert client.post(f"/api/activities/{HUGE_ID}/done").status_code == 404
+
+
+def test_a_huge_linked_id_is_refused_next_to_its_field(client):
+    response = client.post("/api/deals", json={"name": "D", "organization_id": HUGE_ID})
+    assert response.status_code == 422
+    assert list(response.json()["fields"]) == ["organization_id"]
+    response = client.post("/api/activities", json={"type": "note", "description": "N", "contact_id": HUGE_ID})
+    assert response.status_code == 422
+    assert list(response.json()["fields"]) == ["contact_id"]
+
+
+@pytest.mark.parametrize("path", ["organizations/duplicates?name=N", "contacts/duplicates?email=a@b.co"])
+def test_a_huge_exclude_id_is_refused(client, path):
+    assert client.get(f"/api/{path}&exclude_id={HUGE_ID}").status_code == 422
+
+
+@pytest.mark.parametrize("moment", ["0001-01-01T00:00:00+14:00", "9999-12-31T23:59:59-14:00"])
+def test_a_time_that_cannot_be_made_local_is_refused(client, api, moment):
+    contact = api.contact()
+    body = {"type": "note", "description": "N", "contact_id": contact["id"], "happened_at": moment}
+    response = client.post("/api/activities", json=body)
+    assert response.status_code == 422
+    assert list(response.json()["fields"]) == ["happened_at"]

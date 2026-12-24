@@ -13,6 +13,7 @@ from .stages import STAGES
 NAME_MAX = 200
 TEXT_MAX = 10_000
 EMAIL_MAX = 320
+MAX_ID = 2**63 - 1  # the largest whole number SQLite holds
 MAX_VALUE_CENTS = 100_000_000_000_000  # below US$1 trillion
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -46,7 +47,11 @@ def _check_website(value: str | None) -> str | None:
 
 def _local_naive(value: datetime) -> datetime:
     if value.tzinfo is not None:
-        value = value.astimezone().replace(tzinfo=None)
+        try:
+            value = value.astimezone().replace(tzinfo=None)
+        except (OverflowError, OSError, ValueError):
+            # Too early or too late for this computer's clock to convert.
+            raise ValueError("Enter a valid date and time") from None
     return value.replace(microsecond=0)
 
 
@@ -60,7 +65,7 @@ Email = Annotated[
 Website = Annotated[
     Annotated[str, Field(max_length=EMAIL_MAX)] | None, BeforeValidator(_blank_to_none), AfterValidator(_check_website)
 ]
-Id = Annotated[int, Field(ge=1)]
+Id = Annotated[int, Field(ge=1, le=MAX_ID)]
 Stage = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
 assert set(Stage.__args__) == set(STAGES)  # type: ignore[attr-defined]
 

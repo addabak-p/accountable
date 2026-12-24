@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Response
 
-from ..schemas import OrganizationIn
+from ..schemas import OrganizationIn, Id
 from ..services import organizations as svc
 from ..services import timelines
 from ..services.common import transaction
@@ -15,7 +15,7 @@ def list_organizations():
 
 
 @router.get("/duplicates")
-def duplicates(name: str = "", exclude_id: int | None = None):
+def duplicates(name: str = "", exclude_id: Id | None = None):
     with transaction() as conn:
         return svc.find_duplicates(conn, name, exclude_id)
 

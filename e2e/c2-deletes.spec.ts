@@ -168,3 +168,32 @@ test('activity: a short confirm, then it is gone from the timeline (R21)', async
   await dialog(page).getByRole('button', { name: 'Delete activity' }).click()
   await expect(item).toHaveCount(0)
 })
+
+test.describe('when the check of what else will be deleted fails', () => {
+  test.use({ expectedConsoleErrors: [/status of 500/] })
+
+  for (const kind of ['organization', 'contact', 'deal'] as const) {
+    test(`${kind}: it can't be deleted until the check works (R17)`, async ({ page, request }) => {
+      const a = api(request)
+      const org = await a.organization({ name: 'Unchecked Co' })
+      const target = kind === 'organization' ? org : await a[kind]({ name: 'Unchecked', organization_id: org.id })
+      const path = `/${kind}s/${target.id}`
+      await page.route('**/delete-check', (route) =>
+        route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'Something went wrong. Try again.' }) }),
+      )
+      await page.goto(path)
+      await page.getByRole('button', { name: `Delete ${kind}` }).click()
+      await expect(consequences(page)).toContainText(["Couldn't check what else would be deleted"])
+      const confirm = dialog(page).getByRole('button', { name: `Delete ${kind}` })
+      await expect(confirm).toBeDisabled()
+
+      await page.unroute('**/delete-check')
+      await dialog(page).getByRole('button', { name: 'Try again' }).click()
+      await expect(confirm).toBeEnabled()
+      await expect(dialog(page)).not.toContainText("Couldn't check")
+      await expect(dialog(page).getByRole('button', { name: 'Try again' })).toHaveCount(0)
+      await confirm.click()
+      await expect(page).toHaveURL(new RegExp(`/${kind}s$`))
+    })
+  }
+})

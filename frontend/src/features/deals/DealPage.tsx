@@ -22,7 +22,8 @@ import { ReopenDialog, type ReopenRequest } from './ReopenDialog'
 
 export function DealPage() {
   const id = useRecordId()
-  return id === null ? <NotFound /> : <DealById id={id} />
+  // The key starts a fresh page for each record: without it, a form left open would save onto the next one.
+  return id === null ? <NotFound /> : <DealById key={id} id={id} />
 }
 
 function DealById({ id }: { id: number }) {
@@ -77,7 +78,8 @@ function StageControl({ deal }: { deal: Deal }) {
             }}
             type="button"
             aria-pressed={s.key === deal.stage}
-            disabled={move.isPending}
+            // Not `disabled`, which would drop keyboard focus (R47); choose() ignores presses while saving.
+            aria-disabled={move.isPending || undefined}
             onClick={() => choose(s.key)}
           >
             <StageDot stageKey={s.key} />

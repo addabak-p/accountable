@@ -206,6 +206,14 @@ Use the app end to end in Chrome, the way a salesperson would. Keep the browser'
   - **Row 13:** no defect found; the check was unclear.
   - **Tests:** the new end-to-end tests start from a freshly opened page and use only real key presses.
   - **Results:** 216 pytest, 229 Vitest and 77 Playwright tests pass. The three suites ran side by side, with `c8-speed.spec.ts` on its own afterwards.
+- 2026-12-23: The second branch review's five findings fixed. The tests for each failed on the old code first.
+  - **Duplicate-warning link (R10):** following it from an open edit form kept the form open, and saving then wrote the first record's text onto the second. Each record's page now starts fresh, which closes the form. Contacts had the same bug.
+  - **Failed save on a record page:** the refresh after it could fail too and replace the page, losing what was typed. Now the page and form stay, and a toast says the page may be out of date.
+  - **Delete dialogs (R17):** if the check of what else will be deleted fails, Delete is disabled and "Try again" is offered.
+  - **Stage buttons (R47):** they keep keyboard focus while a change is saved.
+  - **Malformed input:** a huge record id gets 404 (422 in a request body), a time that can't be converted gets 422 and a malformed `Origin` gets 403. All were 500.
+  - **Drag test:** "dropping a Won card on an open column" failed once with the suites running side by side. The board scrolls while a card is held near its edge, and the test had measured the drop point beforehand. It now measures again on the way.
+  - **Results:** 228 pytest, 232 Vitest and 84 Playwright tests pass.
 
 ## Security notes
 

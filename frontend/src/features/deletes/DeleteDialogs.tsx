@@ -1,5 +1,6 @@
 // Delete dialogs for organizations, contacts and deals (R17–R20). Each asks
-// the API what else will happen before the Delete button is enabled.
+// the API what else will happen before the Delete button is enabled. If that
+// check fails, nothing can be deleted until it works (R17).
 import { useQuery } from '@tanstack/react-query'
 import {
   fetchContactDeleteCheck,
@@ -46,13 +47,15 @@ function DeleteDialog<T>({
     gcTime: 0,
     staleTime: 0,
   })
+  const unchecked = facts.isError && !facts.data
   return (
     <ConfirmDialog
       open={target !== null}
       onOpenChange={(open) => !open && onClose()}
       title={target ? `Delete ${target.name}?` : 'Delete?'}
       loading={facts.isPending}
-      lines={facts.data ? lines(facts.data) : facts.isError ? [facts.error.message] : []}
+      blocked={!facts.data}
+      lines={facts.data ? lines(facts.data) : unchecked ? [`Couldn't check what else would be deleted. ${facts.error.message}`] : []}
       confirmLabel={`Delete ${kind}`}
       danger
       onConfirm={async () => {
@@ -60,7 +63,13 @@ function DeleteDialog<T>({
         toast.info(`Deleted ${target!.name}`)
         onDeleted?.()
       }}
-    />
+    >
+      {unchecked ? (
+        <button type="button" className="btn quiet small" onClick={() => void facts.refetch()}>
+          Try again
+        </button>
+      ) : null}
+    </ConfirmDialog>
   )
 }
 

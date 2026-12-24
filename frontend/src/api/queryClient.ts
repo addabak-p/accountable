@@ -1,6 +1,6 @@
-import { MutationCache, QueryClient } from '@tanstack/react-query'
+import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
 import { toast } from '../components/Toast'
-import { ApiError } from './client'
+import { ApiError, isNotFound } from './client'
 
 declare module '@tanstack/react-query' {
   interface Register {
@@ -17,8 +17,16 @@ export function onMutationError(error: Error, silent = false) {
   toast.error(error.message || 'Something went wrong. Try again.')
 }
 
+export const REFRESH_FAILED = "Couldn't refresh this page, so it may be out of date."
+
 export function createQueryClient() {
   return new QueryClient({
+    queryCache: new QueryCache({
+      // With nothing loaded yet, the page itself shows the error (QueryState).
+      onError: (error, query) => {
+        if (query.state.data !== undefined && !isNotFound(error)) toast.error(REFRESH_FAILED)
+      },
+    }),
     mutationCache: new MutationCache({
       onError: (error, _vars, _context, mutation) => onMutationError(error, mutation.meta?.silent),
     }),

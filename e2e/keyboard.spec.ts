@@ -172,3 +172,28 @@ test('tables: holding Down goes through a long list, keeping the focused row in 
   }
   await expect(page.locator('table.data a:focus')).toBeInViewport({ ratio: 1 })
 })
+
+test('deal page: focus stays on the stage button while its change is saved and after (R47)', async ({ page, request }) => {
+  const a = api(request)
+  const org = await a.organization({ name: 'Focus Co' })
+  const deal = await a.deal({ name: 'Focus deal', organization_id: org.id })
+  let moves = 0
+  await page.route('**/api/deals/*/move', async (route) => {
+    moves += 1
+    await new Promise((r) => setTimeout(r, 500))
+    await route.continue()
+  })
+  await page.goto(`/deals/${deal.id}`)
+  const stage = (name: string) => page.getByRole('group', { name: 'Stage' }).getByRole('button', { name })
+  await expect(stage('New')).toHaveAttribute('aria-pressed', 'true')
+  for (let i = 0; i < 60 && !(await stage('Qualified').evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter')
+  await expect(stage('Qualified')).toHaveAttribute('aria-disabled', 'true')
+  await expect(stage('Qualified')).toBeFocused()
+  await page.keyboard.press('Enter') // While it saves, a second press does nothing.
+  await expect(stage('Qualified')).toHaveAttribute('aria-pressed', 'true')
+  await expect(stage('Qualified')).toBeFocused()
+  expect((await currentStop(page))?.ring).toBe(true)
+  await expect(stage('Qualified')).not.toHaveAttribute('aria-disabled', 'true')
+  expect(moves).toBe(1)
+})

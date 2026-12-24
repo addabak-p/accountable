@@ -11,6 +11,7 @@ from sqlalchemy import Connection, Table, update
 
 from .. import config, db
 from ..errors import Invalid, NotFound
+from ..schemas import MAX_ID
 from ..stages import is_open
 
 
@@ -27,6 +28,8 @@ def as_dict(row: Any) -> dict[str, Any]:
 
 def get_live(conn: Connection, table: Table, record_id: int) -> dict[str, Any]:
     """The live row, or 404 for a missing or deleted record (spec 2.4)."""
+    if abs(record_id) > MAX_ID:  # SQLite can't hold it, so no record has it.
+        raise NotFound()
     row = conn.execute(db.live(table).where(table.c.id == record_id)).first()
     if row is None:
         raise NotFound()

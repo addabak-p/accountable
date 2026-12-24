@@ -2,7 +2,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Response
 
-from ..schemas import ContactIn
+from ..schemas import ContactIn, Id
 from ..services import contacts as svc
 from ..services import timelines
 from ..services.common import transaction
@@ -17,7 +17,7 @@ def list_contacts(status: Literal["lead", "qualified", "customer"] | None = None
 
 
 @router.get("/duplicates")
-def duplicates(email: str = "", exclude_id: int | None = None):
+def duplicates(email: str = "", exclude_id: Id | None = None):
     with transaction() as conn:
         return svc.find_duplicates(conn, email, exclude_id)
 

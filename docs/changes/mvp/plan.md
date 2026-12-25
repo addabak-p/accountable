@@ -1,6 +1,6 @@
 # Plan: the Accountable MVP
 
-This plan builds what `docs/intent.md` asks for, as designed in `docs/spec.md` (requirements R1–R55, security S1–S15, look from mockup D). If this plan and the spec disagree, the spec is right and the plan gets fixed. No code has been written yet. `docs/traceability.md` maps every spec ID (R, S, concerns) and success criterion to its phase and its proof.
+This plan builds what `docs/changes/mvp/intent.md` asks for, as designed in `docs/spec.md` (requirements R1–R55, security S1–S15, look from mockup D). If this plan and the spec disagree, the spec is right and the plan gets fixed. No code has been written yet. `docs/changes/mvp/traceability.md` maps every spec ID (R, S, concerns) and success criterion to its phase and its proof.
 
 ## 1. Files that change
 
@@ -14,8 +14,8 @@ This plan builds what `docs/intent.md` asks for, as designed in `docs/spec.md` (
 | `.gitignore` | edit | `data/`, `*.db`, `*.sqlite`, `*-wal`, `*-journal`, `.env`, `node_modules/`, `.venv/`, test output (S10, S13) |
 | `playwright.config.ts` | add | Chrome channel, starts the app on its own test database |
 | `docs/STATUS.md` | edit | install steps (Node.js, uv), run/reset commands, security notes (S1, S14, S15), criterion 9 checklist, progress log |
-| `docs/plan.md` | add | this file |
-| `docs/traceability.md` | add | spec ID → phase → proof, with a status per ID |
+| `docs/changes/mvp/plan.md` | add | this file |
+| `docs/changes/mvp/traceability.md` | add | spec ID → phase → proof, with a status per ID |
 
 ### Backend (`backend/`)
 

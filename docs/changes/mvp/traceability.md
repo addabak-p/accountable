@@ -1,6 +1,6 @@
-# Traceability: spec to plan to proof
+# Traceability: spec to plan to proof (MVP)
 
-Every ID in `docs/spec.md` and every success criterion in `docs/intent.md`, with the phase in `docs/plan.md` that builds it and the test that proves it. Phases: P0 skeleton, P1 data/security/seed, P2 backend API, P3 frontend foundation, P4 tables/forms/pages, P5 pipeline, P6 dashboard, P7 hardening, P8 sign-off.
+Every ID in `docs/spec.md` and every success criterion in it, with the phase in `docs/changes/mvp/plan.md` that builds it and the test that proves it. Phases: P0 skeleton, P1 data/security/seed, P2 backend API, P3 frontend foundation, P4 tables/forms/pages, P5 pipeline, P6 dashboard, P7 hardening, P8 sign-off.
 
 Test locations: backend `backend/tests/`, frontend Vitest next to the source, e2e `e2e/`. "Checklist" means the criterion 9 checklist in `docs/STATUS.md`, run in P8.
 
@@ -109,7 +109,7 @@ When a requirement is built or its test passes, update the Status column (`plann
 | 17 | Deleted data on disk accepted | S14 | P8 | `STATUS.md` note |
 | 18 | Seed asks for `yes` | R3 | P1 | `test_seed.py` |
 
-## Success criteria (intent)
+## Success criteria
 
 | # | Criterion | Phase | Proof |
 |---|---|---|---|

@@ -214,6 +214,11 @@ Use the app end to end in Chrome, the way a salesperson would. Keep the browser'
   - **Malformed input:** a huge record id gets 404 (422 in a request body), a time that can't be converted gets 422 and a malformed `Origin` gets 403. All were 500.
   - **Drag test:** "dropping a Won card on an open column" failed once with the suites running side by side. The board scrolls while a card is held near its edge, and the test had measured the drop point beforehand. It now measures again on the way.
   - **Results:** 228 pytest, 232 Vitest and 84 Playwright tests pass.
+- 2026-12-25: Docs reorganized for future changes. No code changed.
+  - **Moved:** the MVP's `intent.md`, `plan.md` and `traceability.md` are now in `docs/changes/mvp/`. The paths inside them are updated to match. Each later change gets its own folder, `docs/changes/<branch name>/`.
+  - **`docs/spec.md`** now describes the whole product and is the authority. It takes in the intent's problem statement, success criteria and what's out of scope. Every R, S, concern, criterion and section number is kept, because code and tests refer to them.
+  - **Checked against the code**, which corrected what had gone out of date, such as the darker text colors, the libraries in use, the API's full list of routes and the Won/Lost "newest 200" fallback, which was never needed.
+  - `AGENTS.md`, `docs/REVIEW.md`, `traceability.md` and the `create_plan_md` skill updated to match. The skill now writes the plan and the traceability table to the change's own folder.
 
 ## Security notes
 

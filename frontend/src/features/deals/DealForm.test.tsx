@@ -8,8 +8,28 @@ import { contactOptions, DealForm, NEEDS_LINK } from './DealForm'
 afterEach(() => vi.unstubAllGlobals())
 
 const ORGS = [
-  { id: 3, name: 'Northwind Traders', website: null, industry: 'Retail', notes: null, contact_count: 2, open_deal_count: 1, created_at: '', updated_at: '' },
-  { id: 4, name: 'Acme', website: null, industry: null, notes: null, contact_count: 1, open_deal_count: 0, created_at: '', updated_at: '' },
+  {
+    id: 3,
+    name: 'Northwind Traders',
+    website: null,
+    industry: 'Retail',
+    notes: null,
+    contact_count: 2,
+    open_deal_count: 1,
+    created_at: '',
+    updated_at: '',
+  },
+  {
+    id: 4,
+    name: 'Acme',
+    website: null,
+    industry: null,
+    notes: null,
+    contact_count: 1,
+    open_deal_count: 0,
+    created_at: '',
+    updated_at: '',
+  },
 ]
 const person = (id: number, name: string, orgId: number | null, orgName: string | null): Contact => ({
   id,
@@ -47,11 +67,8 @@ const WON: Deal = {
 }
 
 function setup(deal?: Deal, extra: Answer[] = []) {
-  const api = fakeApi(
-    ...extra,
-    get('/organizations', ORGS),
-    get('/contacts', CONTACTS),
-    (c) => (c.method !== 'GET' ? json({ ...WON, ...(c.body as object) }, c.method === 'POST' ? 201 : 200) : undefined),
+  const api = fakeApi(...extra, get('/organizations', ORGS), get('/contacts', CONTACTS), (c) =>
+    c.method !== 'GET' ? json({ ...WON, ...(c.body as object) }, c.method === 'POST' ? 201 : 200) : undefined,
   )
   const user = userEvent.setup()
   const onOpenChange = vi.fn()
@@ -59,19 +76,32 @@ function setup(deal?: Deal, extra: Answer[] = []) {
   return { api, user, onOpenChange }
 }
 
-test('concern 4: the chosen organization\'s contacts come first, then everyone else', () => {
+test("concern 4: the chosen organization's contacts come first, then everyone else", () => {
   expect(contactOptions(CONTACTS, 3, 'Northwind Traders').map((o) => [o.label, o.group])).toEqual([
     ['Oliver Shaw', 'Northwind Traders'],
     ['Zoe North', 'Northwind Traders'],
     ['Ada Acme', 'Other contacts'],
     ['Ben Carter', 'Other contacts'],
   ])
-  expect(contactOptions(CONTACTS, null).map((o) => o.label)).toEqual(['Ada Acme', 'Ben Carter', 'Oliver Shaw', 'Zoe North'])
+  expect(contactOptions(CONTACTS, null).map((o) => o.label)).toEqual([
+    'Ada Acme',
+    'Ben Carter',
+    'Oliver Shaw',
+    'Zoe North',
+  ])
 })
 
 test('every field has a visible label, and the stage starts at New (R37, R48)', async () => {
   setup()
-  for (const label of ['Name', 'Organization', 'Main contact', 'Stage', 'Probability (%)', 'Value (US$)', 'Close date (optional)']) {
+  for (const label of [
+    'Name',
+    'Organization',
+    'Main contact',
+    'Stage',
+    'Probability (%)',
+    'Value (US$)',
+    'Close date (optional)',
+  ]) {
     expect(screen.getByLabelText(label)).toBeVisible()
   }
   expect(screen.getByLabelText('Stage')).toHaveValue('new')
@@ -94,7 +124,11 @@ test('choosing an organization lists its contacts first in the picker (concern 4
   await user.keyboard('northwind{Enter}')
   await user.click(screen.getByLabelText('Main contact'))
   const list = await screen.findByRole('listbox')
-  expect(within(list).getAllByRole('option').map((o) => o.firstChild?.textContent)).toEqual(['Oliver Shaw', 'Zoe North', 'Ada Acme', 'Ben Carter'])
+  expect(
+    within(list)
+      .getAllByRole('option')
+      .map((o) => o.firstChild?.textContent),
+  ).toEqual(['Oliver Shaw', 'Zoe North', 'Ada Acme', 'Ben Carter'])
 })
 
 test('a new deal sends cents, and no probability unless one was typed (R11)', async () => {
@@ -138,9 +172,10 @@ test('a probability typed by hand is sent; a bad one is refused', async () => {
 
 test('editing a Won deal back to an open stage asks first; Cancel sends nothing more (R15)', async () => {
   const { api, user, onOpenChange } = setup(WON, [
-    (c) => (c.method === 'PUT' && !(c.body as { confirm_reopen?: boolean }).confirm_reopen
-      ? json({ error: 'Confirm the reopen', fields: {}, needs_confirmation: 'reopen' }, 409)
-      : undefined),
+    (c) =>
+      c.method === 'PUT' && !(c.body as { confirm_reopen?: boolean }).confirm_reopen
+        ? json({ error: 'Confirm the reopen', fields: {}, needs_confirmation: 'reopen' }, 409)
+        : undefined,
   ])
   await user.selectOptions(screen.getByLabelText('Stage'), 'proposal')
   expect(screen.getByLabelText('Probability (%)')).toHaveValue('20') // follows the stage (R11)
@@ -155,9 +190,10 @@ test('editing a Won deal back to an open stage asks first; Cancel sends nothing 
 
 test('confirming the reopen sends it with the new close date (R15)', async () => {
   const { api, user, onOpenChange } = setup(WON, [
-    (c) => (c.method === 'PUT' && !(c.body as { confirm_reopen?: boolean }).confirm_reopen
-      ? json({ error: 'Confirm the reopen', fields: {}, needs_confirmation: 'reopen' }, 409)
-      : undefined),
+    (c) =>
+      c.method === 'PUT' && !(c.body as { confirm_reopen?: boolean }).confirm_reopen
+        ? json({ error: 'Confirm the reopen', fields: {}, needs_confirmation: 'reopen' }, 409)
+        : undefined,
   ])
   await user.selectOptions(screen.getByLabelText('Stage'), 'negotiation')
   await user.click(screen.getByRole('button', { name: 'Save deal' }))
@@ -166,7 +202,12 @@ test('confirming the reopen sends it with the new close date (R15)', async () =>
   await user.click(within(dialog).getByRole('button', { name: 'Reopen deal' }))
   await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
   const sent = api.writes()[1].body
-  expect(sent).toMatchObject({ stage: 'negotiation', confirm_reopen: true, new_close_date: '2027-03-31', probability: null })
+  expect(sent).toMatchObject({
+    stage: 'negotiation',
+    confirm_reopen: true,
+    new_close_date: '2027-03-31',
+    probability: null,
+  })
 })
 
 test('editing keeps a hand-set probability when the stage does not change', async () => {

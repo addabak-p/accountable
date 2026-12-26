@@ -31,7 +31,15 @@ export function stageChangeText(entry: Pick<StageEntry, 'from_stage' | 'to_stage
 
 const typeName = { note: 'Note', call: 'Call', email: 'Email' } as const
 
-export function Timeline({ entries, context, today = todayISO() }: { entries: TimelineEntry[]; context: TimelineContext; today?: string }) {
+export function Timeline({
+  entries,
+  context,
+  today = todayISO(),
+}: {
+  entries: TimelineEntry[]
+  context: TimelineContext
+  today?: string
+}) {
   const [editing, setEditing] = useState<EditableActivity | null>(null)
   const [deleting, setDeleting] = useState<ActivityEntry | null>(null)
   const remove = useDeleteActivity()

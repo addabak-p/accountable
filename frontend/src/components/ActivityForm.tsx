@@ -4,7 +4,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { format } from 'date-fns'
 import { useId, useMemo } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, type Control } from 'react-hook-form'
 import { z } from 'zod'
 import { useContacts, useDeals, useSaveActivity } from '../api/hooks'
 import type { ActivityInput, ActivityType } from '../api/types'
@@ -60,11 +60,37 @@ const toLocalInput = (iso: string) => iso.slice(0, 16)
 
 export function ActivityForm(props: ActivityFormProps) {
   return (
-    <Dialog open={props.open} onOpenChange={props.onOpenChange} title={props.activity ? 'Edit activity' : 'Log activity'}>
+    <Dialog
+      open={props.open}
+      onOpenChange={props.onOpenChange}
+      title={props.activity ? 'Edit activity' : 'Log activity'}
+    >
       {props.open ? <ActivityFormBody {...props} /> : null}
     </Dialog>
   )
 }
+
+const startingValues = (activity: EditableActivity | null | undefined): Values =>
+  activity
+    ? {
+        type: activity.type,
+        description: activity.description,
+        happened_at: toLocalInput(activity.at),
+        follow_up_date: activity.follow_up_date ?? '',
+        done: activity.done,
+        on: null,
+      }
+    : {
+        type: 'note',
+        description: '',
+        happened_at: format(new Date(), "yyyy-MM-dd'T'HH:mm"),
+        follow_up_date: '',
+        done: false,
+        on: null,
+      }
+
+/** The picker's value as a link: contacts are negative ids. */
+const linkFrom = (on: number) => (on > 0 ? { deal_id: on } : { contact_id: -on })
 
 function ActivityFormBody({ onOpenChange, target, activity }: ActivityFormProps) {
   const id = useId()
@@ -78,14 +104,7 @@ function ActivityFormBody({ onOpenChange, target, activity }: ActivityFormProps)
     formState: { errors },
   } = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: {
-      type: activity?.type ?? 'note',
-      description: activity?.description ?? '',
-      happened_at: activity ? toLocalInput(activity.at) : format(new Date(), "yyyy-MM-dd'T'HH:mm"),
-      follow_up_date: activity?.follow_up_date ?? '',
-      done: activity?.done ?? false,
-      on: null,
-    },
+    defaultValues: startingValues(activity),
   })
   const choosing = !activity && !target
 
@@ -97,14 +116,18 @@ function ActivityFormBody({ onOpenChange, target, activity }: ActivityFormProps)
     return activity ? activity.at : null
   }
 
+  /** What the activity is on; null when that still has to be chosen. */
+  const linkFor = (on: number | null) => {
+    if (activity) return { contact_id: activity.contact_id, deal_id: activity.deal_id }
+    return target ?? (on === null ? null : linkFrom(on))
+  }
+
   const onSubmit = handleSubmit(async (values) => {
-    if (choosing && values.on === null) {
+    const link = linkFor(values.on)
+    if (!link) {
       setError('on', { message: 'Choose a deal or a contact' })
       return
     }
-    const link = activity
-      ? { contact_id: activity.contact_id, deal_id: activity.deal_id }
-      : (target ?? (values.on! > 0 ? { deal_id: values.on! } : { contact_id: -values.on! }))
     const data: ActivityInput = {
       ...link,
       type: values.type,
@@ -132,23 +155,7 @@ function ActivityFormBody({ onOpenChange, target, activity }: ActivityFormProps)
 
   return (
     <form onSubmit={onSubmit} noValidate>
-      {choosing ? (
-        <div className="field">
-          <label htmlFor={`${id}-on`}>Log it on</label>
-          <Controller
-            control={control}
-            name="on"
-            render={({ field }) => (
-              <LinkPicker id={`${id}-on`} value={field.value} onChange={field.onChange} onBlur={field.onBlur} error={errors.on?.message} />
-            )}
-          />
-          {errors.on?.message ? (
-            <span className="error" id={errorId(`${id}-on`)}>
-              {errors.on.message}
-            </span>
-          ) : null}
-        </div>
-      ) : null}
+      {choosing ? <LinkField id={`${id}-on`} control={control} error={errors.on?.message} /> : null}
       <fieldset className="field type-choice">
         <legend className="label">Type</legend>
         <div className="segmented">
@@ -176,8 +183,32 @@ function ActivityFormBody({ onOpenChange, target, activity }: ActivityFormProps)
           <input type="checkbox" {...register('done')} /> Follow-up done
         </label>
       ) : null}
-      <FormButtons submitLabel={activity ? 'Save activity' : 'Log activity'} busy={save.isPending} onCancel={() => onOpenChange(false)} />
+      <FormButtons
+        submitLabel={activity ? 'Save activity' : 'Log activity'}
+        busy={save.isPending}
+        onCancel={() => onOpenChange(false)}
+      />
     </form>
+  )
+}
+
+function LinkField({ id, control, error }: { id: string; control: Control<Values>; error?: string }) {
+  return (
+    <div className="field">
+      <label htmlFor={id}>Log it on</label>
+      <Controller
+        control={control}
+        name="on"
+        render={({ field }) => (
+          <LinkPicker id={id} value={field.value} onChange={field.onChange} onBlur={field.onBlur} error={error} />
+        )}
+      />
+      {error ? (
+        <span className="error" id={errorId(id)}>
+          {error}
+        </span>
+      ) : null}
+    </div>
   )
 }
 
@@ -200,7 +231,12 @@ function LinkPicker({
   const options = useMemo<SelectOption[]>(
     () => [
       ...(deals.data ?? []).map((d) => ({ value: d.id, label: d.name, hint: d.organization_name, group: 'Deals' })),
-      ...(contacts.data ?? []).map((c) => ({ value: -c.id, label: c.name, hint: c.organization_name, group: 'Contacts' })),
+      ...(contacts.data ?? []).map((c) => ({
+        value: -c.id,
+        label: c.name,
+        hint: c.organization_name,
+        group: 'Contacts',
+      })),
     ],
     [deals.data, contacts.data],
   )

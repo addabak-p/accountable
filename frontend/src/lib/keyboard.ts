@@ -1,6 +1,6 @@
 // Page-wide keys (R35, R47, R54): "/" goes to the page's search box, and an
 // arrow key starts keyboard use when nothing on the page has focus yet.
-import { useEffect, useRef, type RefObject } from 'react'
+import { useEffect, useEffectEvent, type RefObject } from 'react'
 
 /** `/` and the arrows are for typing or choosing when focus is already in a field. */
 const typingIn = (el: Element | null) =>
@@ -9,14 +9,14 @@ const typingIn = (el: Element | null) =>
 const dialogOpen = () => document.querySelector('[role="dialog"], [role="menu"]') !== null
 
 /** Alt+Left is the browser's Back, for example: leave key combinations alone. */
-export const hasModifier = (e: { ctrlKey: boolean; metaKey: boolean; altKey: boolean }) => e.ctrlKey || e.metaKey || e.altKey
+export const hasModifier = (e: { ctrlKey: boolean; metaKey: boolean; altKey: boolean }) =>
+  e.ctrlKey || e.metaKey || e.altKey
 
 function usePageKey(handle: (e: KeyboardEvent) => void) {
-  const latest = useRef(handle)
-  latest.current = handle
+  const onPageKey = useEffectEvent(handle)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!e.defaultPrevented && !hasModifier(e) && !dialogOpen()) latest.current(e)
+      if (!e.defaultPrevented && !hasModifier(e) && !dialogOpen()) onPageKey(e)
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)

@@ -9,7 +9,11 @@ export function NotFound({ record = true }: { record?: boolean }) {
   return (
     <div className="not-found">
       <h1>{title}</h1>
-      <p>{record ? 'It may have been deleted. Deleted records are not shown anywhere in the app.' : 'Check the address, or go back to the dashboard.'}</p>
+      <p>
+        {record
+          ? 'It may have been deleted. Deleted records are not shown anywhere in the app.'
+          : 'Check the address, or go back to the dashboard.'}
+      </p>
       <Link to="/" className="btn primary">
         Go to the dashboard
       </Link>

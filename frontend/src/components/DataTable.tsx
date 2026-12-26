@@ -15,7 +15,6 @@ import {
   sortFn_text,
   tableFeatures,
   useTable,
-  type ColumnDef,
   type RowData,
   type SortingState,
 } from '@tanstack/react-table'
@@ -41,9 +40,11 @@ export const dataTableFeatures = tableFeatures({
 })
 
 export type DataFeatures = typeof dataTableFeatures
-export type DataColumn<T extends RowData> = ColumnDef<DataFeatures, T, any>
 
 export const columnHelper = <T extends RowData>() => createColumnHelper<DataFeatures, T>()
+
+/** One column of a table whose columns hold different types of value, typed as the library's column helper does. */
+export type DataColumn<T extends RowData> = ReturnType<ReturnType<typeof columnHelper<T>>['columns']>[number]
 
 // Above this many rows only the rows on screen are drawn. Measured on
 // seed:large in the development build (what `npm run dev` serves): drawing
@@ -51,6 +52,12 @@ export const columnHelper = <T extends RowData>() => createColumnHelper<DataFeat
 // table draws about 40 rows (visible plus overscan) whatever the count.
 export const VIRTUALIZE_AFTER = 50
 const ROW_HEIGHT = 48
+
+const SORT_DISPLAY = {
+  none: { ariaSort: undefined, icon: 'sort' },
+  asc: { ariaSort: 'ascending', icon: 'chevronUp' },
+  desc: { ariaSort: 'descending', icon: 'chevronDown' },
+} as const
 
 export interface DataTableProps<T extends RowData> {
   data: T[]
@@ -109,8 +116,8 @@ export function DataTable<T extends RowData>({
 
   const items = virtual ? virtualizer.getVirtualItems() : null
   const shown = items ? items.map((item) => rows[item.index]) : rows
-  const padTop = items && items.length ? items[0].start : 0
-  const padBottom = items && items.length ? virtualizer.getTotalSize() - items[items.length - 1].end : 0
+  const padTop = items?.[0]?.start ?? 0
+  const padBottom = items?.length ? virtualizer.getTotalSize() - items[items.length - 1].end : 0
   const columnCount = table.getAllLeafColumns().length + (rowActions ? 1 : 0)
 
   function onClick(event: MouseEvent<HTMLTableRowElement>, row: T) {
@@ -133,19 +140,16 @@ export function DataTable<T extends RowData>({
     attempt()
   }
 
-  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if ((event.key !== 'ArrowDown' && event.key !== 'ArrowUp') || hasModifier(event)) return
-    const down = event.key === 'ArrowDown'
-    if (event.target === searchRef.current) {
-      if (!down) return
-      event.preventDefault()
-      focusRow(0)
-      return
-    }
-    const row = (event.target as HTMLElement).closest<HTMLElement>('tr[data-index]')
-    if (!row) return
+  function onSearchKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key !== 'ArrowDown' || hasModifier(event)) return
     event.preventDefault()
-    const next = Number(row.dataset.index) + (down ? 1 : -1)
+    focusRow(0)
+  }
+
+  function onRowKeyDown(event: KeyboardEvent<HTMLTableRowElement>) {
+    if ((event.key !== 'ArrowDown' && event.key !== 'ArrowUp') || hasModifier(event)) return
+    event.preventDefault()
+    const next = Number(event.currentTarget.dataset.index) + (event.key === 'ArrowDown' ? 1 : -1)
     if (next < 0) searchRef.current?.focus()
     else focusRow(next)
   }
@@ -154,14 +158,8 @@ export function DataTable<T extends RowData>({
   useSlashToSearch(searchRef)
   useArrowStart(() => focusRow(0))
 
-  const total = data.length
-  const count =
-    globalFilter && rows.length !== total
-      ? `Showing ${rows.length} of ${total} ${total === 1 ? noun.one : noun.many}`
-      : `${total} ${total === 1 ? noun.one : noun.many}`
-
   return (
-    <div className="table-panel" onKeyDown={onKeyDown}>
+    <div className="table-panel">
       <div className="table-tools">
         <div className="search" role="search">
           <Icon name="search" size={16} />
@@ -178,13 +176,14 @@ export function DataTable<T extends RowData>({
               setGlobalFilter(e.target.value)
               if (scrollRef.current) scrollRef.current.scrollTop = 0
             }}
+            onKeyDown={onSearchKeyDown}
             autoComplete="off"
           />
           <kbd aria-hidden="true">/</kbd>
         </div>
         {tools}
         <span className="count" aria-live="polite">
-          {count}
+          {countText(rows.length, data.length, noun, globalFilter !== '')}
         </span>
       </div>
       <div className="table-scroll" ref={scrollRef}>
@@ -194,19 +193,14 @@ export function DataTable<T extends RowData>({
               <tr key={group.id}>
                 {group.headers.map((header) => {
                   const column = header.column
-                  const sorted = column.getIsSorted()
+                  const { ariaSort, icon } = SORT_DISPLAY[column.getIsSorted() || 'none']
                   const numeric = column.columnDef.meta?.numeric
                   return (
-                    <th
-                      key={header.id}
-                      className={numeric ? 'num' : undefined}
-                      aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined}
-                      scope="col"
-                    >
+                    <th key={header.id} className={numeric ? 'num' : undefined} aria-sort={ariaSort} scope="col">
                       {header.isPlaceholder ? null : column.getCanSort() ? (
                         <button type="button" className="sort" onClick={column.getToggleSortingHandler()}>
                           <table.FlexRender header={header} />
-                          <Icon name={sorted === 'asc' ? 'chevronUp' : sorted === 'desc' ? 'chevronDown' : 'sort'} size={13} />
+                          <Icon name={icon} size={13} />
                         </button>
                       ) : (
                         <table.FlexRender header={header} />
@@ -223,13 +217,15 @@ export function DataTable<T extends RowData>({
             ))}
           </thead>
           <tbody>
-            {padTop > 0 ? (
-              <tr className="spacer" aria-hidden="true">
-                <td colSpan={columnCount} style={{ height: padTop }} />
-              </tr>
-            ) : null}
+            <SpacerRow height={padTop} columns={columnCount} />
             {shown.map((row, i) => (
-              <tr key={row.id} data-index={items ? items[i].index : i} className="row" onClick={(e) => onClick(e, row.original)}>
+              <tr
+                key={row.id}
+                data-index={items ? items[i].index : i}
+                className="row"
+                onClick={(e) => onClick(e, row.original)}
+                onKeyDown={onRowKeyDown}
+              >
                 {row.getAllCells().map((cell) => (
                   <td key={cell.id} className={cell.column.columnDef.meta?.numeric ? 'num' : undefined}>
                     <table.FlexRender cell={cell} />
@@ -242,19 +238,28 @@ export function DataTable<T extends RowData>({
                 ) : null}
               </tr>
             ))}
-            {padBottom > 0 ? (
-              <tr className="spacer" aria-hidden="true">
-                <td colSpan={columnCount} style={{ height: padBottom }} />
-              </tr>
-            ) : null}
+            <SpacerRow height={padBottom} columns={columnCount} />
           </tbody>
         </table>
-        {total === 0 ? (
-          <p className="empty">{emptyText}</p>
-        ) : rows.length === 0 ? (
-          <p className="empty">No {noun.many} match “{globalFilter}”.</p>
+        {rows.length === 0 ? (
+          <p className="empty">{data.length === 0 ? emptyText : `No ${noun.many} match “${globalFilter}”.`}</p>
         ) : null}
       </div>
     </div>
+  )
+}
+
+function countText(shown: number, total: number, noun: DataTableProps<never>['noun'], filtering: boolean): string {
+  const all = `${total} ${total === 1 ? noun.one : noun.many}`
+  return filtering && shown !== total ? `Showing ${shown} of ${all}` : all
+}
+
+/** Stands in for the rows that aren't drawn, so the scroll bar has the right length. */
+function SpacerRow({ height, columns }: { height: number; columns: number }) {
+  if (height <= 0) return null
+  return (
+    <tr className="spacer" aria-hidden="true">
+      <td colSpan={columns} style={{ height }} />
+    </tr>
   )
 }

@@ -80,8 +80,7 @@ def _funnel(conn: Connection, today: date) -> list[dict[str, Any]]:
         for stage in _stages_reached(r.from_stage, r.to_stage):
             reached[stage][r.id] = r.value_cents
     return [
-        {"stage": stage, "count": len(values), "value_cents": sum(values.values())}
-        for stage, values in reached.items()
+        {"stage": stage, "count": len(values), "value_cents": sum(values.values())} for stage, values in reached.items()
     ]
 
 
@@ -141,9 +140,7 @@ def dashboard(conn: Connection) -> dict[str, Any]:
     # The tiles read the chart's months, so the two can't disagree (R39–R41).
     last_month, this_month = monthly[-2:]
     open_rows = conn.execute(
-        live_deals(deals.c.value_cents, deals.c.probability, deals.c.close_date).where(
-            deals.c.stage.in_(OPEN_STAGES)
-        )
+        live_deals(deals.c.value_cents, deals.c.probability, deals.c.close_date).where(deals.c.stage.in_(OPEN_STAGES))
     ).all()
     return {
         "today": today,

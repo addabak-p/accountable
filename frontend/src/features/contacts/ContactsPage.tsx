@@ -31,10 +31,19 @@ const columns: DataColumn<Contact>[] = [
     sortUndefined: 'last',
     cell: (c) => {
       const { organization_id, organization_name } = c.row.original
-      return organization_id && organization_name ? <Link to={`/organizations/${organization_id}`}>{organization_name}</Link> : <None />
+      return organization_id && organization_name ? (
+        <Link to={`/organizations/${organization_id}`}>{organization_name}</Link>
+      ) : (
+        <None />
+      )
     },
   }),
-  col.accessor((c) => c.job_title ?? undefined, { id: 'job_title', header: 'Job title', sortFn: 'text', sortUndefined: 'last' }),
+  col.accessor((c) => c.job_title ?? undefined, {
+    id: 'job_title',
+    header: 'Job title',
+    sortFn: 'text',
+    sortUndefined: 'last',
+  }),
   col.accessor((c) => c.email ?? undefined, { id: 'email', header: 'Email', sortFn: 'text', sortUndefined: 'last' }),
   col.accessor((c) => c.phone ?? undefined, { id: 'phone', header: 'Phone', sortFn: 'text', sortUndefined: 'last' }),
   // Sorted by the status's place in the sales process, searched by its name.
@@ -50,7 +59,13 @@ const NOUN = { one: 'contact', many: 'contacts' }
 const STATUS_ORDER = { lead: 0, qualified: 1, customer: 2 } as const
 
 /** R25: All, Lead, Qualified, Customer. A group of toggle buttons, one pressed at a time. */
-function StatusFilter({ value, onChange }: { value: ContactStatus | null; onChange: (v: ContactStatus | null) => void }) {
+function StatusFilter({
+  value,
+  onChange,
+}: {
+  value: ContactStatus | null
+  onChange: (v: ContactStatus | null) => void
+}) {
   const options: { key: ContactStatus | null; label: string }[] = [
     { key: null, label: 'All' },
     ...STATUSES.map((s) => ({ key: s, label: statusName(s) })),
@@ -93,8 +108,12 @@ export function ContactsPage() {
             noun={NOUN}
             initialSort={sort}
             onRowClick={(c) => navigate(`/contacts/${c.id}`)}
-            rowActions={(c) => <RowActions name={c.name} onEdit={() => setForm({ contact: c })} onDelete={() => setDeleting(c)} />}
-            emptyText={status ? `No contacts with the status ${statusName(status)}.` : 'No contacts yet. Add one to get started.'}
+            rowActions={(c) => (
+              <RowActions name={c.name} onEdit={() => setForm({ contact: c })} onDelete={() => setDeleting(c)} />
+            )}
+            emptyText={
+              status ? `No contacts with the status ${statusName(status)}.` : 'No contacts yet. Add one to get started.'
+            }
             tools={<StatusFilter value={status} onChange={setStatus} />}
           />
         )}

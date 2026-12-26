@@ -61,7 +61,15 @@ def test_contact_status_values(client, api):
 
 
 @pytest.mark.parametrize(
-    "website", ["javascript:alert(1)", "JavaScript:alert(1)", "data:text/html,hi", "ftp://acme.example", "acme.example", "https://"]
+    "website",
+    [
+        "javascript:alert(1)",
+        "JavaScript:alert(1)",
+        "data:text/html,hi",
+        "ftp://acme.example",
+        "acme.example",
+        "https://",
+    ],
 )
 def test_unsafe_or_bare_websites_are_refused(client, website):
     response = client.post("/api/organizations", json={"name": "Acme", "website": website})
@@ -152,7 +160,9 @@ def test_activity_type_and_dates(client, api):
     base = {"description": "x", "contact_id": contact["id"]}
     assert client.post("/api/activities", json={**base, "type": "meeting"}).status_code == 422
     assert client.post("/api/activities", json={**base, "type": "call", "happened_at": "yesterday"}).status_code == 422
-    assert client.post("/api/activities", json={**base, "type": "call", "follow_up_date": "2026-13-01"}).status_code == 422
+    assert (
+        client.post("/api/activities", json={**base, "type": "call", "follow_up_date": "2026-13-01"}).status_code == 422
+    )
 
 
 def test_ids_in_the_path_must_be_numbers(client):

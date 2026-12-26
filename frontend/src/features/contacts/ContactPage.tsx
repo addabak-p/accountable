@@ -43,7 +43,15 @@ function ContactView({ contact }: { contact: ContactDetail }) {
     <>
       <PageHeader
         title={contact.name}
-        sub={<Facts>{[contact.job_title, org ?? <span className="muted">No organization</span>, <StatusBadge key="s" status={contact.status} />]}</Facts>}
+        sub={
+          <Facts>
+            {[
+              contact.job_title,
+              org ?? <span className="muted">No organization</span>,
+              <StatusBadge key="s" status={contact.status} />,
+            ]}
+          </Facts>
+        }
         actions={
           <>
             <button type="button" className="btn quiet" aria-label="Edit contact" onClick={() => setEditing(true)}>
@@ -101,7 +109,11 @@ function ContactView({ contact }: { contact: ContactDetail }) {
       />
       <ContactForm open={editing} onOpenChange={setEditing} contact={contact} />
       <ActivityForm open={logging} onOpenChange={setLogging} target={{ contact_id: contact.id }} />
-      <DeleteContactDialog target={deleting ? contact : null} onClose={() => setDeleting(false)} onDeleted={() => navigate('/contacts')} />
+      <DeleteContactDialog
+        target={deleting ? contact : null}
+        onClose={() => setDeleting(false)}
+        onDeleted={() => navigate('/contacts')}
+      />
     </>
   )
 }

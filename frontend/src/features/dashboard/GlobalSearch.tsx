@@ -36,7 +36,12 @@ export function GlobalSearch() {
   const optionId = (i: number) => `${listId}-opt-${i}`
 
   const groups = useMemo(
-    () => searchAll(query, { deals: deals.data ?? [], organizations: organizations.data ?? [], contacts: contacts.data ?? [] }),
+    () =>
+      searchAll(query, {
+        deals: deals.data ?? [],
+        organizations: organizations.data ?? [],
+        contacts: contacts.data ?? [],
+      }),
     [query, deals.data, organizations.data, contacts.data],
   )
   const flat = useMemo(() => groups.flatMap((g) => g.results), [groups])
@@ -69,7 +74,6 @@ export function GlobalSearch() {
     }
   }
 
-  let index = -1
   return (
     <div
       className="search global-search"
@@ -123,9 +127,9 @@ export function GlobalSearch() {
               </div>
               <ul role="group" aria-labelledby={`${listId}-${g.kind}`}>
                 {g.results.map((r) => {
-                  index += 1
-                  const i = index
+                  const i = flat.indexOf(r)
                   return (
+                    // eslint-disable-next-line jsx-a11y/click-events-have-key-events -- focus stays in the search box, which handles the keys
                     <li
                       key={`${r.kind}-${r.id}`}
                       id={optionId(i)}

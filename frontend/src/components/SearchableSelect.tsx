@@ -102,7 +102,6 @@ export function SearchableSelect({
     // Escape is handled by Radix: it closes and returns focus to the button.
   }
 
-  let lastGroup: string | undefined
   return (
     <div className="select-wrap">
       <Popover.Root open={open} onOpenChange={openList}>
@@ -112,7 +111,10 @@ export function SearchableSelect({
             id={id}
             type="button"
             className="select-trigger"
+            role="combobox"
             aria-haspopup="listbox"
+            aria-expanded={open}
+            aria-controls={listId}
             aria-invalid={invalid || undefined}
             aria-describedby={describedBy}
             onBlur={() => !open && onBlur?.()}
@@ -123,12 +125,7 @@ export function SearchableSelect({
           </button>
         </Popover.Trigger>
         <Popover.Portal>
-          <Popover.Content
-            className="select-pop"
-            align="start"
-            sideOffset={4}
-            onCloseAutoFocus={() => onBlur?.()}
-          >
+          <Popover.Content className="select-pop" align="start" sideOffset={4} onCloseAutoFocus={() => onBlur?.()}>
             <input
               type="text"
               role="combobox"
@@ -138,7 +135,6 @@ export function SearchableSelect({
               aria-autocomplete="list"
               aria-activedescendant={shown[active] ? optionId(active) : undefined}
               value={text}
-              autoFocus
               onChange={(e) => {
                 setText(e.target.value)
                 setActive(0)
@@ -149,14 +145,14 @@ export function SearchableSelect({
             <ul id={listId} role="listbox" ref={listRef} aria-label="Options">
               {shown.length === 0 ? <li className="none">No matches</li> : null}
               {shown.map((option, i) => {
-                const heading = option.group && option.group !== lastGroup ? option.group : null
-                lastGroup = option.group
+                const heading = option.group !== shown[i - 1]?.group ? option.group : null
                 return [
                   heading ? (
                     <li key={`g-${heading}`} className="group" role="presentation">
                       {heading}
                     </li>
                   ) : null,
+                  // eslint-disable-next-line jsx-a11y/click-events-have-key-events -- focus stays in the search box, which handles the keys
                   <li
                     key={option.value}
                     id={optionId(i)}

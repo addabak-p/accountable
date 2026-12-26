@@ -18,7 +18,7 @@ from ..db import activities, contacts, deal_stage_history, deals, live_activitie
 from ..errors import Invalid, NeedsReopenConfirmation
 from ..schemas import DealIn, DealMove
 from ..stages import CLOSED_STAGES, DEFAULT_PROBABILITY, OPEN_STAGES, is_open
-from .common import as_dict, check_live_link, get_live, is_late, soft_delete
+from .common import as_dict, check_live_link, get_live, insert_row, is_late, soft_delete
 
 MIN_GAP = 1e-6
 _KEEP = object()
@@ -191,20 +191,20 @@ def create_deal(conn: Connection, data: DealIn) -> dict[str, Any]:
     close_date = data.close_date
     if data.stage in CLOSED_STAGES and close_date is None:
         close_date = config.today()
-    new_id = conn.execute(
-        insert(deals).values(
-            name=data.name,
-            organization_id=data.organization_id,
-            main_contact_id=data.main_contact_id,
-            stage=data.stage,
-            value_cents=data.value_cents,
-            probability=DEFAULT_PROBABILITY[data.stage] if data.probability is None else data.probability,
-            close_date=close_date,
-            position=_top_position(conn, data.stage),  # R37: a new card goes to the top
-            created_at=now,
-            updated_at=now,
-        )
-    ).inserted_primary_key[0]
+    new_id = insert_row(
+        conn,
+        deals,
+        name=data.name,
+        organization_id=data.organization_id,
+        main_contact_id=data.main_contact_id,
+        stage=data.stage,
+        value_cents=data.value_cents,
+        probability=DEFAULT_PROBABILITY[data.stage] if data.probability is None else data.probability,
+        close_date=close_date,
+        position=_top_position(conn, data.stage),  # R37: a new card goes to the top
+        created_at=now,
+        updated_at=now,
+    )
     _write_history(conn, new_id, None, data.stage)  # concern 5
     return get_deal(conn, new_id)
 

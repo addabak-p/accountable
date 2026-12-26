@@ -68,7 +68,9 @@ test('a page that never loaded shows the error, and Try again loads it', async (
 
 test('a record deleted elsewhere still says it no longer exists', async () => {
   let there = true
-  const { refresh } = setup(() => (there ? json({ name: 'Acme' }) : json({ error: 'This record no longer exists' }, 404)))
+  const { refresh } = setup(() =>
+    there ? json({ name: 'Acme' }) : json({ error: 'This record no longer exists' }, 404),
+  )
   await screen.findByRole('heading', { name: 'Acme' })
   there = false
   await refresh()

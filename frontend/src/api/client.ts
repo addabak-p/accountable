@@ -9,7 +9,12 @@ export class ApiError extends Error {
   readonly fields: Record<string, string>
   readonly needsConfirmation: string | null
 
-  constructor(status: number, message: string, fields: Record<string, string> = {}, needsConfirmation: string | null = null) {
+  constructor(
+    status: number,
+    message: string,
+    fields: Record<string, string> = {},
+    needsConfirmation: string | null = null,
+  ) {
     super(message)
     this.name = 'ApiError'
     this.status = status
@@ -48,7 +53,8 @@ async function readError(response: Response): Promise<ApiError> {
   }
   if (response.status === 404) return new ApiError(404, NOT_FOUND_MESSAGE)
   // Vite's proxy answers 502/504 when the backend is down.
-  if (response.status === 502 || response.status === 503 || response.status === 504) return new ApiError(0, NETWORK_MESSAGE)
+  if (response.status === 502 || response.status === 503 || response.status === 504)
+    return new ApiError(0, NETWORK_MESSAGE)
   return new ApiError(response.status, 'Something went wrong. Try again.')
 }
 

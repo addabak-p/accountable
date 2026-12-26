@@ -27,19 +27,72 @@ function deal(over: Partial<Deal>): Deal {
 }
 
 const sample = (): Deal[] => [
-  deal({ id: 1, name: 'Warehouse scanners', organization_name: 'Halden Logistics', main_contact_name: 'Priya Nair', value_cents: 8_500_00, probability: 5, position: 1 }),
-  deal({ id: 2, name: 'Menu boards', organization_name: 'Pinecrest Foods', value_cents: 9_000_00, probability: 5, position: 2 }),
-  deal({ id: 3, name: 'Route planning', stage: 'proposal', organization_name: 'Halden Logistics', value_cents: 28_500_00, probability: 20, close_date: '2026-12-11', late: true, position: 1 }),
-  deal({ id: 4, name: 'Payroll integration', stage: 'won', value_cents: 28_500_00, probability: 100, close_date: '2026-11-02', position: 1 }),
-  deal({ id: 5, name: 'Lost cause', stage: 'lost', value_cents: 5_000_00, probability: 0, close_date: '2026-10-02', position: 1 }),
-  deal({ id: 6, name: 'Data audit', organization_name: 'Corvid Analytics', value_cents: 15_500_00, probability: 5, position: 3 }),
+  deal({
+    id: 1,
+    name: 'Warehouse scanners',
+    organization_name: 'Halden Logistics',
+    main_contact_name: 'Priya Nair',
+    value_cents: 8_500_00,
+    probability: 5,
+    position: 1,
+  }),
+  deal({
+    id: 2,
+    name: 'Menu boards',
+    organization_name: 'Pinecrest Foods',
+    value_cents: 9_000_00,
+    probability: 5,
+    position: 2,
+  }),
+  deal({
+    id: 3,
+    name: 'Route planning',
+    stage: 'proposal',
+    organization_name: 'Halden Logistics',
+    value_cents: 28_500_00,
+    probability: 20,
+    close_date: '2026-12-11',
+    late: true,
+    position: 1,
+  }),
+  deal({
+    id: 4,
+    name: 'Payroll integration',
+    stage: 'won',
+    value_cents: 28_500_00,
+    probability: 100,
+    close_date: '2026-11-02',
+    position: 1,
+  }),
+  deal({
+    id: 5,
+    name: 'Lost cause',
+    stage: 'lost',
+    value_cents: 5_000_00,
+    probability: 0,
+    close_date: '2026-10-02',
+    position: 1,
+  }),
+  deal({
+    id: 6,
+    name: 'Data audit',
+    organization_name: 'Corvid Analytics',
+    value_cents: 15_500_00,
+    probability: 5,
+    position: 3,
+  }),
 ]
 
-const column = (deals: Deal[], stage: Deal['stage'], search = '') => buildBoard(deals, search).columns.find((c) => c.stage === stage)!
+const column = (deals: Deal[], stage: Deal['stage'], search = '') =>
+  buildBoard(deals, search).columns.find((c) => c.stage === stage)!
 
 describe('buildBoard (R36)', () => {
   it('has the six columns in order, with cards in position order', () => {
-    const board = buildBoard([deal({ id: 10, position: 5 }), deal({ id: 11, position: 2 }), deal({ id: 12, position: 2 })])
+    const board = buildBoard([
+      deal({ id: 10, position: 5 }),
+      deal({ id: 11, position: 2 }),
+      deal({ id: 12, position: 2 }),
+    ])
     expect(board.columns.map((c) => c.stage)).toEqual(['new', 'qualified', 'proposal', 'negotiation', 'won', 'lost'])
     expect(board.columns[0].all.map((d) => d.id)).toEqual([11, 12, 10])
   })
@@ -138,8 +191,18 @@ describe('applyMove (R34, optimistic)', () => {
   })
 
   it('reopening uses the new close date, or none', () => {
-    const withDate = applyMove(sample(), 4, { stage: 'proposal', confirm_reopen: true, new_close_date: '2027-02-01' }, TODAY)
-    expect(withDate.find((d) => d.id === 4)).toMatchObject({ stage: 'proposal', probability: 20, close_date: '2027-02-01', late: false })
+    const withDate = applyMove(
+      sample(),
+      4,
+      { stage: 'proposal', confirm_reopen: true, new_close_date: '2027-02-01' },
+      TODAY,
+    )
+    expect(withDate.find((d) => d.id === 4)).toMatchObject({
+      stage: 'proposal',
+      probability: 20,
+      close_date: '2027-02-01',
+      late: false,
+    })
     const without = applyMove(sample(), 4, { stage: 'new', confirm_reopen: true }, TODAY)
     expect(without.find((d) => d.id === 4)!.close_date).toBeNull()
   })
@@ -173,8 +236,12 @@ describe('dropRequest', () => {
 
 describe('moveMessage', () => {
   it('says what happened', () => {
-    expect(moveMessage('Route planning', 'proposal', 'negotiation')).toBe('Moved Route planning from Proposal to Negotiation')
-    expect(moveMessage('Payroll integration', 'won', 'proposal')).toBe('Reopened Payroll integration from Won to Proposal')
+    expect(moveMessage('Route planning', 'proposal', 'negotiation')).toBe(
+      'Moved Route planning from Proposal to Negotiation',
+    )
+    expect(moveMessage('Payroll integration', 'won', 'proposal')).toBe(
+      'Reopened Payroll integration from Won to Proposal',
+    )
     expect(moveMessage('Data audit', 'new', 'new')).toBe('Moved Data audit within New')
   })
 })
@@ -182,7 +249,13 @@ describe('moveMessage', () => {
 describe('neighbourCard (R35)', () => {
   const go = (from: number, key: string, search = '') => {
     const deals = sample()
-    return neighbourCard(buildBoard(deals, search), deals.find((d) => d.id === from)!, key)?.id ?? null
+    return (
+      neighbourCard(
+        buildBoard(deals, search),
+        deals.find((d) => d.id === from)!,
+        key,
+      )?.id ?? null
+    )
   }
 
   it('goes up and down within the column, and stops at its ends', () => {

@@ -17,7 +17,16 @@ export interface DialogProps {
   initialFocus?: RefObject<HTMLElement | null>
 }
 
-export function Dialog({ open, onOpenChange, title, description, children, wide, returnFocusTo, initialFocus }: DialogProps) {
+export function Dialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  children,
+  wide,
+  returnFocusTo,
+  initialFocus,
+}: DialogProps) {
   // Radix returns focus only to its own Dialog.Trigger. Our dialogs are opened
   // from ordinary buttons (row actions, menus), so remember what had focus
   // when the dialog opened and go back to it on close.
@@ -48,7 +57,9 @@ export function Dialog({ open, onOpenChange, title, description, children, wide,
           }}
         >
           <RadixDialog.Title className="dialog-title">{title}</RadixDialog.Title>
-          {description ? <RadixDialog.Description className="dialog-desc">{description}</RadixDialog.Description> : null}
+          {description ? (
+            <RadixDialog.Description className="dialog-desc">{description}</RadixDialog.Description>
+          ) : null}
           {children}
         </RadixDialog.Content>
       </RadixDialog.Portal>

@@ -59,7 +59,15 @@ export function Field({ id, label, error, warning, help, optional, children }: F
   )
 }
 
-export function FormButtons({ submitLabel, busy, onCancel }: { submitLabel: string; busy: boolean; onCancel: () => void }) {
+export function FormButtons({
+  submitLabel,
+  busy,
+  onCancel,
+}: {
+  submitLabel: string
+  busy: boolean
+  onCancel: () => void
+}) {
   return (
     <div className="btns">
       <button type="button" className="btn quiet" onClick={onCancel} disabled={busy}>

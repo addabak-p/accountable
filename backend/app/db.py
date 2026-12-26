@@ -206,10 +206,7 @@ def record_counts(engine: Engine | None = None) -> dict[str, int]:
     """Rows in each record table, deleted ones included (what a reset replaces)."""
     engine = engine or get_engine()
     with engine.connect() as conn:
-        return {
-            t.name: conn.execute(select(func.count()).select_from(t)).scalar_one()
-            for t in RECORD_TABLES
-        }
+        return {t.name: conn.execute(select(func.count()).select_from(t)).scalar_one() for t in RECORD_TABLES}
 
 
 def is_empty(engine: Engine | None = None) -> bool:

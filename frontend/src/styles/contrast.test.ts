@@ -70,7 +70,8 @@ describe("the board's tinted columns (4.5:1)", () => {
   for (const s of STAGES) {
     const tint = over(rgb(s.color), surfaces.bg, 0x26 / 255)
     // Column text is full Midnight: --ink-muted falls to about 4.0:1 on these tints.
-    it(`Midnight text on the ${s.name} column`, () => expect(contrast(rgb(token('ink')), tint)).toBeGreaterThanOrEqual(4.5))
+    it(`Midnight text on the ${s.name} column`, () =>
+      expect(contrast(rgb(token('ink')), tint)).toBeGreaterThanOrEqual(4.5))
   }
 })
 
@@ -79,7 +80,8 @@ describe('chart marks and the focus ring (3:1)', () => {
     it(`${s.name} mark outline on white`, () => expect(contrast(rgb(s.edge), WHITE)).toBeGreaterThanOrEqual(3))
   }
   it('the Cerulean focus ring on every surface', () => {
-    for (const surface of Object.values(surfaces)) expect(contrast(rgb(token('info')), surface)).toBeGreaterThanOrEqual(3)
+    for (const surface of Object.values(surfaces))
+      expect(contrast(rgb(token('info')), surface)).toBeGreaterThanOrEqual(3)
   })
   it('the Sea Green focus ring on the Midnight rail', () => {
     expect(contrast(rgb(token('primary')), rgb(token('ink')))).toBeGreaterThanOrEqual(3)

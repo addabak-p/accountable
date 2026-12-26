@@ -29,8 +29,7 @@ export function shortMoney(cents: number): string {
 }
 
 /** Expected revenue of one deal, in cents: value × probability, rounded like the server. */
-export const expectedCents = (valueCents: number, probability: number) =>
-  Math.round((valueCents * probability) / 100)
+export const expectedCents = (valueCents: number, probability: number) => Math.round((valueCents * probability) / 100)
 
 export const percent = (part: number, total: number) => (total ? `${Math.round((part / total) * 100)}%` : '0%')
 

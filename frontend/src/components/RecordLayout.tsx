@@ -19,7 +19,17 @@ export function RecordColumns({ left, right }: { left: ReactNode; right: ReactNo
   )
 }
 
-export function Section({ title, note, action, children }: { title: string; note?: ReactNode; action?: ReactNode; children: ReactNode }) {
+export function Section({
+  title,
+  note,
+  action,
+  children,
+}: {
+  title: string
+  note?: ReactNode
+  action?: ReactNode
+  children: ReactNode
+}) {
   return (
     <section className="panel" aria-label={title}>
       <div className="head">
@@ -39,7 +49,11 @@ export function Details({ items }: { items: { label: string; value: ReactNode; e
         <div key={item.label}>
           <dt>{item.label}</dt>
           <dd className={item.mono ? 'mono' : undefined}>
-            {item.value === null || item.value === undefined || item.value === '' ? <span className="muted">{item.empty ?? 'None'}</span> : item.value}
+            {item.value === null || item.value === undefined || item.value === '' ? (
+              <span className="muted">{item.empty ?? 'None'}</span>
+            ) : (
+              item.value
+            )}
           </dd>
         </div>
       ))}

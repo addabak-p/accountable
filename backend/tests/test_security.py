@@ -104,7 +104,7 @@ def test_json_body_is_accepted(probe):
     "content_type,body",
     [
         ("application/x-www-form-urlencoded", "name=Acme"),
-        ("multipart/form-data; boundary=x", "--x\r\nContent-Disposition: form-data; name=\"name\"\r\n\r\nAcme\r\n--x--"),
+        ("multipart/form-data; boundary=x", '--x\r\nContent-Disposition: form-data; name="name"\r\n\r\nAcme\r\n--x--'),
         ("text/plain", '{"name": "Acme"}'),
         (None, '{"name": "Acme"}'),
     ],
@@ -153,8 +153,13 @@ def test_unknown_route_uses_the_error_shape(client):
 
 def test_access_log_drops_query_strings():
     record = logging.LogRecord(
-        "uvicorn.access", logging.INFO, __file__, 1, '%s - "%s %s HTTP/%s" %d',
-        ("127.0.0.1:5000", "GET", "/api/contacts/duplicates?email=jane@northwind.example", "1.1", 200), None,
+        "uvicorn.access",
+        logging.INFO,
+        __file__,
+        1,
+        '%s - "%s %s HTTP/%s" %d',
+        ("127.0.0.1:5000", "GET", "/api/contacts/duplicates?email=jane@northwind.example", "1.1", 200),
+        None,
     )
     _NoQueryInAccessLog().filter(record)
     assert "jane@northwind.example" not in record.getMessage()
@@ -168,7 +173,7 @@ def test_no_raw_sql_in_the_backend():
     offenders = []
     for path in APP_DIR.rglob("*.py"):
         source = path.read_text(encoding="utf-8")
-        for needle in ("text(", "exec_driver_sql", "import text", ".execute(f\"", ".execute(\""):
+        for needle in ("text(", "exec_driver_sql", "import text", '.execute(f"', '.execute("'):
             if needle in source:
                 # The one allowed driver call sets SQLite pragmas on connect.
                 lines = [ln for ln in source.splitlines() if needle in ln and "PRAGMA" not in ln]

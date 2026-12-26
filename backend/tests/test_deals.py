@@ -210,7 +210,10 @@ def test_every_kind_of_stage_change_adds_one_history_row(api):
     api.move(deal["id"], stage="won")  # same column: not a stage change
     rows = api.get(f"/api/deals/{deal['id']}/history")
     assert [(r["from_stage"], r["to_stage"]) for r in rows] == [
-        (None, "new"), ("new", "qualified"), ("qualified", "proposal"), ("proposal", "won")
+        (None, "new"),
+        ("new", "qualified"),
+        ("qualified", "proposal"),
+        ("proposal", "won"),
     ]
     assert all(set(r) == {"id", "deal_id", "from_stage", "to_stage", "changed_at"} for r in rows)
 
@@ -224,9 +227,10 @@ def test_history_has_no_write_route(client, api, method):
 
 
 def test_no_route_in_the_app_writes_history():
-    for route in create_app().routes:
-        if "history" in getattr(route, "path", ""):
-            assert route.methods <= {"GET", "HEAD"}, route.path
+    # From the OpenAPI schema: app.routes holds included routers, not their routes.
+    paths = create_app().openapi()["paths"]
+    history_routes = {path: set(methods) for path, methods in paths.items() if "history" in path}
+    assert history_routes == {"/api/deals/{deal_id}/history": {"get"}}
 
 
 def test_history_of_a_deleted_deal_is_404_but_kept_in_the_database(client, api, engine):

@@ -4,13 +4,22 @@ from __future__ import annotations
 
 from typing import Any
 
-from sqlalchemy import Connection, func, insert, select, update
+from sqlalchemy import Connection, func, select, update
 
 from .. import config
-from ..db import activities, contacts, deals, live_activities, live_contacts, live_deals, live_organizations, organizations
+from ..db import (
+    activities,
+    contacts,
+    deals,
+    live_activities,
+    live_contacts,
+    live_deals,
+    live_organizations,
+    organizations,
+)
 from ..schemas import OrganizationIn
 from ..stages import OPEN_STAGES
-from .common import as_dict, get_live, soft_delete
+from .common import as_dict, get_live, insert_row, soft_delete
 from .contacts import contact_rows
 from .deals import deal_rows
 
@@ -34,8 +43,9 @@ def list_organizations(conn: Connection) -> list[dict[str, Any]]:
             func.coalesce(open_counts.c.n, 0).label("open_deal_count"),
         )
         .select_from(
-            organizations.outerjoin(contact_counts, contact_counts.c.organization_id == organizations.c.id)
-            .outerjoin(open_counts, open_counts.c.organization_id == organizations.c.id)
+            organizations.outerjoin(contact_counts, contact_counts.c.organization_id == organizations.c.id).outerjoin(
+                open_counts, open_counts.c.organization_id == organizations.c.id
+            )
         )
         .order_by(organizations.c.name)
     )
@@ -56,9 +66,7 @@ def get_organization(conn: Connection, org_id: int) -> dict[str, Any]:
 
 def create_organization(conn: Connection, data: OrganizationIn) -> dict[str, Any]:
     now = config.now()
-    new_id = conn.execute(
-        insert(organizations).values(**data.model_dump(), created_at=now, updated_at=now)
-    ).inserted_primary_key[0]
+    new_id = insert_row(conn, organizations, **data.model_dump(), created_at=now, updated_at=now)
     return _public(get_live(conn, organizations, new_id))
 
 
@@ -101,9 +109,7 @@ def _kept_activities(org_id: int):
 
 def delete_check(conn: Connection, org_id: int) -> dict[str, Any]:
     org = get_live(conn, organizations, org_id)
-    contact_count = conn.execute(
-        live_contacts(func.count()).where(contacts.c.organization_id == org_id)
-    ).scalar_one()
+    contact_count = conn.execute(live_contacts(func.count()).where(contacts.c.organization_id == org_id)).scalar_one()
     deal_count = conn.execute(
         live_deals(func.count()).where(deals.c.organization_id == org_id, deals.c.main_contact_id.is_not(None))
     ).scalar_one()
@@ -138,4 +144,3 @@ def delete_organization(conn: Connection, org_id: int) -> None:
         .values(organization_id=None, updated_at=now)
     )
     soft_delete(conn, organizations, organizations.c.id == org_id)
-

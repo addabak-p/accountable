@@ -33,7 +33,11 @@ const columns: DataColumn<Deal>[] = [
     sortUndefined: 'last',
     cell: (c) => {
       const { organization_id, organization_name } = c.row.original
-      return organization_id && organization_name ? <Link to={`/organizations/${organization_id}`}>{organization_name}</Link> : <None />
+      return organization_id && organization_name ? (
+        <Link to={`/organizations/${organization_id}`}>{organization_name}</Link>
+      ) : (
+        <None />
+      )
     },
   }),
   col.accessor((d) => d.main_contact_name ?? undefined, {
@@ -43,7 +47,11 @@ const columns: DataColumn<Deal>[] = [
     sortUndefined: 'last',
     cell: (c) => {
       const { main_contact_id, main_contact_name } = c.row.original
-      return main_contact_id && main_contact_name ? <Link to={`/contacts/${main_contact_id}`}>{main_contact_name}</Link> : <None />
+      return main_contact_id && main_contact_name ? (
+        <Link to={`/contacts/${main_contact_id}`}>{main_contact_name}</Link>
+      ) : (
+        <None />
+      )
     },
   }),
   // Sorted in board order, searched by name.
@@ -122,7 +130,9 @@ export function DealsPage() {
             noun={{ one: 'deal', many: 'deals' }}
             initialSort={sort}
             onRowClick={(d) => navigate(`/deals/${d.id}`)}
-            rowActions={(d) => <RowActions name={d.name} onEdit={() => setForm({ deal: d })} onDelete={() => setDeleting(d)} />}
+            rowActions={(d) => (
+              <RowActions name={d.name} onEdit={() => setForm({ deal: d })} onDelete={() => setDeleting(d)} />
+            )}
             emptyText="No deals yet. Add one to get started."
           />
         )}

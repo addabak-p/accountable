@@ -91,8 +91,7 @@ def _field_message(err: dict[str, Any]) -> str:
         return "Unknown field"
     message = str(err.get("msg", "Invalid value"))
     for prefix in ("Value error, ", "Assertion failed, "):
-        if message.startswith(prefix):
-            message = message[len(prefix):]
+        message = message.removeprefix(prefix)
     return message
 
 

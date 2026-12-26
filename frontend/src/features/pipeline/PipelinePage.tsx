@@ -10,9 +10,17 @@
 // - the card's ⋯ "Move to…" menu, which puts it at the top of the column.
 // Taking a Won or Lost card to an open column asks first (R15). The move
 // shows at once and rolls back if the save fails (useBoardMove).
-import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors, type CollisionDetection, type DragStartEvent } from '@dnd-kit/core'
+import {
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type CollisionDetection,
+  type DragStartEvent,
+} from '@dnd-kit/core'
 import type { UseQueryResult } from '@tanstack/react-query'
-import { useCallback, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useDeals } from '../../api/hooks'
 import type { Deal, DealMoveInput } from '../../api/types'
@@ -24,10 +32,21 @@ import { toast } from '../../components/Toast'
 import { todayISO } from '../../lib/dates'
 import { money } from '../../lib/format'
 import { hasModifier, useArrowStart, useSlashToSearch } from '../../lib/keyboard'
-import { STAGE_KEYS, stageName, type StageKey } from '../../lib/stages'
+import { stageName, type StageKey } from '../../lib/stages'
 import { DealForm } from '../deals/DealForm'
 import { ReopenDialog } from '../deals/ReopenDialog'
-import { buildBoard, dropRequest, neighbourCard, isReopen, moveMessage, type Board } from './board'
+import {
+  arrowTarget,
+  buildBoard,
+  describeTarget,
+  dropRequest,
+  isReopen,
+  moveMessage,
+  neighbourCard,
+  othersIn,
+  sameTarget,
+  type DropTarget,
+} from './board'
 import { BoardColumn, type ColumnHandle } from './BoardColumn'
 import { CardBody } from './DealCard'
 import { useBoardMove } from './useBoardMove'
@@ -44,19 +63,13 @@ export function PipelinePage() {
 
 const NO_DEALS: Deal[] = []
 
-interface DropTarget {
-  stage: StageKey
-  /** Place among the column's shown cards, not counting the moving card. */
-  index: number
-}
-
 interface Drag {
   id: number
   mode: 'pointer' | 'keyboard'
   target: DropTarget | null
 }
 
-const sameTarget = (a: DropTarget | null, b: DropTarget | null) => a?.stage === b?.stage && a?.index === b?.index
+const cancelledText = (deal: Deal) => `Move cancelled. ${deal.name} is back in ${stageName(deal.stage)}.`
 
 /** The title and Add deal show straight away; the figures and the board once the deals have loaded. */
 function Pipeline({ query }: { query: UseQueryResult<Deal[]> }) {
@@ -80,9 +93,22 @@ function Pipeline({ query }: { query: UseQueryResult<Deal[]> }) {
 
   // Handlers given to every card are kept stable (cards are memoized), so they read the latest state from refs.
   const latest = useRef({ board, drag })
-  latest.current = { board, drag }
+  useLayoutEffect(() => {
+    latest.current = { board, drag }
+  })
 
-  const othersIn = (b: Board, stage: StageKey, id: number) => b.columns.find((c) => c.stage === stage)!.shown.filter((d) => d.id !== id)
+  // The reopen dialog gives focus back to the card, wherever it is by then.
+  const reopenId = useRef<number | null>(null)
+  const reopenFocus = useMemo(
+    () => ({
+      get current() {
+        return reopenId.current === null
+          ? null
+          : document.querySelector<HTMLElement>(`[data-card-id="${reopenId.current}"]`)
+      },
+    }),
+    [],
+  )
 
   // ---------- Saving a move ----------
 
@@ -106,8 +132,10 @@ function Pipeline({ query }: { query: UseQueryResult<Deal[]> }) {
         setFocus({ id: deal.id, stage: deal.stage })
         return
       }
-      if (isReopen(deal.stage, data.stage)) setReopen({ deal, data })
-      else void commit(deal, data)
+      if (isReopen(deal.stage, data.stage)) {
+        reopenId.current = deal.id
+        setReopen({ deal, data })
+      } else void commit(deal, data)
     },
     [commit],
   )
@@ -180,9 +208,58 @@ function Pipeline({ query }: { query: UseQueryResult<Deal[]> }) {
 
   // ---------- Keyboard (R35) ----------
 
-  const announce = (text: string) => setAnnouncement(text)
-  const describe = (b: Board, id: number, t: DropTarget) =>
-    `${stageName(t.stage)}, position ${t.index + 1} of ${othersIn(b, t.stage, id).length + 1}`
+  /** Keys on a card while nothing is being moved. */
+  const onRestingCardKey = useCallback(
+    (deal: Deal, event: KeyboardEvent<HTMLElement>) => {
+      const b = latest.current.board
+      if (event.key === ' ') {
+        event.preventDefault()
+        const column = b.columns.find((c) => c.stage === deal.stage)!
+        const target = { stage: deal.stage, index: column.shown.findIndex((x) => x.id === deal.id) }
+        setDrag({ id: deal.id, mode: 'keyboard', target })
+        setAnnouncement(
+          `Picked up ${deal.name}. ${describeTarget(b, deal.id, target)}. Use the arrow keys to move it, Space to drop it, Escape to cancel.`,
+        )
+      } else if (event.key === 'Enter') {
+        event.preventDefault()
+        navigate(`/deals/${deal.id}`)
+      } else if (event.key.startsWith('Arrow')) {
+        event.preventDefault()
+        const next = neighbourCard(b, deal, event.key)
+        if (next) setFocus({ id: next.id, stage: next.stage })
+      }
+    },
+    [navigate],
+  )
+
+  /** Keys on the picked-up card. */
+  const onMovingCardKey = useCallback(
+    (deal: Deal, event: KeyboardEvent<HTMLElement>, target: DropTarget) => {
+      const b = latest.current.board
+      if (event.key === ' ' || event.key === 'Enter') {
+        event.preventDefault()
+        setDrag(null)
+        dropAt(deal, target)
+        return
+      }
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setDrag(null)
+        setAnnouncement(cancelledText(deal))
+        return
+      }
+      const next = arrowTarget(b, deal.id, target, event.key)
+      if (!next) return
+      event.preventDefault()
+      if (sameTarget(next, target)) return
+      setDrag({ id: deal.id, mode: 'keyboard', target: next })
+      const handle = handles.current.get(next.stage)
+      handle?.scrollToIndex(next.index)
+      handle?.list?.closest('.col')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      setAnnouncement(describeTarget(b, deal.id, next))
+    },
+    [dropAt],
+  )
 
   const onCardKeyDown = useCallback(
     (deal: Deal, event: KeyboardEvent<HTMLElement>) => {
@@ -192,70 +269,11 @@ function Pipeline({ query }: { query: UseQueryResult<Deal[]> }) {
         event.preventDefault()
         return
       }
-      const { board: b, drag: d } = latest.current
-      if (d && d.mode === 'pointer') return
-
-      if (!d) {
-        if (event.key === ' ') {
-          event.preventDefault()
-          const column = b.columns.find((c) => c.stage === deal.stage)!
-          const target = { stage: deal.stage, index: column.shown.findIndex((x) => x.id === deal.id) }
-          setDrag({ id: deal.id, mode: 'keyboard', target })
-          announce(
-            `Picked up ${deal.name}. ${describe(b, deal.id, target)}. Use the arrow keys to move it, Space to drop it, Escape to cancel.`,
-          )
-        } else if (event.key === 'Enter') {
-          event.preventDefault()
-          navigate(`/deals/${deal.id}`)
-        } else if (event.key.startsWith('Arrow')) {
-          event.preventDefault()
-          const next = neighbourCard(b, deal, event.key)
-          if (next) setFocus({ id: next.id, stage: next.stage })
-        }
-        return
-      }
-      if (d.id !== deal.id || !d.target) return
-
-      const t = d.target
-      let next: DropTarget | null = null
-      switch (event.key) {
-        case 'ArrowUp':
-          next = { ...t, index: Math.max(t.index - 1, 0) }
-          break
-        case 'ArrowDown':
-          next = { ...t, index: Math.min(t.index + 1, othersIn(b, t.stage, deal.id).length) }
-          break
-        case 'ArrowLeft':
-        case 'ArrowRight': {
-          const at = STAGE_KEYS.indexOf(t.stage) + (event.key === 'ArrowLeft' ? -1 : 1)
-          const stage = STAGE_KEYS[Math.min(Math.max(at, 0), STAGE_KEYS.length - 1)]!
-          next = { stage, index: Math.min(t.index, othersIn(b, stage, deal.id).length) }
-          break
-        }
-        case ' ':
-        case 'Enter':
-          event.preventDefault()
-          setDrag(null)
-          dropAt(deal, t)
-          return
-        case 'Escape':
-          event.preventDefault()
-          setDrag(null)
-          announce(`Move cancelled. ${deal.name} is back in ${stageName(deal.stage)}.`)
-          return
-        default:
-          return
-      }
-      event.preventDefault()
-      if (!sameTarget(next, t)) {
-        setDrag({ ...d, target: next })
-        const handle = handles.current.get(next.stage)
-        handle?.scrollToIndex(next.index)
-        handle?.list?.closest('.col')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-        announce(describe(b, deal.id, next))
-      }
+      const d = latest.current.drag
+      if (!d) onRestingCardKey(deal, event)
+      else if (d.mode === 'keyboard' && d.id === deal.id && d.target) onMovingCardKey(deal, event, d.target)
     },
-    [dropAt, navigate],
+    [onRestingCardKey, onMovingCardKey],
   )
 
   // Tabbing or clicking away while a card is picked up puts it down where it was.
@@ -263,24 +281,12 @@ function Pipeline({ query }: { query: UseQueryResult<Deal[]> }) {
     const d = latest.current.drag
     if (d && d.mode === 'keyboard' && d.id === deal.id) {
       setDrag(null)
-      announce(`Move cancelled. ${deal.name} is back in ${stageName(deal.stage)}.`)
+      setAnnouncement(cancelledText(deal))
     }
   }, [])
 
   const onOpen = useCallback((deal: Deal) => navigate(`/deals/${deal.id}`), [navigate])
   const onFocused = useCallback(() => setFocus(null), [])
-
-  // The reopen dialog gives focus back to the card, wherever it is by then.
-  const reopenId = useRef<number | null>(null)
-  if (reopen) reopenId.current = reopen.deal.id
-  const reopenFocus = useMemo(
-    () => ({
-      get current() {
-        return reopenId.current === null ? null : document.querySelector<HTMLElement>(`[data-card-id="${reopenId.current}"]`)
-      },
-    }),
-    [],
-  )
 
   const searchRef = useRef<HTMLInputElement>(null)
   useSlashToSearch(searchRef)
@@ -339,7 +345,9 @@ function Pipeline({ query }: { query: UseQueryResult<Deal[]> }) {
               </label>
               <span className="chip">
                 <LateBadge />
-                {board.lateCount === 1 ? '1 deal past its close date' : `${board.lateCount} deals past their close date`}
+                {board.lateCount === 1
+                  ? '1 deal past its close date'
+                  : `${board.lateCount} deals past their close date`}
               </span>
               <span className="hint" role="status">
                 {searching ? `Showing ${board.shownCount} of ${board.total} deals` : ''}
@@ -349,13 +357,14 @@ function Pipeline({ query }: { query: UseQueryResult<Deal[]> }) {
             {/* The same for people who can see: the live region below reads it out. */}
             {active && drag?.mode === 'keyboard' && drag.target ? (
               <div className="moving" aria-hidden="true">
-                <b>Moving {active.name}:</b> {describe(board, active.id, drag.target)}. Arrow keys move it, Space drops it, Escape cancels.
+                <b>Moving {active.name}:</b> {describeTarget(board, active.id, drag.target)}. Arrow keys move it, Space
+                drops it, Escape cancels.
               </div>
             ) : null}
 
             <p id={instructionsId} className="visually-hidden">
-              The arrow keys go to other cards. Press Enter to open the deal. Press Space to pick the card up, the arrow keys to move it, Space to drop it and Escape to
-              cancel.
+              The arrow keys go to other cards. Press Enter to open the deal. Press Space to pick the card up, the arrow
+              keys to move it, Space to drop it and Escape to cancel.
             </p>
             <div className="visually-hidden" role="status" aria-live="assertive">
               {announcement}
@@ -372,7 +381,8 @@ function Pipeline({ query }: { query: UseQueryResult<Deal[]> }) {
               onDragCancel={() => setDrag(null)}
               accessibility={{
                 announcements: {
-                  onDragStart: ({ active: a }) => `Picked up ${deals.find((d) => d.id === Number(a.id))?.name ?? 'the card'}.`,
+                  onDragStart: ({ active: a }) =>
+                    `Picked up ${deals.find((d) => d.id === Number(a.id))?.name ?? 'the card'}.`,
                   onDragOver: ({ over }) => (over ? `Over ${stageName(over.id as StageKey)}.` : undefined),
                   onDragEnd: () => undefined,
                   onDragCancel: () => 'Move cancelled.',
@@ -413,7 +423,11 @@ function Pipeline({ query }: { query: UseQueryResult<Deal[]> }) {
       </QueryState>
 
       {/* The new card is scrolled into view; focus goes back to Add deal as the dialog closes (R50). */}
-      <DealForm open={adding} onOpenChange={setAdding} onSaved={(saved) => setFocus({ id: saved.id, stage: saved.stage, scrollOnly: true })} />
+      <DealForm
+        open={adding}
+        onOpenChange={setAdding}
+        onSaved={(saved) => setFocus({ id: saved.id, stage: saved.stage, scrollOnly: true })}
+      />
       <ReopenDialog
         request={reopen ? { dealName: reopen.deal.name, from: reopen.deal.stage, to: reopen.data.stage } : null}
         returnFocusTo={reopenFocus}

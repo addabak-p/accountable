@@ -18,7 +18,9 @@ export function organizationDeleteLines(check: OrganizationDeleteCheck): string[
     lines.push(`${count(doomed.length, 'deal', 'deals')} with no main contact will be deleted: ${names(doomed)}.`)
   }
   if (check.activities_to_delete) {
-    lines.push(`${count(check.activities_to_delete, 'activity', 'activities')} kept from its deleted contacts will be deleted too.`)
+    lines.push(
+      `${count(check.activities_to_delete, 'activity', 'activities')} kept from its deleted contacts will be deleted too.`,
+    )
   }
   if (!lines.length) lines.push('It has no contacts or deals.')
   return lines
@@ -35,7 +37,8 @@ export function contactDeleteLines(check: ContactDeleteCheck): string[] {
         : `Their ${count(n, 'activity', 'activities')} will be deleted too.`,
     )
   }
-  if (check.deals_to_unlink) lines.push(`Their ${count(check.deals_to_unlink, 'deal', 'deals')} will have no main contact.`)
+  if (check.deals_to_unlink)
+    lines.push(`Their ${count(check.deals_to_unlink, 'deal', 'deals')} will have no main contact.`)
   const doomed = check.deals_to_delete
   if (doomed.length) {
     lines.push(`${count(doomed.length, 'deal', 'deals')} with no organization will be deleted: ${names(doomed)}.`)
@@ -47,7 +50,9 @@ export function contactDeleteLines(check: ContactDeleteCheck): string[] {
 /** "Delete Acme Rollout? It has 4 activities, which will be deleted too. This deal is still open." */
 export function dealDeleteLines(check: DealDeleteCheck): string[] {
   const n = check.activity_count
-  const lines = [n ? `It has ${count(n, 'activity', 'activities')}, which will be deleted too.` : 'It has no activities.']
+  const lines = [
+    n ? `It has ${count(n, 'activity', 'activities')}, which will be deleted too.` : 'It has no activities.',
+  ]
   if (check.is_open) lines.push('This deal is still open.')
   return lines
 }

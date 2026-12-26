@@ -24,7 +24,10 @@ export interface ColumnHandle {
 
 export type ColumnHandles = MutableRefObject<Map<StageKey, ColumnHandle>>
 
-export interface BoardColumnProps extends Pick<DealCardProps, 'onKeyDown' | 'onOpen' | 'onBlur' | 'onMoveTo' | 'instructionsId'> {
+export interface BoardColumnProps extends Pick<
+  DealCardProps,
+  'onKeyDown' | 'onOpen' | 'onBlur' | 'onMoveTo' | 'instructionsId'
+> {
   column: Column
   searching: boolean
   today: ISODate
@@ -58,7 +61,9 @@ export function BoardColumn(props: BoardColumnProps) {
     rangeExtractor: useCallback(
       (range: Parameters<typeof defaultRangeExtractor>[0]) => {
         const indexes = defaultRangeExtractor(range)
-        return activeIndex >= 0 && !indexes.includes(activeIndex) ? [...indexes, activeIndex].sort((a, b) => a - b) : indexes
+        return activeIndex >= 0 && !indexes.includes(activeIndex)
+          ? [...indexes, activeIndex].sort((a, b) => a - b)
+          : indexes
       },
       [activeIndex],
     ),
@@ -69,7 +74,9 @@ export function BoardColumn(props: BoardColumnProps) {
     handles.current.set(column.stage, {
       list: list.current,
       items: () =>
-        virtualizer.measurementsCache.slice(0, shown.length).map((m, i) => ({ id: shown[i]!.id, start: m.start, end: m.end })),
+        virtualizer.measurementsCache
+          .slice(0, shown.length)
+          .map((m, i) => ({ id: shown[i]!.id, start: m.start, end: m.end })),
       scrollToIndex: (index) => {
         if (shown.length) virtualizer.scrollToIndex(Math.min(Math.max(index, 0), shown.length - 1), { align: 'auto' })
       },
@@ -105,13 +112,24 @@ export function BoardColumn(props: BoardColumnProps) {
 
   const items = virtualizer.getVirtualItems()
   const total = virtualizer.getTotalSize()
-  const dropLine = dropIndex === null ? null : dropLineTop(virtualizer.measurementsCache.slice(0, shown.length), shown, activeId, dropIndex)
+  const dropLine =
+    dropIndex === null
+      ? null
+      : dropLineTop(virtualizer.measurementsCache.slice(0, shown.length), shown, activeId, dropIndex)
 
   return (
-    <section className={dropIndex !== null ? 'col over' : 'col'} style={{ background: `${s.color}26` }} aria-label={s.name} data-stage={column.stage}>
+    <section
+      className={dropIndex !== null ? 'col over' : 'col'}
+      style={{ background: `${s.color}26` }}
+      aria-label={s.name}
+      data-stage={column.stage}
+    >
       <div className="h">
         <h2 className="n">{s.name}</h2>
-        <span className="cnt mono" aria-label={searching ? `${columnCount(column, true)} deals shown` : `${column.all.length} deals`}>
+        <span
+          className="cnt mono"
+          aria-label={searching ? `${columnCount(column, true)} deals shown` : `${column.all.length} deals`}
+        >
           {columnCount(column, searching)}
         </span>
       </div>
@@ -162,7 +180,12 @@ export function BoardColumn(props: BoardColumnProps) {
 }
 
 /** Where the Cerulean drop line goes: in the gap above the card it lands before, or under the last card. */
-function dropLineTop(measures: { start: number; end: number }[], shown: readonly Deal[], activeId: number | null, index: number): number {
+function dropLineTop(
+  measures: { start: number; end: number }[],
+  shown: readonly Deal[],
+  activeId: number | null,
+  index: number,
+): number {
   const others = measures.filter((_, i) => shown[i]!.id !== activeId)
   if (others.length === 0) return 0
   if (index < others.length) return Math.max(others[index]!.start - GAP / 2, 0)

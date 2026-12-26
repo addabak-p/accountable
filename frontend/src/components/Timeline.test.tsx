@@ -45,7 +45,12 @@ function show(entries: TimelineEntry[], context: 'organization' | 'contact' | 'd
 }
 
 test('a deleted contact\'s activity is marked "Jane Doe, deleted" in muted text, not linked (concern 2)', () => {
-  const [item] = show([activity({ contact: { id: 7, name: 'Jane Doe', deleted: true }, organization: { id: 3, name: 'Northwind Traders' } })])
+  const [item] = show([
+    activity({
+      contact: { id: 7, name: 'Jane Doe', deleted: true },
+      organization: { id: 3, name: 'Northwind Traders' },
+    }),
+  ])
   const marker = within(item).getByText('Jane Doe, deleted')
   expect(marker).toHaveClass('muted')
   expect(within(item).queryByRole('link', { name: /Jane Doe/ })).toBeNull()

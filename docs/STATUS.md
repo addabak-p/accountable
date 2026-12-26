@@ -12,6 +12,8 @@ To start again from the sample data, run `npm run seed` and type `yes` when aske
 
 `npm test` runs every test (backend pytest, frontend Vitest and end-to-end Playwright) on a database of its own. It runs all three suites even when one fails, prints a PASS/FAIL summary and exits non-zero if any failed.
 
+`npm run check` runs every code check and then `npm test`. It needs gitleaks installed: `scoop install gitleaks` or `winget install gitleaks` on Windows, `brew install gitleaks` on a Mac. It takes about four minutes; keep the computer awake, because an end-to-end test fails if it sleeps. `npm run check:quick` leaves out the end-to-end tests, and `npm run format` fixes the formatting.
+
 ## Criterion 9 checklist
 
 Use the app end to end in Chrome, the way a salesperson would. Keep the browser's console open (F12, Console tab): nothing red or yellow should appear. Start from the sample data (`npm run seed`, type `yes`). In the Agent and Owner columns, write ✓ when an item behaves as described, or a note when it doesn't.
@@ -220,6 +222,13 @@ Use the app end to end in Chrome, the way a salesperson would. Keep the browser'
   - **Checked against the code**, which corrected what had gone out of date, such as the darker text colors, the libraries in use, the API's full list of routes and the Won/Lost "newest 200" fallback, which was never needed.
   - `AGENTS.md`, `docs/REVIEW.md`, `traceability.md` and the `create_plan_md` skill updated to match. The skill now writes the plan and the traceability table to the change's own folder.
   - **Coding standards:** `AGENTS.md` now points to `docs/STANDARDS.md`, and `docs/REVIEW.md` has a pass that checks changes against it.
+- 2026-12-25: `npm run check`, `npm run check:quick` and `npm run format` added: Prettier, ESLint, tsc, ruff, ty, gitleaks (files and git history), and 80% coverage for each unit suite.
+  - **Fixed:** all formatting, functions above complexity 15, refs read while rendering, and type errors. The refactored seed makes exactly the same sample data.
+  - **Vacuous test found by ty:** `test_no_route_in_the_app_writes_history` looped over no routes, so it checked nothing. It now checks the real ones.
+  - **Pickers:** the organization and contact pickers are now comboboxes, because a button doesn't support `aria-invalid`.
+  - **Exceptions (project owner, 2026-12-25):** three accessibility rules are switched off on single elements, each with its reason: the focusable deal card, and the options in the two search lists, whose keys the search box handles.
+  - **Known warnings:** ESLint warns, without failing, that the React Compiler would skip the two components using TanStack Virtual. The project doesn't use the compiler.
+  - **Frontend coverage** went from 68% to 94% of lines, with new tests for the pages.
 
 ## Security notes
 

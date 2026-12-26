@@ -165,19 +165,90 @@ FREE_CONTACTS = [
 DELETED_CONTACT = ("Jane Doe", "Northwind Traders", "Operations manager", "qualified")
 
 FIRST_NAMES = [
-    "Adam", "Alice", "Amir", "Anna", "Ben", "Carla", "Chris", "Dana", "David", "Eva",
-    "Farah", "Finn", "Georgia", "Hugo", "Ines", "Ivan", "Jack", "Julia", "Kai", "Laura",
-    "Liam", "Lina", "Mark", "Mei", "Nina", "Noah", "Olga", "Paul", "Rosa", "Ryan",
-    "Sara", "Simon", "Sofia", "Theo", "Uma", "Victor", "Wendy", "Yusuf", "Zara", "Ella",
+    "Adam",
+    "Alice",
+    "Amir",
+    "Anna",
+    "Ben",
+    "Carla",
+    "Chris",
+    "Dana",
+    "David",
+    "Eva",
+    "Farah",
+    "Finn",
+    "Georgia",
+    "Hugo",
+    "Ines",
+    "Ivan",
+    "Jack",
+    "Julia",
+    "Kai",
+    "Laura",
+    "Liam",
+    "Lina",
+    "Mark",
+    "Mei",
+    "Nina",
+    "Noah",
+    "Olga",
+    "Paul",
+    "Rosa",
+    "Ryan",
+    "Sara",
+    "Simon",
+    "Sofia",
+    "Theo",
+    "Uma",
+    "Victor",
+    "Wendy",
+    "Yusuf",
+    "Zara",
+    "Ella",
 ]
 LAST_NAMES = [
-    "Andersen", "Baker", "Clarke", "Diaz", "Evans", "Foster", "Garcia", "Hughes", "Ito", "Jensen",
-    "Kowalski", "Lopez", "Moreno", "Nguyen", "O'Brien", "Park", "Quinn", "Reyes", "Silva", "Turner",
-    "Usman", "Varga", "Walsh", "Young", "Zhang", "Bianchi", "Dubois", "Haas", "Kim", "Moss",
+    "Andersen",
+    "Baker",
+    "Clarke",
+    "Diaz",
+    "Evans",
+    "Foster",
+    "Garcia",
+    "Hughes",
+    "Ito",
+    "Jensen",
+    "Kowalski",
+    "Lopez",
+    "Moreno",
+    "Nguyen",
+    "O'Brien",
+    "Park",
+    "Quinn",
+    "Reyes",
+    "Silva",
+    "Turner",
+    "Usman",
+    "Varga",
+    "Walsh",
+    "Young",
+    "Zhang",
+    "Bianchi",
+    "Dubois",
+    "Haas",
+    "Kim",
+    "Moss",
 ]
 JOB_TITLES = [
-    "Finance director", "Purchasing manager", "IT lead", "Office manager", "Operations manager",
-    "Marketing manager", "Chief executive", "Project manager", "Head of sales", "Accounts assistant",
+    "Finance director",
+    "Purchasing manager",
+    "IT lead",
+    "Office manager",
+    "Operations manager",
+    "Marketing manager",
+    "Chief executive",
+    "Project manager",
+    "Head of sales",
+    "Accounts assistant",
 ]
 
 ACTIVITY_TEXT = {
@@ -289,7 +360,9 @@ class Builder:
             "organization_id": org["id"] if org else None,
             "name": name,
             "email": None if self.rng.random() < 0.06 else f"{local}@{domain}",
-            "phone": None if self.rng.random() < 0.12 else f"(555) {self.rng.randint(100, 999)}-{self.rng.randint(1000, 9999)}",
+            "phone": None
+            if self.rng.random() < 0.12
+            else f"(555) {self.rng.randint(100, 999)}-{self.rng.randint(1000, 9999)}",
             "job_title": job,
             "status": status,
             "created_at": created,
@@ -390,119 +463,191 @@ class Builder:
         return order[: order.index(stage) + 1]
 
 
-def build_sample(today: date, now: datetime, seed: int = 7) -> Builder:
-    b = Builder(today=today, now=now, rng=random.Random(seed))
-    shift = lambda iso: today + (date.fromisoformat(iso) - MOCKUP_TODAY)  # noqa: E731
-
-    orgs_by_name = {name: b.add_org(name, industry, notes, website=name != "Elm Street Bakery") for name, industry, notes in ORGANIZATIONS}
-
-    # Named contacts take the organization of their first deal.
+def _add_named_contacts(b: Builder, orgs_by_name: dict[str, dict]) -> dict[str, dict]:
+    """The mockup's contacts, by name. They take the organization of their first deal."""
     won_contacts = {d[2] for d in DEALS if d[3] == "won"}
     contacts_by_name: dict[str, dict] = {}
     for _deal_name, org_name, contact_name, *_ in DEALS:
-        if contact_name and contact_name in NAMED_CONTACTS and contact_name not in contacts_by_name:
+        if org_name and contact_name in NAMED_CONTACTS and contact_name not in contacts_by_name:
             status = "customer" if contact_name in won_contacts else "qualified"
-            contacts_by_name[contact_name] = b.add_contact(contact_name, orgs_by_name[org_name], NAMED_CONTACTS[contact_name], status)
-    jane_name, jane_org, jane_job, jane_status = DELETED_CONTACT
-    jane = b.add_contact(jane_name, orgs_by_name[jane_org], jane_job, jane_status)
-    for name, job, status in FREE_CONTACTS:
-        contacts_by_name[name] = b.add_contact(name, None, job, status)
+            contacts_by_name[contact_name] = b.add_contact(
+                contact_name, orgs_by_name[org_name], NAMED_CONTACTS[contact_name], status
+            )
+    return contacts_by_name
 
-    # Fill every organization to three contacts.
+
+def _fill_organizations(b: Builder) -> None:
+    """Bring every organization up to three contacts."""
     statuses = ["lead"] * 2 + ["qualified", "customer"]
     for org in b.orgs:
         while sum(1 for c in b.contacts if c["organization_id"] == org["id"]) < 3:
             b.add_contact(b.new_person(), org, b.rng.choice(JOB_TITLES), b.rng.choice(statuses))
 
-    # Deals with their stage history.
+
+def _stage_steps(b: Builder, name: str, stage: str, close: date) -> tuple[list[str], datetime]:
+    """The stages a mockup deal went through, and when it reached the last one."""
+    if name == REOPENED:
+        # The earlier steps are dated back from the win; _add_reopen adds the reopen.
+        return [*OPEN_STAGES, "won"], b.stamp(b.today - timedelta(days=70))
+    if stage in ("won", "lost"):
+        return b.stage_path(stage, LOST_FROM.get(name)), b.stamp(close)
+    path = b.stage_path(stage)
+    hours = RECENT_CHANGES_HOURS.get(name)
+    return path, b.now - timedelta(hours=hours) if hours else b.days_ago(b.rng.randint(3, 40))
+
+
+def _add_reopen(b: Builder, deal: dict, reopened_at: datetime) -> None:
+    b.history.append(
+        {
+            "id": len(b.history) + 1,
+            "deal_id": deal["id"],
+            "from_stage": "won",
+            "to_stage": deal["stage"],
+            "changed_at": reopened_at,
+        }
+    )
+    deal["updated_at"] = reopened_at
+
+
+def _add_mockup_deals(b: Builder, orgs_by_name: dict[str, dict], contacts_by_name: dict[str, dict]) -> dict[str, dict]:
+    """The mockup's deals with their stage history, by name."""
     positions: dict[str, int] = {}
     deals_by_name: dict[str, dict] = {}
     for name, org_name, contact_name, stage, value, close_iso in DEALS:
         positions[stage] = positions.get(stage, 0) + 1
-        close = shift(close_iso)
-        org = orgs_by_name[org_name] if org_name else None
-        contact = contacts_by_name[contact_name] if contact_name else None
-        reopened_at = None
-        if name == REOPENED:
-            path = [*OPEN_STAGES, "won", stage]
-            won_at = b.stamp(today - timedelta(days=70))
-            reopened_at = b.stamp(today - timedelta(days=21))
-            last_change = won_at  # the earlier steps are dated back from the win
-        elif stage in ("won", "lost"):
-            path = b.stage_path(stage, LOST_FROM.get(name))
-            last_change = b.stamp(close)
-        else:
-            path = b.stage_path(stage)
-            hours = RECENT_CHANGES_HOURS.get(name)
-            last_change = b.now - timedelta(hours=hours) if hours else b.days_ago(b.rng.randint(3, 40))
-        if reopened_at is not None:
-            # Date the steps up to Won from the win, then add the reopen.
-            deal = b.add_deal(name, org, contact, stage, value, close, float(positions[stage]), path[:-1], last_change)
-            b.history.append(
-                {
-                    "id": len(b.history) + 1,
-                    "deal_id": deal["id"],
-                    "from_stage": "won",
-                    "to_stage": stage,
-                    "changed_at": reopened_at,
-                }
-            )
-            deal["updated_at"] = reopened_at
-        else:
-            deal = b.add_deal(
-                name, org, contact, stage, value, close, float(positions[stage]), path, last_change,
-                probability=MANUAL_PROBABILITY.get(name),
-            )
+        close = b.today + (date.fromisoformat(close_iso) - MOCKUP_TODAY)
+        path, last_change = _stage_steps(b, name, stage, close)
+        reopened_at = b.stamp(b.today - timedelta(days=21)) if name == REOPENED else None
+        deal = b.add_deal(
+            name,
+            orgs_by_name[org_name] if org_name else None,
+            contacts_by_name[contact_name] if contact_name else None,
+            stage,
+            value,
+            close,
+            float(positions[stage]),
+            path,
+            last_change,
+            probability=MANUAL_PROBABILITY.get(name),
+        )
+        if reopened_at:
+            _add_reopen(b, deal, reopened_at)
         deals_by_name[name] = deal
+    return deals_by_name
 
-    # Follow-ups and recent activity from the mockup.
+
+def _add_mockup_activities(b: Builder, deals_by_name: dict[str, dict], contacts_by_name: dict[str, dict]) -> None:
+    """Follow-ups and recent activity from the mockup."""
     for kind, text, target, on_deal, follow_offset, days_ago in CURATED_ACTIVITIES:
-        link = {"deal": deals_by_name[target]} if on_deal else {"contact": contacts_by_name[target]}
-        b.add_activity(kind, text, b.days_ago(days_ago), follow_up=today + timedelta(days=follow_offset), **link)
+        b.add_activity(
+            kind,
+            text,
+            b.days_ago(days_ago),
+            deal=deals_by_name[target] if on_deal else None,
+            contact=None if on_deal else contacts_by_name[target],
+            follow_up=b.today + timedelta(days=follow_offset),
+        )
     for kind, text, target, hours in RECENT_ACTIVITIES:
         b.add_activity(kind, text, b.now - timedelta(hours=hours), deal=deals_by_name[target])
 
-    # The deleted contact keeps their activities (R19), shown on Northwind's timeline.
+
+def _delete_jane(b: Builder, jane: dict) -> None:
+    """The deleted contact keeps their activities (R19), shown on Northwind's timeline."""
     for kind, text, days_ago in JANE_ACTIVITIES:
         b.add_activity(kind, text, b.days_ago(days_ago), contact=jane)
     jane["deleted_at"] = b.days_ago(12)
     jane["updated_at"] = jane["deleted_at"]
 
-    # Everything else: older activities, some with follow-ups done or further out.
-    live_contacts = [c for c in b.contacts if c is not jane]
-    while len(b.activities) < 150:
+
+def _fill_activities(b: Builder, live_contacts: list[dict], total: int = 150) -> None:
+    """Everything else: older activities, some with follow-ups done or further out."""
+    while len(b.activities) < total:
         kind = b.rng.choice(("call", "email", "note"))
         text = b.rng.choice(ACTIVITY_TEXT[kind])
+        deal = contact = None
         if b.rng.random() < 0.6:
             deal = b.rng.choice(b.deals)
             start, end = deal["created_at"], min(deal["updated_at"], b.now - timedelta(days=8))
             if end <= start:
                 continue
             happened = start + (end - start) * b.rng.random()
-            link = {"deal": deal}
         else:
             happened = b.days_ago(b.rng.uniform(8, 180))
-            link = {"contact": b.rng.choice(live_contacts)}
+            contact = b.rng.choice(live_contacts)
         happened = happened.replace(microsecond=0)
         follow_up, done = None, False
         roll = b.rng.random()
         if roll < 0.15:
             follow_up, done = happened.date() + timedelta(days=b.rng.randint(2, 7)), True
         elif roll < 0.25:
-            follow_up = today + timedelta(days=b.rng.randint(10, 40))
-        b.add_activity(kind, text, happened, follow_up=follow_up, done=done, **link)
+            follow_up = b.today + timedelta(days=b.rng.randint(10, 40))
+        b.add_activity(kind, text, happened, deal=deal, contact=contact, follow_up=follow_up, done=done)
 
+
+def build_sample(today: date, now: datetime, seed: int = 7) -> Builder:
+    b = Builder(today=today, now=now, rng=random.Random(seed))
+    orgs_by_name = {
+        name: b.add_org(name, industry, notes, website=name != "Elm Street Bakery")
+        for name, industry, notes in ORGANIZATIONS
+    }
+    contacts_by_name = _add_named_contacts(b, orgs_by_name)
+    jane_name, jane_org, jane_job, jane_status = DELETED_CONTACT
+    jane = b.add_contact(jane_name, orgs_by_name[jane_org], jane_job, jane_status)
+    for name, job, status in FREE_CONTACTS:
+        contacts_by_name[name] = b.add_contact(name, None, job, status)
+    _fill_organizations(b)
+
+    deals_by_name = _add_mockup_deals(b, orgs_by_name, contacts_by_name)
+    _add_mockup_activities(b, deals_by_name, contacts_by_name)
+    _delete_jane(b, jane)
+    _fill_activities(b, [c for c in b.contacts if c is not jane])
     return b
 
 
 PRODUCTS = [
-    "Scanners", "Booking system", "Data audit", "Support plan", "Wifi upgrade", "Sensors", "Training",
-    "Dashboards", "Tablets", "Cameras", "Migration", "Phone system", "Signage", "Printers", "Portal",
+    "Scanners",
+    "Booking system",
+    "Data audit",
+    "Support plan",
+    "Wifi upgrade",
+    "Sensors",
+    "Training",
+    "Dashboards",
+    "Tablets",
+    "Cameras",
+    "Migration",
+    "Phone system",
+    "Signage",
+    "Printers",
+    "Portal",
 ]
-ORG_WORDS_A = ["North", "Blue", "Silver", "Oak", "Harbor", "Summit", "River", "Stone", "Bright", "Maple", "Iron", "Cedar"]
+ORG_WORDS_A = [
+    "North",
+    "Blue",
+    "Silver",
+    "Oak",
+    "Harbor",
+    "Summit",
+    "River",
+    "Stone",
+    "Bright",
+    "Maple",
+    "Iron",
+    "Cedar",
+]
 ORG_WORDS_B = ["Logistics", "Foods", "Health", "Partners", "Retail", "Energy", "Systems", "Hotels", "Legal", "Works"]
-INDUSTRIES = ["Logistics", "Food and drink", "Healthcare", "Professional services", "Retail", "Energy",
-              "Software", "Hospitality", "Manufacturing", "Finance"]
+INDUSTRIES = [
+    "Logistics",
+    "Food and drink",
+    "Healthcare",
+    "Professional services",
+    "Retail",
+    "Energy",
+    "Software",
+    "Hospitality",
+    "Manufacturing",
+    "Finance",
+]
 
 
 def add_large(b: Builder, contacts_total: int = 5000, deals_total: int = 2000, orgs_total: int = 500) -> None:
@@ -543,20 +688,27 @@ def add_large(b: Builder, contacts_total: int = 5000, deals_total: int = 2000, o
             last_change = b.days_ago(rng.randint(1, 60))
         positions[stage] = positions.get(stage, 0.0) + 1
         b.add_deal(
-            f"{rng.choice(PRODUCTS)} {len(b.deals) + 1}", org, contact, stage,
-            rng.randrange(20, 2000) * 100, close, positions[stage], b.stage_path(stage), last_change,
+            f"{rng.choice(PRODUCTS)} {len(b.deals) + 1}",
+            org,
+            contact,
+            stage,
+            rng.randrange(20, 2000) * 100,
+            close,
+            positions[stage],
+            b.stage_path(stage),
+            last_change,
         )
     for _ in range(3000):
         kind = rng.choice(("call", "email", "note"))
         happened = b.days_ago(rng.uniform(1, 300)).replace(microsecond=0)
+        deal = contact = None
         if rng.random() < 0.5:
-            link = {"deal": rng.choice(b.deals)}
+            deal = rng.choice(b.deals)
         else:
             contact = rng.choice(b.contacts)
             if contact["deleted_at"] is not None:
                 continue
-            link = {"contact": contact}
-        b.add_activity(kind, rng.choice(ACTIVITY_TEXT[kind]), happened, **link)
+        b.add_activity(kind, rng.choice(ACTIVITY_TEXT[kind]), happened, deal=deal, contact=contact)
 
 
 def write(engine: Engine, b: Builder) -> None:

@@ -39,12 +39,15 @@ describe('withScheme: the form adds https:// to a bare domain', () => {
     expect(withScheme(input)).toBe(output)
   })
 
-  test.each(['https://acme.com', 'http://acme.com', 'javascript:alert(1)', 'ftp://files.example', 'data:text/plain,hi'])(
-    '%s is left alone',
-    (input) => {
-      expect(withScheme(input)).toBe(input)
-    },
-  )
+  test.each([
+    'https://acme.com',
+    'http://acme.com',
+    'javascript:alert(1)',
+    'ftp://files.example',
+    'data:text/plain,hi',
+  ])('%s is left alone', (input) => {
+    expect(withScheme(input)).toBe(input)
+  })
 
   test('empty stays empty', () => {
     expect(withScheme('   ')).toBe('')

@@ -1,6 +1,6 @@
 // R15: moving a Won or Lost deal to an open stage asks first, and offers an
 // optional new expected close date. Cancel changes nothing.
-import { useId, useRef, useState, type FormEvent, type RefObject } from 'react'
+import { useId, useState, type FormEvent, type RefObject } from 'react'
 import { Dialog, DialogClose } from '../../components/Dialog'
 import { stageName, type StageKey } from '../../lib/stages'
 
@@ -22,9 +22,9 @@ export interface ReopenDialogProps {
 export function ReopenDialog({ request, onConfirm, onCancel, returnFocusTo }: ReopenDialogProps) {
   const open = request !== null
   // Keep the last request while the dialog animates closed.
-  const last = useRef<ReopenRequest | null>(null)
-  if (request) last.current = request
-  const shown = request ?? last.current
+  const [last, setLast] = useState(request)
+  if (request && request !== last) setLast(request)
+  const shown = request ?? last
 
   return (
     <Dialog
@@ -64,7 +64,14 @@ function ReopenBody({ onConfirm }: { onConfirm: ReopenDialogProps['onConfirm'] }
         <label htmlFor={`${id}-date`}>
           New expected close date<span className="optional"> (optional)</span>
         </label>
-        <input id={`${id}-date`} className="mono" type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-describedby={`${id}-help`} />
+        <input
+          id={`${id}-date`}
+          className="mono"
+          type="date"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+          aria-describedby={`${id}-help`}
+        />
         <span className="help" id={`${id}-help`}>
           Leave it empty and the deal shows “No close date”.
         </span>

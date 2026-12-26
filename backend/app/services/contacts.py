@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from sqlalchemy import Connection, and_, func, insert, update
+from sqlalchemy import Connection, and_, func, update
 
 from .. import config
 from ..db import activities, contacts, deals, live_activities, live_contacts, live_deals, organizations
 from ..schemas import ContactIn
-from .common import as_dict, check_live_link, get_live, soft_delete
+from .common import as_dict, check_live_link, get_live, insert_row, soft_delete
 from .deals import deal_rows
 
 
@@ -59,9 +59,7 @@ def _values(conn: Connection, data: ContactIn) -> dict[str, Any]:
 
 def create_contact(conn: Connection, data: ContactIn) -> dict[str, Any]:
     now = config.now()
-    new_id = conn.execute(
-        insert(contacts).values(**_values(conn, data), created_at=now, updated_at=now)
-    ).inserted_primary_key[0]
+    new_id = insert_row(conn, contacts, **_values(conn, data), created_at=now, updated_at=now)
     return contact_rows(conn, contacts.c.id == new_id)[0]
 
 

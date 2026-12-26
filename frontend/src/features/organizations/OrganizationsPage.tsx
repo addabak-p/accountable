@@ -24,7 +24,12 @@ const columns: DataColumn<OrganizationRow>[] = [
       </Link>
     ),
   }),
-  col.accessor((o) => o.industry ?? undefined, { id: 'industry', header: 'Industry', sortFn: 'text', sortUndefined: 'last' }),
+  col.accessor((o) => o.industry ?? undefined, {
+    id: 'industry',
+    header: 'Industry',
+    sortFn: 'text',
+    sortUndefined: 'last',
+  }),
   col.accessor((o) => o.website ?? undefined, {
     id: 'website',
     header: 'Website',
@@ -32,8 +37,18 @@ const columns: DataColumn<OrganizationRow>[] = [
     sortUndefined: 'last',
     cell: (c) => <WebsiteLink value={c.row.original.website} />,
   }),
-  col.accessor('contact_count', { header: 'Contacts', sortFn: 'basic', meta: { numeric: true }, enableGlobalFilter: false }),
-  col.accessor('open_deal_count', { header: 'Open deals', sortFn: 'basic', meta: { numeric: true }, enableGlobalFilter: false }),
+  col.accessor('contact_count', {
+    header: 'Contacts',
+    sortFn: 'basic',
+    meta: { numeric: true },
+    enableGlobalFilter: false,
+  }),
+  col.accessor('open_deal_count', {
+    header: 'Open deals',
+    sortFn: 'basic',
+    meta: { numeric: true },
+    enableGlobalFilter: false,
+  }),
 ]
 
 export function OrganizationsPage() {
@@ -62,12 +77,18 @@ export function OrganizationsPage() {
             noun={{ one: 'organization', many: 'organizations' }}
             initialSort={sort}
             onRowClick={(o) => navigate(`/organizations/${o.id}`)}
-            rowActions={(o) => <RowActions name={o.name} onEdit={() => setForm({ organization: o })} onDelete={() => setDeleting(o)} />}
+            rowActions={(o) => (
+              <RowActions name={o.name} onEdit={() => setForm({ organization: o })} onDelete={() => setDeleting(o)} />
+            )}
             emptyText="No organizations yet. Add one to get started."
           />
         )}
       </QueryState>
-      <OrganizationForm open={form !== null} onOpenChange={(open) => !open && setForm(null)} organization={form?.organization} />
+      <OrganizationForm
+        open={form !== null}
+        onOpenChange={(open) => !open && setForm(null)}
+        organization={form?.organization}
+      />
       <DeleteOrganizationDialog target={deleting} onClose={() => setDeleting(null)} />
     </>
   )

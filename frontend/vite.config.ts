@@ -51,5 +51,12 @@ export default defineConfig({
     // Threads, not one process per file: on this Windows machine starting a
     // process per file sometimes timed out ("Timeout waiting for worker").
     pool: 'threads',
+    coverage: {
+      // Every source file counts, including those no test loads.
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/test-setup.ts', 'src/test-utils.tsx'],
+      reporter: ['text-summary'],
+      thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
+    },
   },
 })

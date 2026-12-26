@@ -42,7 +42,12 @@ function OrganizationView({ org }: { org: OrganizationDetail }) {
             <button type="button" className="btn quiet" aria-label="Edit organization" onClick={() => setEditing(true)}>
               Edit
             </button>
-            <button type="button" className="btn quiet" aria-label="Delete organization" onClick={() => setDeleting(true)}>
+            <button
+              type="button"
+              className="btn quiet"
+              aria-label="Delete organization"
+              onClick={() => setDeleting(true)}
+            >
               Delete
             </button>
           </>
@@ -99,7 +104,9 @@ function OrganizationView({ org }: { org: OrganizationDetail }) {
         }
         right={
           <Section title="Timeline" note="Newest first">
-            <QueryState query={timeline}>{(entries) => <Timeline entries={entries} context="organization" />}</QueryState>
+            <QueryState query={timeline}>
+              {(entries) => <Timeline entries={entries} context="organization" />}
+            </QueryState>
           </Section>
         }
       />

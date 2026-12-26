@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from datetime import date
 from typing import Any
 
-from sqlalchemy import Connection, Table, update
+from sqlalchemy import Connection, Table, insert, update
 
 from .. import config, db
 from ..errors import Invalid, NotFound
@@ -16,7 +16,7 @@ from ..stages import is_open
 
 
 @contextmanager
-def transaction() -> Iterator[Connection]:
+def transaction() -> Generator[Connection]:
     """One transaction per request: any error rolls back every change (R22)."""
     with db.get_engine().begin() as conn:
         yield conn
@@ -46,13 +46,16 @@ def check_live_link(conn: Connection, table: Table, record_id: int | None, field
     return as_dict(row)
 
 
+def insert_row(conn: Connection, table: Table, **values: Any) -> int:
+    """Add one row and return its new id."""
+    key = conn.execute(insert(table).values(**values)).inserted_primary_key
+    assert key is not None  # SQLAlchemy always sets it after a single-row insert.
+    return key[0]
+
+
 def soft_delete(conn: Connection, table: Table, *where) -> None:
     now = config.now()
-    conn.execute(
-        update(table)
-        .where(table.c.deleted_at.is_(None), *where)
-        .values(deleted_at=now, updated_at=now)
-    )
+    conn.execute(update(table).where(table.c.deleted_at.is_(None), *where).values(deleted_at=now, updated_at=now))
 
 
 def is_late(stage: str, close_date: date | None, today: date | None = None) -> bool:

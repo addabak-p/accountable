@@ -13,7 +13,12 @@ interface Row {
 const col = columnHelper<Row>()
 const columns: DataColumn<Row>[] = [
   col.accessor('name', { header: 'Name', sortFn: 'text' }),
-  col.accessor((r) => r.industry ?? undefined, { id: 'industry', header: 'Industry', sortFn: 'text', sortUndefined: 'last' }),
+  col.accessor((r) => r.industry ?? undefined, {
+    id: 'industry',
+    header: 'Industry',
+    sortFn: 'text',
+    sortUndefined: 'last',
+  }),
   col.accessor('value', { header: 'Value', sortFn: 'basic', meta: { numeric: true }, enableGlobalFilter: false }),
 ]
 
@@ -122,7 +127,12 @@ test('long lists draw only the rows in view, with space for the rest', () => {
   // jsdom has no layout: give every element a 480px viewport, which TanStack Virtual reads.
   const height = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(480)
   try {
-    const many = Array.from({ length: VIRTUALIZE_AFTER + 500 }, (_, i) => ({ id: i, name: `Org ${i}`, industry: null, value: i }))
+    const many = Array.from({ length: VIRTUALIZE_AFTER + 500 }, (_, i) => ({
+      id: i,
+      name: `Org ${i}`,
+      industry: null,
+      value: i,
+    }))
     setup({ data: many })
     const drawn = bodyRows()
     // 10 rows fit in 480px, plus the overscan below.
@@ -142,7 +152,13 @@ test('long lists draw only the rows in view, with space for the rest', () => {
 })
 
 test('"/" goes to the search box, and the arrow keys move between it and the rows (R47)', async () => {
-  const linked: DataColumn<Row>[] = [col.accessor('name', { header: 'Name', sortFn: 'text', cell: (c) => <a href={`#${c.row.original.id}`}>{c.getValue()}</a> })]
+  const linked: DataColumn<Row>[] = [
+    col.accessor('name', {
+      header: 'Name',
+      sortFn: 'text',
+      cell: (c) => <a href={`#${c.row.original.id}`}>{c.getValue()}</a>,
+    }),
+  ]
   const user = setup({ columns: linked })
   const search = screen.getByRole('searchbox', { name: 'Search organizations' })
   const link = (name: string) => screen.getByRole('link', { name })
@@ -160,7 +176,9 @@ test('"/" goes to the search box, and the arrow keys move between it and the row
 })
 
 test('an arrow key goes to the first row when nothing has focus (R47)', async () => {
-  const linked: DataColumn<Row>[] = [col.accessor('name', { header: 'Name', sortFn: 'text', cell: (c) => <a href="#x">{c.getValue()}</a> })]
+  const linked: DataColumn<Row>[] = [
+    col.accessor('name', { header: 'Name', sortFn: 'text', cell: (c) => <a href="#x">{c.getValue()}</a> }),
+  ]
   const user = setup({ columns: linked })
   expect(document.body).toHaveFocus()
   await user.keyboard('{ArrowDown}')

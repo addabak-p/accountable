@@ -64,13 +64,11 @@ test('the app opens on the dashboard, and the rail marks it as the current secti
   renderAt('/')
   expect(screen.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument()
   const rail = screen.getByRole('navigation', { name: 'Sections' })
-  expect(within(rail).getAllByRole('link').map((l) => l.textContent)).toEqual([
-    'Dashboard',
-    'Organizations',
-    'Contacts',
-    'Deals',
-    'Pipeline',
-  ])
+  expect(
+    within(rail)
+      .getAllByRole('link')
+      .map((l) => l.textContent),
+  ).toEqual(['Dashboard', 'Organizations', 'Contacts', 'Deals', 'Pipeline'])
   expect(within(rail).getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page')
   expect(document.title).toBe('Dashboard · Accountable')
 })

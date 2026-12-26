@@ -7,7 +7,17 @@ import { ContactForm } from './ContactForm'
 afterEach(() => vi.unstubAllGlobals())
 
 const ORGS = [
-  { id: 3, name: 'Northwind Traders', website: null, industry: 'Retail', notes: null, contact_count: 2, open_deal_count: 1, created_at: '', updated_at: '' },
+  {
+    id: 3,
+    name: 'Northwind Traders',
+    website: null,
+    industry: 'Retail',
+    notes: null,
+    contact_count: 2,
+    open_deal_count: 1,
+    created_at: '',
+    updated_at: '',
+  },
 ]
 const JANE = {
   id: 8,
@@ -27,7 +37,10 @@ function setup() {
     get('/organizations', ORGS),
     (c) => (c.url === '/api/contacts/duplicates?email=JANE%40northwind.example' ? json([JANE]) : undefined),
     (c) => (c.url.startsWith('/api/contacts/duplicates') ? json([]) : undefined),
-    (c) => (c.method === 'POST' && c.url === '/api/contacts' ? json({ ...JANE, id: 60, ...(c.body as object) }, 201) : undefined),
+    (c) =>
+      c.method === 'POST' && c.url === '/api/contacts'
+        ? json({ ...JANE, id: 60, ...(c.body as object) }, 201)
+        : undefined,
   )
   const user = userEvent.setup()
   const onOpenChange = vi.fn()
@@ -37,7 +50,14 @@ function setup() {
 
 test('every field has a visible label (R48)', () => {
   setup()
-  for (const label of ['Name', 'Organization (optional)', 'Email (optional)', 'Phone (optional)', 'Job title (optional)', 'Status']) {
+  for (const label of [
+    'Name',
+    'Organization (optional)',
+    'Email (optional)',
+    'Phone (optional)',
+    'Job title (optional)',
+    'Status',
+  ]) {
     expect(screen.getByLabelText(label)).toBeVisible()
   }
   expect(screen.getByLabelText('Status')).toHaveValue('lead')
@@ -48,11 +68,13 @@ test('an email that does not look like one is refused next to the field (R8)', a
   await user.type(screen.getByLabelText('Name'), 'Sam')
   await user.type(screen.getByLabelText('Email (optional)'), 'sam at example')
   await user.click(screen.getByRole('button', { name: 'Add contact' }))
-  expect(screen.getByLabelText('Email (optional)')).toHaveAccessibleDescription('Enter an email address such as jane@example.com')
+  expect(screen.getByLabelText('Email (optional)')).toHaveAccessibleDescription(
+    'Enter an email address such as jane@example.com',
+  )
   expect(api.writes()).toEqual([])
 })
 
-test('a duplicate email warns with the other contact\'s name and a link, and still saves (R10)', async () => {
+test("a duplicate email warns with the other contact's name and a link, and still saves (R10)", async () => {
   const { api, user, onOpenChange } = setup()
   await user.type(screen.getByLabelText('Name'), 'J. Smith')
   const email = screen.getByLabelText('Email (optional)')
@@ -62,7 +84,12 @@ test('a duplicate email warns with the other contact\'s name and a link, and sti
   expect(screen.getByRole('link', { name: 'Jane Smith' })).toHaveAttribute('href', '/contacts/8')
   await user.click(screen.getByRole('button', { name: 'Add contact' }))
   await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
-  expect(api.writes()[0].body).toMatchObject({ name: 'J. Smith', email: 'JANE@northwind.example', organization_id: null, status: 'lead' })
+  expect(api.writes()[0].body).toMatchObject({
+    name: 'J. Smith',
+    email: 'JANE@northwind.example',
+    organization_id: null,
+    status: 'lead',
+  })
 })
 
 test('the organization can be chosen with the keyboard and is sent', async () => {
@@ -74,7 +101,13 @@ test('the organization can be chosen with the keyboard and is sent', async () =>
   await user.selectOptions(screen.getByLabelText('Status'), 'customer')
   await user.click(screen.getByRole('button', { name: 'Add contact' }))
   await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
-  expect(api.writes()[0].body).toMatchObject({ organization_id: 3, status: 'customer', email: null, phone: null, job_title: null })
+  expect(api.writes()[0].body).toMatchObject({
+    organization_id: 3,
+    status: 'customer',
+    email: null,
+    phone: null,
+    job_title: null,
+  })
 })
 
 test('pressing Enter in the email field stops once to show the duplicate warning (R10)', async () => {

@@ -1,0 +1,10 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Local secrets belong in the git-ignored .env"
+paths = ['''^\.env$''']
+
+[[allowlists]]
+description = "Installed Python packages: the default rules skip them only at their macOS and Linux paths"
+paths = ['''^\.venv/Lib/site-packages/''']

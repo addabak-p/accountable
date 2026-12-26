@@ -16,7 +16,9 @@ def world(api):
     """Live records, and deleted ones whose names all contain GHOST."""
     org = api.org("Live Org")
     contact = api.contact("Live Person", organization_id=org["id"], email="live@example.com")
-    won = api.deal("Live win", organization_id=org["id"], main_contact_id=contact["id"], stage="won", value_cents=100_000)
+    won = api.deal(
+        "Live win", organization_id=org["id"], main_contact_id=contact["id"], stage="won", value_cents=100_000
+    )
     open_deal = api.deal("Live open", organization_id=org["id"], stage="proposal", value_cents=50_000)
     api.activity("Live follow-up", contact_id=contact["id"], follow_up_date=OVERDUE)
     api.activity("Live soon", deal_id=open_deal["id"], follow_up_date=SOON)
@@ -25,8 +27,13 @@ def world(api):
     ghost_person = api.contact("GHOST person", email="ghost@example.com")  # no org: activities go too
     api.activity("GHOST call", contact_id=ghost_person["id"], follow_up_date=OVERDUE)
     ghost_won = api.deal("GHOST win", organization_id=org["id"], stage="won", value_cents=9_900_000)
-    ghost_open = api.deal("GHOST open", organization_id=org["id"], main_contact_id=contact["id"],
-                          stage="negotiation", value_cents=7_700_000)
+    ghost_open = api.deal(
+        "GHOST open",
+        organization_id=org["id"],
+        main_contact_id=contact["id"],
+        stage="negotiation",
+        value_cents=7_700_000,
+    )
     api.activity("GHOST deal note", deal_id=ghost_open["id"], follow_up_date=SOON)
     ghost_act = api.activity("GHOST activity", contact_id=contact["id"], follow_up_date=SOON)
     ghost_org_deal = api.deal("GHOST org deal", organization_id=ghost_org["id"], stage="qualified")

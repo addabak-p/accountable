@@ -41,7 +41,14 @@ def test_kpis(api):
 
 def test_monthly_series_covers_the_last_12_months(api):
     org = api.org()
-    for close, value in [("2025-12-31", 1), ("2026-01-01", 2), ("2026-01-31", 3), ("2026-07-04", 4), ("2026-12-14", 5), ("2026-12-20", 6)]:
+    for close, value in [
+        ("2025-12-31", 1),
+        ("2026-01-01", 2),
+        ("2026-01-31", 3),
+        ("2026-07-04", 4),
+        ("2026-12-14", 5),
+        ("2026-12-20", 6),
+    ]:
         api.deal(f"Won {close}", organization_id=org["id"], stage="won", value_cents=value * 100, close_date=close)
     months = dash(api)["monthly"]
     assert [m["month"] for m in months] == [f"2026-{m:02d}" for m in range(1, 13)]

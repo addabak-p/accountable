@@ -55,7 +55,13 @@ function DeleteDialog<T>({
       title={target ? `Delete ${target.name}?` : 'Delete?'}
       loading={facts.isPending}
       blocked={!facts.data}
-      lines={facts.data ? lines(facts.data) : unchecked ? [`Couldn't check what else would be deleted. ${facts.error.message}`] : []}
+      lines={
+        facts.data
+          ? lines(facts.data)
+          : unchecked
+            ? [`Couldn't check what else would be deleted. ${facts.error.message}`]
+            : []
+      }
       confirmLabel={`Delete ${kind}`}
       danger
       onConfirm={async () => {
@@ -88,10 +94,26 @@ export function DeleteOrganizationDialog(props: Props) {
 
 export function DeleteContactDialog(props: Props) {
   const remove = useDeleteContact()
-  return <DeleteDialog {...props} kind="contact" check={fetchContactDeleteCheck} lines={contactDeleteLines} remove={remove.mutateAsync} />
+  return (
+    <DeleteDialog
+      {...props}
+      kind="contact"
+      check={fetchContactDeleteCheck}
+      lines={contactDeleteLines}
+      remove={remove.mutateAsync}
+    />
+  )
 }
 
 export function DeleteDealDialog(props: Props) {
   const remove = useDeleteDeal()
-  return <DeleteDialog {...props} kind="deal" check={fetchDealDeleteCheck} lines={dealDeleteLines} remove={remove.mutateAsync} />
+  return (
+    <DeleteDialog
+      {...props}
+      kind="deal"
+      check={fetchDealDeleteCheck}
+      lines={dealDeleteLines}
+      remove={remove.mutateAsync}
+    />
+  )
 }

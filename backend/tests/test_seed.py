@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 from datetime import timedelta
+from itertools import pairwise
 
 import pytest
 from fastapi.testclient import TestClient
@@ -79,14 +80,15 @@ def test_every_deal_has_a_history_that_matches_its_stage(sample):
         steps = by_deal[deal["id"]]
         assert steps[0]["from_stage"] is None
         assert steps[-1]["to_stage"] == deal["stage"]
-        for before, after in zip(steps, steps[1:]):
+        for before, after in pairwise(steps):
             assert after["from_stage"] == before["to_stage"]
         assert all(h["changed_at"] <= config.now() for h in steps)
 
 
 def test_one_deal_was_reopened(sample):
     reopens = [
-        h for h in rows(sample, deal_stage_history)
+        h
+        for h in rows(sample, deal_stage_history)
         if h["from_stage"] in ("won", "lost") and h["to_stage"] in OPEN_STAGES
     ]
     assert len(reopens) == 1
@@ -96,7 +98,8 @@ def test_follow_ups_overdue_due_this_week_and_done(sample):
     acts = rows(sample, activities)
     overdue = [a for a in acts if a["follow_up_date"] and not a["done"] and a["follow_up_date"] < TODAY]
     upcoming = [
-        a for a in acts
+        a
+        for a in acts
         if a["follow_up_date"] and not a["done"] and TODAY <= a["follow_up_date"] <= TODAY + timedelta(days=7)
     ]
     done = [a for a in acts if a["follow_up_date"] and a["done"]]
@@ -245,7 +248,8 @@ def test_database_refuses_a_live_deal_with_no_links(sample):
 def test_database_allows_a_deleted_deal_with_no_links(sample):
     with sample.begin() as conn:
         conn.execute(
-            update(deals).where(deals.c.id == 1)
+            update(deals)
+            .where(deals.c.id == 1)
             .values(organization_id=None, main_contact_id=None, deleted_at=config.now())
         )
 

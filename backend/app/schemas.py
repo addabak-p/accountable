@@ -104,7 +104,7 @@ class DealIn(Strict):
     new_close_date: date | None = None
 
     @model_validator(mode="after")
-    def _needs_a_link(self) -> "DealIn":
+    def _needs_a_link(self) -> DealIn:
         if self.organization_id is None and self.main_contact_id is None:
             raise ValueError("NEEDS_LINK")
         return self
@@ -128,7 +128,7 @@ class ActivityIn(Strict):
     done: bool = False
 
     @model_validator(mode="after")
-    def _one_link(self) -> "ActivityIn":
+    def _one_link(self) -> ActivityIn:
         if (self.contact_id is None) == (self.deal_id is None):
             raise ValueError("ONE_LINK")
         return self

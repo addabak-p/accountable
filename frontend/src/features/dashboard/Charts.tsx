@@ -3,7 +3,18 @@
 // color. Each chart panel has a text summary for screen readers and a "Show as
 // table" switch (R51), and a tooltip on hover.
 import { useId, useState, type ReactNode } from 'react'
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
 import type { Dashboard } from '../../api/types'
 import { money, shortMoney } from '../../lib/format'
 import { stage } from '../../lib/stages'
@@ -35,7 +46,10 @@ export function ChartPanel({ title, note, summary, table, children, className }:
   const id = useId()
   const [asTable, setAsTable] = useState(false)
   return (
-    <section className={className ? `panel chart-panel ${className}` : 'panel chart-panel'} aria-labelledby={`${id}-title`}>
+    <section
+      className={className ? `panel chart-panel ${className}` : 'panel chart-panel'}
+      aria-labelledby={`${id}-title`}
+    >
       <div className="head">
         <h2 id={`${id}-title`}>{title}</h2>
         <div className="head-side">
@@ -60,7 +74,15 @@ export function ChartPanel({ title, note, summary, table, children, className }:
 }
 
 /** A table of label and value rows, used by every chart's table view. */
-export function FigureTable({ caption, columns, rows }: { caption: string; columns: string[]; rows: (string | number)[][] }) {
+export function FigureTable({
+  caption,
+  columns,
+  rows,
+}: {
+  caption: string
+  columns: string[]
+  rows: (string | number)[][]
+}) {
   return (
     <table className="history figure-table">
       <caption className="visually-hidden">{caption}</caption>
@@ -130,7 +152,14 @@ export function RevenueChart({ months }: { months: Dashboard['monthly'] }) {
         </defs>
         <CartesianGrid vertical={false} stroke={GRID} />
         <XAxis dataKey="label" axisLine={false} tickLine={false} tick={axisTick} interval={0} tickMargin={8} />
-        <YAxis tickFormatter={(v: number) => shortMoney(v)} axisLine={false} tickLine={false} tick={monoTick} width={70} tickCount={5} />
+        <YAxis
+          tickFormatter={(v: number) => shortMoney(v)}
+          axisLine={false}
+          tickLine={false}
+          tick={monoTick}
+          width={70}
+          tickCount={5}
+        />
         <Tooltip
           cursor={{ stroke: INK_MUTED, strokeDasharray: '3 3' }}
           isAnimationActive={false}
@@ -177,7 +206,12 @@ export function DealsWonChart({ months }: { months: Dashboard['monthly'] }) {
         />
         <Bar dataKey="value" radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={false}>
           {data.map((r) => (
-            <Cell key={r.month} fill={r.last ? MARIGOLD : `${MARIGOLD}80`} stroke={MARIGOLD_EDGE} strokeOpacity={r.last ? 1 : 0.6} />
+            <Cell
+              key={r.month}
+              fill={r.last ? MARIGOLD : `${MARIGOLD}80`}
+              stroke={MARIGOLD_EDGE}
+              strokeOpacity={r.last ? 1 : 0.6}
+            />
           ))}
         </Bar>
       </BarChart>

@@ -48,6 +48,13 @@ export function OrganizationForm(props: OrganizationFormProps) {
   )
 }
 
+const startingValues = (organization: Organization | null | undefined): Values => ({
+  name: organization?.name ?? '',
+  website: organization?.website ?? '',
+  industry: organization?.industry ?? '',
+  notes: organization?.notes ?? '',
+})
+
 function OrganizationFormBody({ onOpenChange, organization, onSaved }: OrganizationFormProps) {
   const id = useId()
   const save = useSaveOrganization()
@@ -62,12 +69,7 @@ function OrganizationFormBody({ onOpenChange, organization, onSaved }: Organizat
     formState: { errors, isSubmitting },
   } = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: {
-      name: organization?.name ?? '',
-      website: organization?.website ?? '',
-      industry: organization?.industry ?? '',
-      notes: organization?.notes ?? '',
-    },
+    defaultValues: startingValues(organization),
   })
 
   const found = duplicates.duplicate

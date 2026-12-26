@@ -20,7 +20,17 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 // ---------- KPI tiles (R39) ----------
 
-function Tile({ label, color, value, children }: { label: string; color: string; value: string; children: React.ReactNode }) {
+function Tile({
+  label,
+  color,
+  value,
+  children,
+}: {
+  label: string
+  color: string
+  value: string
+  children: React.ReactNode
+}) {
   return (
     <div className="panel kpi">
       <h2 className="label">
@@ -129,7 +139,13 @@ export function PipelinePanel({ pipeline }: { pipeline: Dashboard['pipeline'] })
         <FigureTable
           caption="Open pipeline by stage"
           columns={['Stage', 'Deals', 'Value', 'Share', 'Expected']}
-          rows={pipeline.map((p) => [stageName(p.stage), p.count, money(p.value_cents), percent(p.value_cents, value), money(p.expected_cents)])}
+          rows={pipeline.map((p) => [
+            stageName(p.stage),
+            p.count,
+            money(p.value_cents),
+            percent(p.value_cents, value),
+            money(p.expected_cents),
+          ])}
         />
       }
     >
@@ -145,7 +161,11 @@ export function PipelinePanel({ pipeline }: { pipeline: Dashboard['pipeline'] })
               key={p.stage}
               to="/pipeline"
               className="seg"
-              style={{ flex: p.value_cents, background: stage(p.stage).color, boxShadow: `inset 0 0 0 1px ${stage(p.stage).edge}` }}
+              style={{
+                flex: p.value_cents,
+                background: stage(p.stage).color,
+                boxShadow: `inset 0 0 0 1px ${stage(p.stage).edge}`,
+              }}
               title={`${stageName(p.stage)}: ${money(p.value_cents)}`}
               aria-label={`${stageName(p.stage)}: ${money(p.value_cents)}, open the board`}
             />
@@ -155,7 +175,10 @@ export function PipelinePanel({ pipeline }: { pipeline: Dashboard['pipeline'] })
         {pipeline.map((p) => (
           <li key={p.stage}>
             <Link to="/pipeline" className="item">
-              <span className="sw" style={{ background: stage(p.stage).color, boxShadow: `inset 0 0 0 1px ${stage(p.stage).edge}` }} />
+              <span
+                className="sw"
+                style={{ background: stage(p.stage).color, boxShadow: `inset 0 0 0 1px ${stage(p.stage).edge}` }}
+              />
               <span>
                 <span className="n">{stageName(p.stage)}</span>
                 <span className="c">
@@ -176,7 +199,8 @@ export function PipelinePanel({ pipeline }: { pipeline: Dashboard['pipeline'] })
 /** What an activity is about: its deal, else its contact, else (a deleted contact's) organization (concern 3). */
 function onLink(entry: ActivityEntry) {
   if (entry.deal) return <Link to={`/deals/${entry.deal.id}`}>{entry.deal.name}</Link>
-  if (entry.contact && !entry.contact.deleted) return <Link to={`/contacts/${entry.contact.id}`}>{entry.contact.name}</Link>
+  if (entry.contact && !entry.contact.deleted)
+    return <Link to={`/contacts/${entry.contact.id}`}>{entry.contact.name}</Link>
   if (entry.organization) return <Link to={`/organizations/${entry.organization.id}`}>{entry.organization.name}</Link>
   return null
 }
@@ -311,7 +335,9 @@ function RecentItem({ entry, dealContacts }: { entry: TimelineEntry; dealContact
 export function RecentPanel({ recent }: { recent: Dashboard['recent'] }) {
   // The deals list is already loaded for the search box; it gives each deal's main contact.
   const deals = useDeals()
-  const dealContacts = new Map((deals.data ?? []).flatMap((d) => (d.main_contact_name ? [[d.id, d.main_contact_name] as const] : [])))
+  const dealContacts = new Map(
+    (deals.data ?? []).flatMap((d) => (d.main_contact_name ? [[d.id, d.main_contact_name] as const] : [])),
+  )
   return (
     <section className="panel" aria-labelledby="recent-title">
       <div className="head">

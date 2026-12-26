@@ -49,7 +49,12 @@ export function ConfirmDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)} title={title} returnFocusTo={returnFocusTo}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => !busy && onOpenChange(next)}
+      title={title}
+      returnFocusTo={returnFocusTo}
+    >
       {loading ? (
         <p className="loading">Checking what else this affects…</p>
       ) : lines.length ? (
@@ -66,7 +71,12 @@ export function ConfirmDialog({
             Cancel
           </button>
         </DialogClose>
-        <button type="button" className={danger ? 'btn danger' : 'btn primary'} onClick={confirm} disabled={busy || loading || blocked}>
+        <button
+          type="button"
+          className={danger ? 'btn danger' : 'btn primary'}
+          onClick={confirm}
+          disabled={busy || loading || blocked}
+        >
           {confirmLabel}
         </button>
       </div>

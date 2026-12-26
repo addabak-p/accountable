@@ -65,7 +65,13 @@ function Figures({ data }: { data: Dashboard }) {
             </>
           }
           summary={revenueSummary(data.monthly)}
-          table={<FigureTable caption="Revenue won per month" columns={['Month', 'Revenue won']} rows={monthRows('revenue_cents')} />}
+          table={
+            <FigureTable
+              caption="Revenue won per month"
+              columns={['Month', 'Revenue won']}
+              rows={monthRows('revenue_cents')}
+            />
+          }
         >
           <RevenueChart months={data.monthly} />
         </ChartPanel>
@@ -73,7 +79,9 @@ function Figures({ data }: { data: Dashboard }) {
           title="Deals won"
           note="Per month"
           summary={dealsWonSummary(data.monthly)}
-          table={<FigureTable caption="Deals won per month" columns={['Month', 'Deals won']} rows={monthRows('deals_won')} />}
+          table={
+            <FigureTable caption="Deals won per month" columns={['Month', 'Deals won']} rows={monthRows('deals_won')} />
+          }
         >
           <DealsWonChart months={data.monthly} />
         </ChartPanel>

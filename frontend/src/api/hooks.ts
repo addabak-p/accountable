@@ -51,7 +51,10 @@ export const useOrganization = (id: number) =>
   useQuery({ queryKey: keys.organization(id), queryFn: () => api<OrganizationDetail>(`/organizations/${id}`) })
 
 export const useOrganizationTimeline = (id: number) =>
-  useQuery({ queryKey: keys.organizationTimeline(id), queryFn: () => api<TimelineEntry[]>(`/organizations/${id}/timeline`) })
+  useQuery({
+    queryKey: keys.organizationTimeline(id),
+    queryFn: () => api<TimelineEntry[]>(`/organizations/${id}/timeline`),
+  })
 
 export const useContacts = (status?: ContactStatus | null) =>
   useQuery({

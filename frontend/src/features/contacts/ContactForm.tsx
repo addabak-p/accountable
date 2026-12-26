@@ -2,7 +2,7 @@
 // it loses focus and before saving. The organization is optional and can be cleared.
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useId, useMemo } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, type Control } from 'react-hook-form'
 import { Link } from 'react-router-dom'
 import { z } from 'zod'
 import { fetchContactDuplicates, useOrganizations, useSaveContact } from '../../api/hooks'
@@ -38,16 +38,68 @@ export interface ContactFormProps {
 
 export function ContactForm(props: ContactFormProps) {
   return (
-    <Dialog open={props.open} onOpenChange={props.onOpenChange} title={props.contact ? `Edit ${props.contact.name}` : 'Add contact'}>
+    <Dialog
+      open={props.open}
+      onOpenChange={props.onOpenChange}
+      title={props.contact ? `Edit ${props.contact.name}` : 'Add contact'}
+    >
       {props.open ? <ContactFormBody {...props} /> : null}
     </Dialog>
+  )
+}
+
+const startingValues = (contact: Contact | null | undefined, organizationId: number | null): Values =>
+  contact
+    ? {
+        name: contact.name,
+        organization_id: contact.organization_id,
+        email: contact.email ?? '',
+        phone: contact.phone ?? '',
+        job_title: contact.job_title ?? '',
+        status: contact.status,
+      }
+    : { name: '', organization_id: organizationId, email: '', phone: '', job_title: '', status: 'lead' }
+
+function OrganizationField({ id, control, error }: { id: string; control: Control<Values>; error?: string }) {
+  const organizations = useOrganizations()
+  const options = useMemo(
+    () => (organizations.data ?? []).map((o) => ({ value: o.id, label: o.name, hint: o.industry })),
+    [organizations.data],
+  )
+  return (
+    <div className="field">
+      <label htmlFor={id}>
+        Organization<span className="optional"> (optional)</span>
+      </label>
+      <Controller
+        control={control}
+        name="organization_id"
+        render={({ field }) => (
+          <SearchableSelect
+            id={id}
+            value={field.value}
+            onChange={field.onChange}
+            onBlur={field.onBlur}
+            options={options}
+            placeholder="No organization"
+            clearLabel="Clear organization"
+            invalid={!!error}
+            describedBy={describedBy(id, { error })}
+          />
+        )}
+      />
+      {error ? (
+        <span className="error" id={errorId(id)}>
+          {error}
+        </span>
+      ) : null}
+    </div>
   )
 }
 
 function ContactFormBody({ onOpenChange, contact, organizationId = null, onSaved }: ContactFormProps) {
   const id = useId()
   const save = useSaveContact()
-  const organizations = useOrganizations()
   const duplicates = useDuplicateCheck((email) => fetchContactDuplicates(email, contact?.id))
   const {
     register,
@@ -58,20 +110,8 @@ function ContactFormBody({ onOpenChange, contact, organizationId = null, onSaved
     formState: { errors, isSubmitting },
   } = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: {
-      name: contact?.name ?? '',
-      organization_id: contact ? contact.organization_id : organizationId,
-      email: contact?.email ?? '',
-      phone: contact?.phone ?? '',
-      job_title: contact?.job_title ?? '',
-      status: contact?.status ?? 'lead',
-    },
+    defaultValues: startingValues(contact, organizationId),
   })
-
-  const orgOptions = useMemo(
-    () => (organizations.data ?? []).map((o) => ({ value: o.id, label: o.name, hint: o.industry })),
-    [organizations.data],
-  )
 
   const found = duplicates.duplicate
   const warning = found ? (
@@ -108,39 +148,12 @@ function ContactFormBody({ onOpenChange, contact, organizationId = null, onSaved
   })
 
   const emailField = register('email')
-  const orgId = `${id}-organization`
   return (
     <form onSubmit={onSubmit} noValidate>
       <Field id={`${id}-name`} label="Name" error={errors.name?.message}>
         <input type="text" autoComplete="off" {...register('name')} />
       </Field>
-      <div className="field">
-        <label htmlFor={orgId}>
-          Organization<span className="optional"> (optional)</span>
-        </label>
-        <Controller
-          control={control}
-          name="organization_id"
-          render={({ field }) => (
-            <SearchableSelect
-              id={orgId}
-              value={field.value}
-              onChange={field.onChange}
-              onBlur={field.onBlur}
-              options={orgOptions}
-              placeholder="No organization"
-              clearLabel="Clear organization"
-              invalid={!!errors.organization_id}
-              describedBy={describedBy(orgId, { error: errors.organization_id })}
-            />
-          )}
-        />
-        {errors.organization_id ? (
-          <span className="error" id={errorId(orgId)}>
-            {errors.organization_id.message}
-          </span>
-        ) : null}
-      </div>
+      <OrganizationField id={`${id}-organization`} control={control} error={errors.organization_id?.message} />
       <div className="field-row">
         <Field id={`${id}-email`} label="Email" optional error={errors.email?.message} warning={warning}>
           <input

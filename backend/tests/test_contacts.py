@@ -4,8 +4,12 @@
 def test_crud(client, api):
     org = api.org("Northwind")
     contact = api.contact(
-        "Jane Doe", organization_id=org["id"], email="jane@northwind.example",
-        phone="555 0100", job_title="Buyer", status="qualified",
+        "Jane Doe",
+        organization_id=org["id"],
+        email="jane@northwind.example",
+        phone="555 0100",
+        job_title="Buyer",
+        status="qualified",
     )
     assert contact["organization_name"] == "Northwind"
     assert contact["status"] == "qualified"

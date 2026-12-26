@@ -6,7 +6,8 @@ import { ActivityForm, type EditableActivity } from './ActivityForm'
 
 afterEach(() => vi.unstubAllGlobals())
 
-const saved = (c: { method: string; body: unknown }) => (c.method !== 'GET' ? json({ id: 1, ...(c.body as object) }, 201) : undefined)
+const saved = (c: { method: string; body: unknown }) =>
+  c.method !== 'GET' ? json({ id: 1, ...(c.body as object) }, 201) : undefined
 
 const EXISTING: EditableActivity = {
   id: 5,
@@ -44,7 +45,14 @@ test('a new activity left at "now" is timed by the server, to the second', async
   expect(api.writes()[0]).toEqual({
     method: 'POST',
     url: '/api/activities',
-    body: { deal_id: 9, type: 'email', description: 'Sent the quote', happened_at: null, follow_up_date: null, done: false },
+    body: {
+      deal_id: 9,
+      type: 'email',
+      description: 'Sent the quote',
+      happened_at: null,
+      follow_up_date: null,
+      done: false,
+    },
   })
 })
 
@@ -60,7 +68,13 @@ test('editing keeps the exact time unless it is changed', async () => {
   expect(api.writes()[0]).toMatchObject({
     method: 'PUT',
     url: '/api/activities/5',
-    body: { deal_id: 9, contact_id: null, happened_at: '2026-12-10T10:03:27', done: true, follow_up_date: '2026-12-16' },
+    body: {
+      deal_id: 9,
+      contact_id: null,
+      happened_at: '2026-12-10T10:03:27',
+      done: true,
+      follow_up_date: '2026-12-16',
+    },
   })
 })
 

@@ -45,9 +45,7 @@ export function CloseDate({ deal }: { deal: Pick<Deal, 'close_date' | 'late'> })
 function StageControl({ deal }: { deal: Deal }) {
   const move = useMoveDeal()
   const [reopen, setReopen] = useState<ReopenRequest | null>(null)
-  const buttons = useRef<Partial<Record<StageKey, HTMLButtonElement | null>>>({})
   const current = useRef<HTMLButtonElement | null>(null)
-  current.current = buttons.current[deal.stage] ?? null
 
   async function moveTo(stage: StageKey, confirm?: { newCloseDate: string | null }) {
     const from = deal.stage
@@ -73,9 +71,7 @@ function StageControl({ deal }: { deal: Deal }) {
         {STAGES.map((s) => (
           <button
             key={s.key}
-            ref={(el) => {
-              buttons.current[s.key] = el
-            }}
+            ref={s.key === deal.stage ? current : undefined}
             type="button"
             aria-pressed={s.key === deal.stage}
             // Not `disabled`, which would drop keyboard focus (R47); choose() ignores presses while saving.
@@ -144,9 +140,13 @@ function DealView({ deal }: { deal: Deal }) {
   const [deleting, setDeleting] = useState(false)
   const [logging, setLogging] = useState(false)
   const org =
-    deal.organization_id && deal.organization_name ? <Link to={`/organizations/${deal.organization_id}`}>{deal.organization_name}</Link> : null
+    deal.organization_id && deal.organization_name ? (
+      <Link to={`/organizations/${deal.organization_id}`}>{deal.organization_name}</Link>
+    ) : null
   const contact =
-    deal.main_contact_id && deal.main_contact_name ? <Link to={`/contacts/${deal.main_contact_id}`}>{deal.main_contact_name}</Link> : null
+    deal.main_contact_id && deal.main_contact_name ? (
+      <Link to={`/contacts/${deal.main_contact_id}`}>{deal.main_contact_name}</Link>
+    ) : null
 
   return (
     <>
@@ -158,7 +158,17 @@ function DealView({ deal }: { deal: Deal }) {
           </span>
         }
         tabTitle={deal.name}
-        sub={<Facts>{[org, contact, <span key="v" className="mono">{money(deal.value_cents)}</span>]}</Facts>}
+        sub={
+          <Facts>
+            {[
+              org,
+              contact,
+              <span key="v" className="mono">
+                {money(deal.value_cents)}
+              </span>,
+            ]}
+          </Facts>
+        }
         actions={
           <>
             <button type="button" className="btn quiet" aria-label="Edit deal" onClick={() => setEditing(true)}>
@@ -186,7 +196,11 @@ function DealView({ deal }: { deal: Deal }) {
                   { label: 'Stage', value: stageName(deal.stage) },
                   { label: 'Value', value: money(deal.value_cents), mono: true },
                   { label: 'Probability', value: `${deal.probability}%`, mono: true },
-                  { label: 'Expected revenue', value: money(expectedCents(deal.value_cents, deal.probability)), mono: true },
+                  {
+                    label: 'Expected revenue',
+                    value: money(expectedCents(deal.value_cents, deal.probability)),
+                    mono: true,
+                  },
                   { label: 'Close date', value: <CloseDate deal={deal} /> },
                 ]}
               />
@@ -202,7 +216,11 @@ function DealView({ deal }: { deal: Deal }) {
       />
       <DealForm open={editing} onOpenChange={setEditing} deal={deal} />
       <ActivityForm open={logging} onOpenChange={setLogging} target={{ deal_id: deal.id }} />
-      <DeleteDealDialog target={deleting ? deal : null} onClose={() => setDeleting(false)} onDeleted={() => navigate('/deals')} />
+      <DeleteDealDialog
+        target={deleting ? deal : null}
+        onClose={() => setDeleting(false)}
+        onDeleted={() => navigate('/deals')}
+      />
     </>
   )
 }

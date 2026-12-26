@@ -94,8 +94,14 @@ def test_deal_timeline_has_activities_and_stage_changes(api, northwind):
 
 
 def test_timeline_entry_shape(api, northwind):
-    act = api.activity("With follow-up", deal_id=northwind["deal"]["id"], follow_up_date="2026-12-20", happened_at=at(1))
-    entry = next(e for e in api.get(f"/api/deals/{northwind['deal']['id']}/timeline") if e.get("id") == act["id"] and e["kind"] == "activity")
+    act = api.activity(
+        "With follow-up", deal_id=northwind["deal"]["id"], follow_up_date="2026-12-20", happened_at=at(1)
+    )
+    entry = next(
+        e
+        for e in api.get(f"/api/deals/{northwind['deal']['id']}/timeline")
+        if e.get("id") == act["id"] and e["kind"] == "activity"
+    )
     assert entry == {
         "kind": "activity",
         "id": act["id"],

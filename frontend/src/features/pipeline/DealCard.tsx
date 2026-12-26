@@ -49,7 +49,11 @@ export const CardBody = memo(function CardBody({ deal, today }: { deal: Deal; to
         </span>
         <span className="when">
           {deal.late ? <LateBadge /> : null}
-          {deal.close_date ? <span className="mono">{shortDate(deal.close_date, today)}</span> : <span className="nodate">No close date</span>}
+          {deal.close_date ? (
+            <span className="mono">{shortDate(deal.close_date, today)}</span>
+          ) : (
+            <span className="nodate">No close date</span>
+          )}
         </span>
       </div>
     </>
@@ -72,13 +76,24 @@ export interface DealCardProps {
   onMoveTo: (deal: Deal, to: StageKey) => void
 }
 
-export const DealCard = memo(function DealCard({ deal, today, faded, instructionsId, onKeyDown, onOpen, onBlur, onMoveTo }: DealCardProps) {
+export const DealCard = memo(function DealCard({
+  deal,
+  today,
+  faded,
+  instructionsId,
+  onKeyDown,
+  onOpen,
+  onBlur,
+  onMoveTo,
+}: DealCardProps) {
   const { setNodeRef, listeners } = useDraggable({ id: deal.id })
   return (
     <div className="card-slot">
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a card is read as an article, and its keys are described by instructionsId */}
       <article
         ref={setNodeRef}
         className={faded ? 'card dragging' : 'card'}
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the board's keyboard moves start from a focused card (R35)
         tabIndex={0}
         data-card-id={deal.id}
         aria-label={cardLabel(deal)}

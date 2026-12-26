@@ -219,6 +219,7 @@ Use the app end to end in Chrome, the way a salesperson would. Keep the browser'
   - **`docs/spec.md`** now describes the whole product and is the authority. It takes in the intent's problem statement, success criteria and what's out of scope. Every R, S, concern, criterion and section number is kept, because code and tests refer to them.
   - **Checked against the code**, which corrected what had gone out of date, such as the darker text colors, the libraries in use, the API's full list of routes and the Won/Lost "newest 200" fallback, which was never needed.
   - `AGENTS.md`, `docs/REVIEW.md`, `traceability.md` and the `create_plan_md` skill updated to match. The skill now writes the plan and the traceability table to the change's own folder.
+  - **Coding standards:** `AGENTS.md` now points to `docs/STANDARDS.md`, and `docs/REVIEW.md` has a pass that checks changes against it.
 
 ## Security notes
 

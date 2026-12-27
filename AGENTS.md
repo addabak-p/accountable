@@ -13,6 +13,8 @@ Read `docs/spec.md` first: it describes the whole product as it stands today.
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`
+
 ## Checks and tests
 
 Run `npm run check` before you call any work done, and fix what it finds until it passes. Don't weaken or switch off a rule without asking. It runs Prettier, ESLint, tsc, ruff, ty and gitleaks, then `npm test`, and exits non-zero if any fails. While you work, `npm run check:quick` skips the end-to-end tests. `npm run format` fixes the formatting.

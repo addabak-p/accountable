@@ -237,6 +237,7 @@ Use the app end to end in Chrome, the way a salesperson would. Keep the browser'
 - 2026-12-27: `.github/workflows/ci.yml` added: one job, `check`, on every push to any branch. gitleaks goes first, then `npm run check` with the runner's Google Chrome. If the check fails, the Playwright HTML report is uploaded. It uses no secrets.
   - **Playwright** now writes the HTML report when `CI` is set.
   - **Tested** by running the workflow's own commands on Ubuntu 26.04 in WSL: all 9 checks pass, a leaked token stops it, and a failing test leaves a report. Not yet run on GitHub.
+- 2026-12-27: `docs/IMPROVE.md` added: how to improve the harness at Deploy, after the review fixes and before the merge. `AGENTS.md` points to it.
 
 ## Security notes
 

@@ -17,6 +17,12 @@ Update `docs/STATUS.md` when you finish a piece of work
 
 Run `npm run check` before you call any work done, and fix what it finds until it passes. Don't weaken or switch off a rule without asking. It runs Prettier, ESLint, tsc, ruff, ty and gitleaks, then `npm test`, and exits non-zero if any fails. While you work, `npm run check:quick` skips the end-to-end tests. `npm run format` fixes the formatting.
 
+Three hooks help:
+
+- `lefthook.yml`: `git commit` formats the staged files, then runs lint, types and gitleaks. `npm install` sets it up. Don't skip it with `--no-verify`.
+- `.claude/hooks/check-on-stop.mjs` (Claude Code): runs `npm run check:quick` when a turn ends and sends a failure back once.
+- `.claude/hooks/protect-env.mjs` (Claude Code): blocks edits to `.env`. Tell the user what to change there instead.
+
 `npm test` runs every suite, even after one fails, then prints a PASS/FAIL summary. The two unit suites also fail below 80% coverage:
 
 - backend: pytest (`backend/tests`)

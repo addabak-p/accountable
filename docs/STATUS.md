@@ -229,6 +229,11 @@ Use the app end to end in Chrome, the way a salesperson would. Keep the browser'
   - **Exceptions (project owner, 2026-12-25):** three accessibility rules are switched off on single elements, each with its reason: the focusable deal card, and the options in the two search lists, whose keys the search box handles.
   - **Known warnings:** ESLint warns, without failing, that the React Compiler would skip the two components using TanStack Virtual. The project doesn't use the compiler.
   - **Frontend coverage** went from 68% to 94% of lines, with new tests for the pages.
+- 2026-12-26: Three hooks added: a lefthook pre-commit hook, and two for Claude Code in `.claude/settings.json`.
+  - **Pre-commit:** formats the staged files, then runs ESLint, ruff, tsc, ty and gitleaks, in about 1 to 7 seconds. Unstaged changes stay out of the commit.
+  - **End of turn:** runs `npm run check:quick`, about a minute, and blocks once if it fails.
+  - **`.env`:** edits by the file tools are blocked. Shell commands are judged by their text, so a script that writes `.env` without the command naming it isn't caught.
+  - **Tested** with real commits in a separate clone and real Claude Code tool calls and turns, not by automated tests.
 
 ## Security notes
 

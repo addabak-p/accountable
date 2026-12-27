@@ -16,6 +16,7 @@ Commands are npm scripts in a `package.json` at the repo root, with `frontend/` 
 - `npm run check` runs every check, then `npm test`; `npm run check:quick` leaves out the end-to-end tests
 - `npm run format` fixes the formatting
 - `git commit` runs the lefthook pre-commit hook (`lefthook.yml`): formatting, lint, types and gitleaks on what's staged, but no tests
+- every push runs `npm run check` on GitHub Actions (`.github/workflows/ci.yml`), with the runner's own Google Chrome
 - `npm run seed` resets the database to the sample data
 
 `docs/STATUS.md` says how to run the app. `README.md` is the course's own guide, so leave it as it is.

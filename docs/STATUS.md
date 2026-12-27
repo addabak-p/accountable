@@ -234,6 +234,9 @@ Use the app end to end in Chrome, the way a salesperson would. Keep the browser'
   - **End of turn:** runs `npm run check:quick`, about a minute, and blocks once if it fails.
   - **`.env`:** edits by the file tools are blocked. Shell commands are judged by their text, so a script that writes `.env` without the command naming it isn't caught.
   - **Tested** with real commits in a separate clone and real Claude Code tool calls and turns, not by automated tests.
+- 2026-12-27: `.github/workflows/ci.yml` added: one job, `check`, on every push to any branch. gitleaks goes first, then `npm run check` with the runner's Google Chrome. If the check fails, the Playwright HTML report is uploaded. It uses no secrets.
+  - **Playwright** now writes the HTML report when `CI` is set.
+  - **Tested** by running the workflow's own commands on Ubuntu 26.04 in WSL: all 9 checks pass, a leaked token stops it, and a failing test leaves a report. Not yet run on GitHub.
 
 ## Security notes
 

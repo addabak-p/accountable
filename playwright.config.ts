@@ -15,7 +15,8 @@ export default defineConfig({
   retries: 0,
   // A leftover test.only would quietly skip every other test: fail instead.
   forbidOnly: true,
-  reporter: [['list']],
+  // CI uploads the HTML report when the checks fail (.github/workflows/ci.yml).
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
   timeout: 60_000,
   use: {
     baseURL: BASE_URL,

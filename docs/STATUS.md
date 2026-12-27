@@ -238,6 +238,7 @@ Use the app end to end in Chrome, the way a salesperson would. Keep the browser'
   - **Playwright** now writes the HTML report when `CI` is set.
   - **Tested** by running the workflow's own commands on Ubuntu 26.04 in WSL: all 9 checks pass, a leaked token stops it, and a failing test leaves a report. Not yet run on GitHub.
 - 2026-12-27: `docs/IMPROVE.md` added: how to improve the harness at Deploy, after the review fixes and before the merge. `AGENTS.md` points to it.
+- 2026-12-27: Dark mode, on the `dark-mode` branch: `docs/changes/dark-mode/intent.md` written, and `docs/spec.md` updated to describe the product with it (criterion 10, concerns 19–21, R56–R58, section 1.11 and the dark token values in 2.6). No code yet.
 
 ## Security notes
 

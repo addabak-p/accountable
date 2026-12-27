@@ -10,5 +10,6 @@ Read docs/spec.md and docs/changes/<branch name>/intent.md, and write docs/chang
   - Proof- Unit and end-to-end tests to prove it
 The packaging structure for the files that are going to be created/changed should be well designed and have a good foundation for future enhancements. Dont want over-engineered abstractions or helpers.
 Order the work in phases, with each phase having a clear goal and deliverable.
+Also update docs/spec.md with any changes that describe the product with this change, as it will be once this change is merged.
 Dont write any code yet.
 Create a document docs/changes/<branch name>/traceability.md with a table listing the SpecIds and the phase that it will be delivered in, that can be used for traceability.

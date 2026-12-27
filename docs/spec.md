@@ -30,7 +30,7 @@ From any contact or deal you can log an **activity** (a note, call or email) and
 
 - sign-in, user accounts, several users or a record of who did what
 - access from any computer other than the one it runs on
-- dark mode, or a layout for phones
+- a layout for phones, or following the device's own dark mode setting
 - AI features
 - email, calendar or phone integrations
 - currencies other than US dollars
@@ -50,6 +50,7 @@ From any contact or deal you can log an **activity** (a note, call or email) and
 7. Every screen is sharp, modern and professional, and follows the brand. The dashboard is visually stunning, with a line chart, a bar chart and a visual of the pipeline.
 8. With about 5,000 contacts and 2,000 deals loaded, search, sort and the board still respond instantly (R7).
 9. The product has been used end to end in a real browser, the way a salesperson would: every section and every action, each screen checked by eye, with no errors in the browser's console. Passing tests is necessary, but it isn't enough (2.8).
+10. One click on any page switches the whole app between light and dark mode, and the choice is still there after a reload. Light mode is the default. Everything in dark mode is readable (R49), and charts, dialogs and messages follow the mode.
 
 ## Decisions
 
@@ -96,19 +97,24 @@ These are settled. Code and tests call them concerns, by number.
 16. **Browsers.** Desktop Chrome only, and the automated tests run in Chrome.
 17. **Deleted data is still on disk.** Soft delete keeps every deleted record, including names, emails, phone numbers and notes, in the database file. Anyone who can open that file can read them, and there's no way to remove them short of resetting all the data. This is accepted and noted in `docs/STATUS.md` (S14).
 18. **The reset command wipes all data.** One mistyped command would lose real work, so `npm run seed` says how many records it will replace and asks you to type `yes` (R3).
+19. **Where the mode is kept.** The choice of light or dark mode is a setting of the browser, not business data, so it is kept in the browser's `localStorage` and not in the database (R2).
+    - It survives `npm run seed`. Another browser starts in light mode.
+    - The device's own dark mode setting is ignored.
+20. **Dark surfaces.** In dark mode the page is `#04232E`, and panels and cards are black. Shadows don't show on black, so anything that floats (dialogs, menus, search results, tooltips and toasts) uses a lighter dark color, `--raised` or `--message` (2.6).
+21. **Brand colors in dark mode.** Fills, chart marks and stage colors are the same in both modes. Brand colors used as text are darkened in light mode (concern 10) and lightened in dark mode.
 
 ## 1. Requirements
 
 ### 1.1 General
 
 - R1. The app runs locally with `npm run dev` on Mac, Linux and Windows, at http://127.0.0.1:5173. It opens on the dashboard and needs no internet connection.
-- R2. All data lives in one SQLite file. Every change is saved straight away and is still there after a refresh or a restart.
+- R2. All business data lives in one SQLite file. The only thing kept in the browser is the choice of light or dark mode (R57). Every change is saved straight away and is still there after a refresh or a restart.
 - R3. `npm run seed` deletes all data and loads the sample data.
   - It first prints how many records will be replaced and asks you to type `yes`. Any other answer changes nothing. An empty database is filled without asking.
   - `npm run seed -- --yes` skips the question, for tests and scripts.
   - A new, empty database is filled with the sample data when the app starts.
 - R4. Tests use their own database file and never touch the user's data.
-- R5. The app is light mode only, laid out for screens 1280px wide and up, and still works at 1024px.
+- R5. The app has a light mode, which is the default, and a dark mode (1.11). It is laid out for screens 1280px wide and up, and still works at 1024px.
 - R6. It works in current desktop Chrome.
 - R7. With 5,000 contacts and 2,000 deals:
   - typing in search updates the table within 100 ms
@@ -245,12 +251,12 @@ Nothing is ever permanently deleted, except by the reset command (R3). Deleting 
 
 ### 1.9 Accessibility
 
-- R47. Everything can be done from the keyboard, and the focus is always visible (a 2px ring: Cerulean on light backgrounds, Sea Green on the Midnight rail).
+- R47. Everything can be done from the keyboard, and the focus is always visible (a 2px ring: Cerulean in both modes, Sea Green on the Midnight rail).
   - The first Tab stop is "Skip to content". After going to another page, focus starts at the top of that page.
   - On the dashboard, the tables and the board, `/` goes to the search box.
   - On the tables, Down goes from the search box to the rows, Up and Down move between them, and Up from the first row goes back to the search box. Down or Up also goes to the first row when nothing has focus.
 - R48. Every form field has a visible label, and errors and duplicate warnings are linked to their field.
-- R49. Text contrast is at least 4.5:1 (3:1 for large text and chart marks).
+- R49. Text contrast is at least 4.5:1 (3:1 for large text and chart marks), in light and dark mode.
 - R50. Dialogs trap focus, close with Escape, and return focus to the button that opened them. A cancelled reopen returns focus to the card.
 - R51. The four charts (revenue, deals won, funnel, open pipeline) each have a short text summary for screen readers and a "Show as table" option.
 
@@ -268,6 +274,20 @@ Nothing is ever permanently deleted, except by the reset command (R3). Deleting 
   - about 150 activities: some follow-ups overdue, some due this week and some done
   - one deleted contact with kept activities, so an organization timeline shows the feature
 - R53. `npm run seed:large` replaces the data with 5,000 contacts, 2,000 deals and 500 organizations for speed testing. It asks first, as in R3.
+
+### 1.11 Light and dark mode
+
+- R56. **Toggle.** A button at the top right of every page switches between light and dark mode.
+  - It is in the same place on every page, to the right of the page's own actions. It is also there while a page loads, when a page can't load, and on "This record no longer exists".
+  - It is an icon button: a moon in light mode and a sun in dark mode. Hovering over it shows "Switch to dark mode" or "Switch to light mode".
+  - It works from the keyboard. Screen readers hear a button called "Dark mode" that is on or off.
+  - The whole app changes at once, without a reload. An open form keeps what was typed.
+- R57. **Remembering.** The choice is kept in the browser (concern 19) and is still there after a reload or a restart.
+  - With no saved choice, or a saved value the app doesn't recognize, the app is in light mode.
+  - If the browser blocks `localStorage`, the toggle still works until the page is reloaded.
+  - The saved mode applies before anything is drawn, so a page in dark mode never flashes light as it loads.
+  - Another tab that is already open changes when it is next reloaded.
+- R58. **What follows the mode.** Everything on screen: pages, panels, tables, forms, charts and their tooltips, dialogs, menus, toasts, badges, and the browser's own scrollbars and date pickers.
 
 ## 2. Design
 
@@ -390,11 +410,12 @@ All paths start with `/api`. Lists return every non-deleted row, without paging.
 ### 2.5 Screens and layout
 
 - **App shell**:
-  - A narrow navigation rail on the left, 88px wide, in Midnight (`#073B4C`), with a Sea Green "A" mark at the top.
+  - A narrow navigation rail on the left, 88px wide, in Midnight (`#073B4C`) in both modes, with a Sea Green "A" mark at the top.
   - Below it are the five sections, each an icon with a short label under it in Sea Mist. The active one has a Sea Green rounded square behind its icon, and its label is white.
-  - The main area sits on the `#F0F4F5` page background, with a page title and the main action at the top right.
+  - The main area sits on the page background (`--bg`), with a page title and the main action at the top right.
+  - The light and dark mode toggle is at the far right of the header, after the main action (R56). It is a quiet button, the same height as the others.
 - **Tables**:
-  - Each table sits on a white rounded panel, with search and filters on top and a sticky header row. A wide table scrolls sideways inside its panel.
+  - Each table sits on a rounded panel (`--panel`), with search and filters on top and a sticky header row. A wide table scrolls sideways inside its panel.
   - Rows are 48px high. Numbers, money and dates are right-aligned in JetBrains Mono.
   - Row actions (Edit, Delete) show on hover and on keyboard focus, and can always be reached with Tab.
   - Above 50 rows, only the rows on screen are drawn.
@@ -411,7 +432,7 @@ All paths start with `/api`. Lists return every non-deleted row, without paging.
   - Below the header: the search box (R55) and a "Late" chip with the number of late deals.
   - Six columns, 264px wide, scrolling sideways, each with its own vertical scroll. Each column is a rounded panel tinted with its stage color at about 15%.
   - Each column header shows the stage name and count, with the total value in large JetBrains Mono and the expected revenue under it.
-  - Cards are white and rounded, and show what R33 lists, with the main contact's initials. A ⋯ button on each card opens the "Move to…" menu (R35).
+  - Cards are rounded, on `--panel`, and show what R33 lists, with the main contact's initials. A ⋯ button on each card opens the "Move to…" menu (R35).
   - After a move, a toast says what happened, for example "Moved Route planning from Proposal to Negotiation". The moved card is scrolled into view and focused.
 - **Dashboard**:
   - Header: the title, and the date in Instrument Serif. On the right, the search box (R54), Log activity and Add deal.
@@ -437,10 +458,13 @@ All paths start with `/api`. Lists return every non-deleted row, without paging.
 
 The app differs from it on purpose in a few places:
 
-- darker Raspberry badges and a darker Reopen button, thin outlines on chart marks, and white chips behind the funnel's labels, all for contrast (R49)
+- darker Raspberry badges and a darker Reopen button, thin outlines on chart marks, and chips behind the funnel's labels, all for contrast (R49)
 - "Show as table" on every chart (R51)
 - a visible focus ring on the search box and on the highlighted result (R47)
 - "Latest 10" in place of "Show all" on recent activity, because no page lists all activity
+- the light and dark mode toggle at the top right (R56)
+
+Mockup D shows light mode. Dark mode has the same layout, with the dark values in 2.6.
 
 Mockups A, B and C are earlier options, kept for reference only.
 
@@ -455,36 +479,67 @@ Mockups A, B and C are earlier options, kept for reference only.
 
 **Color tokens** (CSS custom properties in `frontend/src/styles/tokens.css`)
 
-| Token | Value | Use |
-|---|---|---|
-| `--bg` | `#F0F4F5` | Page background |
-| `--panel` | `#FFFFFF` | Panels and cards |
-| `--wash` | `#F5F8F9` | Quiet fills: row hover, icon tiles, plain badges |
-| `--line` | `#E6EDEF` | Lines between rows |
-| `--field-border` | `#C9D6DA` | Form field outlines |
-| `--ink` | `#073B4C` | Text (Midnight), the rail |
-| `--ink-muted` | `#4C717E` | Secondary text, "None", "No close date" |
-| `--ink-faint` | `#073B4C` at 45% | Icons and decoration, never text |
-| `--mist` | `#CDD8DB` | Text on the Midnight rail (Sea Mist) |
-| `--primary` | `#06D6A0` | Main buttons (Midnight text), active nav, New stage |
-| `--primary-text` | `#047857` | Sea Green as text on light |
-| `--secondary` | `#FFC145` | Qualified stage, deals-won chart |
-| `--secondary-text` | `#8A5A00` | Marigold as text on light, duplicate warnings |
-| `--tertiary` | `#F78C6B` | Proposal stage |
-| `--info` | `#118AB2` | Negotiation stage, revenue chart, focus ring, drop line |
-| `--info-text` | `#0B6E91` | Cerulean as text and under white text: links, upcoming, Reopen button |
-| `--alert` | `#EF476F` | Raspberry, for marks and dots |
-| `--alert-strong` | `#CB3057` | Raspberry as text and under white text: Late, Overdue, delete buttons, errors |
-| `--won` | `#05A87D` | Won stage |
-| `--lost` | `#8A9BA1` | Lost stage |
+Every color in the app is a token with a light and a dark value, except the stage colors, which are in `frontend/src/lib/stages.ts`. Styles and components use the tokens and have no colors or dark mode rules of their own. Dark mode is on when the page's root element has `data-theme="dark"`.
 
-- `frontend/src/lib/stages.ts` holds the stage colors, each with a darker `edge` of the same hue that outlines chart marks at 3:1 (R49).
-- Dark-mode values (`#04232E` background, black panels, Sea Mist text) are defined but not switched on.
+Surfaces and lines:
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--bg` | `#F0F4F5` | `#04232E` | Page background |
+| `--panel` | `#FFFFFF` | `#000000` | Panels, cards and form fields |
+| `--raised` | `#FFFFFF` | `#133743` | Dialogs, menus, pickers and search results |
+| `--message` | `#073B4C` | `#133743` | Toasts, chart tooltips, the line shown while a card is picked up, and the skip link, all with white text |
+| `--rail` | `#073B4C` | `#073B4C` | The Midnight rail |
+| `--wash` | `#F5F8F9` | `#0D1C22` | Quiet fills: row hover, icon tiles, plain badges |
+| `--line` | `#E6EDEF` | `#1B2F37` | Lines between rows, chart gridlines |
+| `--field-border` | `#C9D6DA` | `#3F5F6B` | Form field outlines |
+| `--scrim` | `#04232E` at 38% | black at 60% | Behind a dialog |
+
+Text:
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--ink` | `#073B4C` | `#CDD8DB` | Text: Midnight in light mode, Sea Mist in dark |
+| `--ink-muted` | `#4C717E` | `#93A9B1` | Secondary text, "None", "No close date", chart axes |
+| `--ink-faint` | `#073B4C` at 45% | `#CDD8DB` at 45% | Icons and decoration, never text |
+| `--mist` | `#CDD8DB` | `#CDD8DB` | Text on the Midnight rail (Sea Mist) |
+| `--on-bright` | `#073B4C` | `#073B4C` | Midnight text and icons on Sea Green: main buttons, the logo, active nav. Also the focus ring inside the pipeline bar |
+| `--primary-text` | `#047857` | `#5CE8C2` | Sea Green as text |
+| `--secondary-text` | `#8A5A00` | `#FFD27A` | Marigold as text, duplicate warnings |
+| `--info-text` | `#0B6E91` | `#5BB8D9` | Cerulean as text: links, upcoming |
+| `--alert-text` | `#CB3057` | `#FF8FA8` | Raspberry as text: overdue, errors |
+
+Fills and marks:
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--primary` | `#06D6A0` | same | Main buttons, active nav, New stage |
+| `--secondary` | `#FFC145` | same | Qualified stage, deals-won chart |
+| `--tertiary` | `#F78C6B` | same | Proposal stage |
+| `--info` | `#118AB2` | same | Negotiation stage, revenue chart, focus ring, drop line |
+| `--info-strong` | `#0B6E91` | same | Cerulean under white text: the Reopen button, plain information badges |
+| `--alert` | `#EF476F` | same | Raspberry, for marks and dots |
+| `--alert-strong` | `#CB3057` | same | Raspberry under white text: Late and Overdue badges, delete buttons, error toasts |
+| `--won` | `#05A87D` | same | Won stage |
+| `--lost` | `#8A9BA1` | same | Lost stage |
+| `--selected` | `#073B4C` | `#CDD8DB` | The current stage's button on a deal |
+| `--on-selected` | `#FFFFFF` | `#073B4C` | Text on `--selected` |
+| `--lead-tint` | `#E4F0F4` | `#12323F` | Lead badge |
+| `--qualified-tint` | `#FFF1D1` | `#3D3113` | Qualified badge |
+| `--customer-tint` | `#D7F6EC` | `#0B3B2F` | Customer badge |
+| `--track` | `#E8EEF0` | `#1B2F37` | The empty part of a card's probability bar |
+| `--legend-hover` | `#EBF1F3` | `#1B2F37` | Hover on the pipeline visual's legend |
+| `--count-chip` | white at 75% | black at 60% | The count in a board column's header |
+| `--chart-chip` | white at 90% | black at 90% | The chip behind a funnel label |
+| `--highlight` | `#FFC145` at 45% | `#FFC145` at 25% | Matching text in the dashboard search |
+
+- The stage colors are the same in both modes. Each has a darker `edge` of the same hue that outlines chart marks at 3:1 on white and on black (R49).
+- Board columns are tinted with their stage color at about 15% over `--bg` in both modes.
 
 **Shapes and depth**
 
 - Panels have a 14px radius, cards 10px and buttons 8px.
-- Panels have no outlines, there are no borders on one edge of a panel, and there's no line across the top of the page. Panels are set apart by the background color and a soft shadow.
+- Panels have no outlines, there are no borders on one edge of a panel, and there's no line across the top of the page. Panels are set apart by the background color and, in light mode, a soft shadow. In dark mode shadows are black, and the lighter `--raised` and `--message` colors set floating surfaces apart (concern 20).
 
 **Gradients**
 
@@ -492,8 +547,8 @@ Mockups A, B and C are earlier options, kept for reference only.
 
 **Charts**
 
-- The revenue line is Cerulean. The deals-won bars are Marigold, with this month in full color and the others lighter. The funnel and pipeline bar use the stage colors.
-- Gridlines are 1px and light. Money axes use `US$` with K and M.
+- The revenue line is Cerulean. The deals-won bars are Marigold, with this month in full color and the others fainter. The funnel and pipeline bar use the stage colors. These are the same in both modes; the axes, gridlines, tooltips and the hollow points on the line follow the mode.
+- Gridlines are 1px and faint (`--line`). Money axes use `US$` with K and M.
 - Tooltips on the line and bar charts show the exact value.
 
 **Late and overdue**
@@ -528,15 +583,17 @@ Mockups A, B and C are earlier options, kept for reference only.
   - Money and date formatting, the late rule and the follow-up grouping.
   - Board totals after a move, the dialogs, form checks, tables, timelines and pickers.
   - The dashboard search and chart summaries.
-  - The contrast of every text, fill, chart mark and focus ring pairing (R49).
+  - The contrast of every text, fill, chart mark and focus ring pairing, in both modes (R49).
+  - The toggle, the light default, an unrecognized saved value and a blocked `localStorage` (R56, R57).
 - **Security**: see 3.3.
-- **End to end (Playwright, Chrome)**, on its own ports and database. Every test starts from fresh sample data and fails on an unexpected browser console error or a request that leaves this computer. There are specs for criteria 1–6, plus:
+- **End to end (Playwright, Chrome)**, on its own ports and database. Every test starts from fresh sample data and fails on an unexpected browser console error or a request that leaves this computer. There are specs for criteria 1–6 and 10, plus:
   - keyboard-only stage changes and reopening, and keyboard use of every screen
   - dragging with real mouse steps (press, move in steps, release) between columns and within a column, then checking the new stage, the position after a refresh and the updated totals (R34, R36)
   - the board search and the dashboard search, including "n of m" counts and the keyboard keys (R54, R55)
+  - the light and dark mode toggle: light by default, on every page, remembered after a reload, and dark from the first paint (R56, R57)
   - each delete dialog, then a check that the record is gone from every screen
   - a speed check on the large seed for criterion 8
-- **By eye (criterion 9)**: a checklist in `docs/STATUS.md` covers every section and action, each screen and the browser console, done in Chrome in two passes:
+- **By eye (criterion 9)**: a checklist in `docs/STATUS.md` covers every section and action, each screen in both modes and the browser console, done in Chrome in two passes:
   1. **The agent** drives the running app in a real browser (Playwright MCP), works through the checklist, checks a screenshot of each screen by eye and reads the console. It fixes what it finds, repeats until the checklist passes, then records the results.
   2. **The project owner** works through the same checklist by hand and signs off. Anything they find is fixed, and the agent's pass is run again before the owner checks again.
 
@@ -604,7 +661,7 @@ Outside access is not allowed: the app can be used only from this computer, and 
 | S2, S4 | One middleware in `backend/app/security.py` checks `Origin` against the `Host` the browser asked for, and `Content-Type`, before any route runs. No `CORSMiddleware` is added. |
 | S3 | Starlette's `TrustedHostMiddleware` with `allowed_hosts=["localhost", "127.0.0.1"]`. |
 | S5 | A shared `Website` Pydantic type in the backend, and one `safeHref()` helper in the frontend that every link to a website goes through. |
-| S6 | A `Content-Security-Policy` header set by Vite, with `default-src 'self'` and no outside sources. Inline styles and `data:` fonts and images are allowed. Development also allows inline scripts and Vite's reload socket. |
+| S6 | A `Content-Security-Policy` header set by Vite, with `default-src 'self'` and no outside sources. Inline styles and `data:` fonts and images are allowed. The script that applies the saved mode before the first paint (R57) is a file served by the app, not an inline script, so the policy stays as it is. Development also allows inline scripts and Vite's reload socket. |
 | S9 | `backend/app/errors.py`: middleware that turns any unexpected error into `500 {"error": "Something went wrong. Try again."}` and logs its type and location. |
 | S10, S13 | `.gitignore` at the repo root. |
 

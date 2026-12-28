@@ -277,10 +277,10 @@ Nothing is ever permanently deleted, except by the reset command (R3). Deleting 
 
 ### 1.11 Light and dark mode
 
-- R56. **Toggle.** A button at the top right of every page switches between light and dark mode.
-  - It is in the same place on every page, to the right of the page's own actions. It is also there while a page loads, when a page can't load, and on "This record no longer exists".
-  - It is an icon button: a moon in light mode and a sun in dark mode. Hovering over it shows "Switch to dark mode" or "Switch to light mode".
-  - It works from the keyboard. Screen readers hear a button called "Dark mode" that is on or off.
+- R56. **Toggle.** A button at the bottom of the navigation rail switches between light and dark mode.
+  - It is in the same place on every page. It is also there while a page loads, when a page can't load, and on "This record no longer exists".
+  - Its icon and label show the mode a click switches to: a moon and "Dark mode" in light mode, a sun and "Light mode" in dark mode.
+  - It works from the keyboard, and comes after the five sections in the Tab order.
   - The whole app changes at once, without a reload. An open form keeps what was typed.
 - R57. **Remembering.** The choice is kept in the browser (concern 19) and is still there after a reload or a restart.
   - With no saved choice, or a saved value the app doesn't recognize, the app is in light mode.
@@ -412,8 +412,8 @@ All paths start with `/api`. Lists return every non-deleted row, without paging.
 - **App shell**:
   - A narrow navigation rail on the left, 88px wide, in Midnight (`#073B4C`) in both modes, with a Sea Green "A" mark at the top.
   - Below it are the five sections, each an icon with a short label under it in Sea Mist. The active one has a Sea Green rounded square behind its icon, and its label is white.
+  - The light and dark mode toggle is at the bottom of the rail (R56), styled like a section that isn't active.
   - The main area sits on the page background (`--bg`), with a page title and the main action at the top right.
-  - The light and dark mode toggle is at the far right of the header, after the main action (R56). It is a quiet button, the same height as the others.
 - **Tables**:
   - Each table sits on a rounded panel (`--panel`), with search and filters on top and a sticky header row. A wide table scrolls sideways inside its panel.
   - Rows are 48px high. Numbers, money and dates are right-aligned in JetBrains Mono.
@@ -462,7 +462,7 @@ The app differs from it on purpose in a few places:
 - "Show as table" on every chart (R51)
 - a visible focus ring on the search box and on the highlighted result (R47)
 - "Latest 10" in place of "Show all" on recent activity, because no page lists all activity
-- the light and dark mode toggle at the top right (R56)
+- the light and dark mode toggle at the bottom of the rail (R56)
 
 Mockup D shows light mode. Dark mode has the same layout, with the dark values in 2.6.
 

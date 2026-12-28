@@ -19,7 +19,7 @@ A dark mode with a toggle on every page, across every section.
 
 ## Decisions
 
-1. **Where the toggle goes.** At the top right of each page, beside the page's main actions, in the same place on every page.
+1. **Where the toggle goes.** At the bottom of the left rail, as an icon with a short label, styled like the section links. It is in the same place on every page, and the page headers don't change.
 2. **Dark surfaces.** The page background is `#04232E`, and panels and cards are black, as the brand says. Surfaces that float above them (dialogs, menus, tooltips and toasts) use a slightly lighter dark color, with its own token, so they stand out from the black.
 3. **Where the choice is kept.** In the browser (`localStorage`), not in the database. It survives `npm run seed`, and a different browser starts in light mode. The saved mode applies before the page first shows, so dark mode doesn't flash light on loading.
 

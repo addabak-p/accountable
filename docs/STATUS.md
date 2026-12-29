@@ -249,6 +249,7 @@ Use the app end to end in Chrome, the way a salesperson would. Keep the browser'
   - **No flash of light:** `frontend/public/theme.js` and the two stylesheets load in the page's head. The test for it fails if the styles go back into the app's own code.
   - **Found by eye in dark mode and fixed:** a bright outline on the Deals won chart's hover, search matches in muted text at 3.0:1, and a dragged card that was black on black.
   - **Project owner's review (2026-12-28):** black panels and cards had too much contrast with the text. They are now `#0C2C38`, with lines, quiet fills and bar tracks adjusted to match. The owner approved the new colors, and the brand skill and intent are updated to match.
+  - **Project owner's second review (2026-12-28):** in dark mode the pipeline's columns were hard to tell from their cards (1.08–1.23:1). Their tint is now 35% instead of 15% (1.44–2.08:1), with a lighter focus ring and drop line on them. Light mode is unchanged.
   - **Production build:** dark mode applies before the app's code runs, with no security policy errors.
   - **Screenshots:** the dashboard and pipeline in both modes, in `docs/changes/dark-mode/`.
   - **Results:** `npm run check` passes: 228 pytest, 377 Vitest and 94 Playwright tests.

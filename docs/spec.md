@@ -251,7 +251,7 @@ Nothing is ever permanently deleted, except by the reset command (R3). Deleting 
 
 ### 1.9 Accessibility
 
-- R47. Everything can be done from the keyboard, and the focus is always visible (a 2px ring: Cerulean in both modes, Sea Green on the Midnight rail).
+- R47. Everything can be done from the keyboard, and the focus is always visible (a 2px ring: Cerulean in both modes, lighter on the dark board's columns, and Sea Green on the Midnight rail).
   - The first Tab stop is "Skip to content". After going to another page, focus starts at the top of that page.
   - On the dashboard, the tables and the board, `/` goes to the search box.
   - On the tables, Down goes from the search box to the rows, Up and Down move between them, and Up from the first row goes back to the search box. Down or Up also goes to the first row when nothing has focus.
@@ -430,7 +430,7 @@ All paths start with `/api`. Lists return every non-deleted row, without paging.
 - **Pipeline**:
   - Header: the title and a one-line hint on the left. On the right, Open pipeline and Expected revenue (R36), then the only Add deal button (R37).
   - Below the header: the search box (R55) and a "Late" chip with the number of late deals.
-  - Six columns, 264px wide, scrolling sideways, each with its own vertical scroll. Each column is a rounded panel tinted with its stage color at about 15%.
+  - Six columns, 264px wide, scrolling sideways, each with its own vertical scroll. Each column is a rounded panel tinted with its stage color, at about 15% in light mode and 35% in dark mode.
   - Each column header shows the stage name and count, with the total value in large JetBrains Mono and the expected revenue under it.
   - Cards are rounded, on `--panel`, and show what R33 lists, with the main contact's initials. A ⋯ button on each card opens the "Move to…" menu (R35).
   - After a move, a toast says what happened, for example "Moved Route planning from Proposal to Negotiation". The moved card is scrolled into view and focused.
@@ -531,6 +531,8 @@ Fills and marks:
 | `--customer-tint` | `#D7F6EC` | `#0F5343` | Customer badge |
 | `--track` | `#E8EEF0` | `#2B4C59` | The empty part of a card's probability bar |
 | `--legend-hover` | `#EBF1F3` | `#183B48` | Hover on the pipeline visual's legend |
+| `--column-tint` | 14.9% | 35% | How much stage color a board column gets |
+| `--column-mark` | `#118AB2` | `#5BB8D9` | The focus ring, outline and drop line on board columns |
 | `--count-chip` | white at 75% | black at 60% | The count in a board column's header |
 | `--chart-chip` | white at 90% | black at 90% | The chip behind a funnel label |
 | `--chart-cursor` | `#073B4C` at 5% | `#CDD8DB` at 10% | Behind the bar under the pointer |
@@ -548,7 +550,7 @@ Shadows:
 | `--lift` | Midnight at 20% and 8% | black at 50% and 30% | Floating surfaces |
 
 - The stage colors are the same in both modes. Each has a darker `edge` of the same hue that outlines chart marks at 3:1 on panels in both modes (R49).
-- Board columns are tinted with their stage color at about 15% over `--bg` in both modes.
+- Board columns are tinted with their stage color over `--bg` by `--column-tint`. Dark mode needs the stronger tint: at 15% a dark column is as dark as its cards.
 
 **Shapes and depth**
 

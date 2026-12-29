@@ -59,8 +59,9 @@ for (const [mode, blocks] of Object.entries(MODES)) {
   }
 
   const surfaces = { panel: token('panel'), bg: token('bg'), wash: token('wash'), raised: token('raised') }
-  // Each board column is its stage color at 0x26 (about 15%) over the page background.
-  const columns = STAGES.map((s) => ({ name: s.name, tint: over(rgb(s.color), surfaces.bg, 0x26 / 255) }))
+  // Each board column is its stage color at --column-tint over the page background.
+  const tintShare = Number(blocks.map((b) => b.match(/--column-tint: ([\d.]+)%/)?.[1]).find(Boolean)) / 100
+  const columns = STAGES.map((s) => ({ name: s.name, tint: over(rgb(s.color), surfaces.bg, tintShare) }))
 
   describe(`${mode} mode: text tokens on every surface (4.5:1)`, () => {
     for (const text of ['ink', 'ink-muted', 'info-text', 'primary-text', 'secondary-text', 'alert-text']) {
@@ -103,6 +104,9 @@ for (const [mode, blocks] of Object.entries(MODES)) {
     for (const { name, tint } of columns) {
       // Column text is full ink: --ink-muted falls to about 4.0:1 on the light tints.
       it(`text on the ${name} column`, () => expect(contrast(token('ink'), tint)).toBeGreaterThanOrEqual(4.5))
+      // Not a WCAG rule: the light board's weakest pair is 1.18:1, and dark mode must not be flatter.
+      it(`cards stand out from the ${name} column`, () =>
+        expect(contrast(surfaces.panel, tint)).toBeGreaterThanOrEqual(mode === 'dark' ? 1.4 : 1.15))
       it(`the count on the ${name} column`, () =>
         expect(contrast(token('ink'), tokenOver('count-chip', tint))).toBeGreaterThanOrEqual(4.5))
     }
@@ -122,8 +126,8 @@ for (const [mode, blocks] of Object.entries(MODES)) {
       })
     }
     for (const { name, tint } of columns) {
-      it(`the Cerulean focus ring on the ${name} column`, () => {
-        expect(contrast(token('info'), tint)).toBeGreaterThanOrEqual(3)
+      it(`the focus ring and drop line on the ${name} column`, () => {
+        expect(contrast(token('column-mark'), tint)).toBeGreaterThanOrEqual(3)
       })
     }
     it('the Sea Green focus ring on the rail', () => {

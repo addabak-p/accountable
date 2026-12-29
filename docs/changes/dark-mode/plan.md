@@ -35,7 +35,7 @@ This plan builds what `docs/changes/dark-mode/intent.md` asks for, as designed i
 | `frontend/src/features/dashboard/Panels.tsx` | One comment that says the funnel's chip is white. |
 | `frontend/eslint.config.js` | Tells ESLint that `public/theme.js` runs in a browser. No rule is switched off. |
 
-`lib/stages.ts`, `BoardColumn.tsx`, `DealCard.tsx`, `Timeline.tsx` and `Badge.tsx` stay as they are, because stage colors are the same in both modes (concern 21).
+`lib/stages.ts`, `DealCard.tsx`, `Timeline.tsx` and `Badge.tsx` stay as they are, because stage colors are the same in both modes (concern 21). `BoardColumn.tsx` did too at first; since 2026-12-28 it takes its tint strength from a token.
 
 ### End to end and docs
 
@@ -110,7 +110,7 @@ Each phase ends with its tests and `npm run check:quick` passing.
 | 5 | A token with two jobs is missed, giving dark text on dark or a pale rail | Contrast tests cover each pairing, and Phase 3 looks at every screen. |
 | 6 | Chart colors don't follow the mode | They are CSS variables, so the browser updates them with no redraw. The end-to-end test reads an axis color in both modes. |
 | 7 | Floating surfaces are hard to tell from the page: `#133743` on `#04232E` is only 1.3:1 | They keep their shadow, and dialogs also have the scrim. The owner looks at toasts and menus in Phase 3. |
-| 8 | The Cerulean focus ring is only about 3.0:1 on the dark New and Qualified columns | A contrast test holds it at 3:1. If the owner finds it faint, dark mode gets a lighter ring. |
+| 8 | The Cerulean focus ring is only about 3.0:1 on the dark New and Qualified columns | A contrast test holds it at 3:1. If the owner finds it faint, dark mode gets a lighter ring. Done on 2026-12-28: the dark columns now have a stronger tint, and a lighter ring (`--column-mark`). |
 | 9 | The saved name of the setting differs between `theme.js` and `theme.ts`, which can't share code | The reload test fails if they differ. |
 
 ## 4. Proof

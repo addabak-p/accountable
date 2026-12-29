@@ -3,7 +3,7 @@
 // 1,000 Won deals opens as fast as one of ten.
 import { useDroppable } from '@dnd-kit/core'
 import { defaultRangeExtractor, useVirtualizer } from '@tanstack/react-virtual'
-import { useCallback, useEffect, useLayoutEffect, useRef, type MutableRefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, type CSSProperties, type MutableRefObject } from 'react'
 import type { Deal } from '../../api/types'
 import type { ISODate } from '../../lib/dates'
 import { money } from '../../lib/format'
@@ -120,7 +120,7 @@ export function BoardColumn(props: BoardColumnProps) {
   return (
     <section
       className={dropIndex !== null ? 'col over' : 'col'}
-      style={{ background: `${s.color}26` }}
+      style={{ '--stage': s.color } as CSSProperties}
       aria-label={s.name}
       data-stage={column.stage}
     >

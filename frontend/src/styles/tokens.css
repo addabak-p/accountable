@@ -47,6 +47,8 @@
   --customer-tint: #d7f6ec;
   --track: #e8eef0; /* the empty part of a probability bar */
   --legend-hover: #ebf1f3;
+  --column-tint: 14.9%; /* how much stage color a board column gets over --bg */
+  --column-mark: #118ab2; /* focus ring, outline and drop line on the columns */
   --count-chip: rgba(255, 255, 255, 0.75);
   --chart-chip: rgba(255, 255, 255, 0.9);
   --chart-cursor: rgba(7, 59, 76, 0.05); /* behind the bar under the pointer */
@@ -111,6 +113,8 @@
   --customer-tint: #0f5343;
   --track: #2b4c59;
   --legend-hover: #183b48;
+  --column-tint: 35%; /* at 15% a column is as dark as its cards */
+  --column-mark: #5bb8d9; /* Cerulean would be 1.8:1 on the stronger tint */
   --count-chip: rgba(0, 0, 0, 0.6);
   --chart-chip: rgba(0, 0, 0, 0.9);
   --chart-cursor: rgba(205, 216, 219, 0.1);

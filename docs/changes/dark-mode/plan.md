@@ -94,7 +94,7 @@ Each phase ends with its tests and `npm run check:quick` passing.
 **Deliverable:** a branch ready for review.
 
 1. Write `c10-dark-mode.spec.ts` and extend `security.spec.ts`.
-2. Compare light mode with the Phase 1 baseline again. The only difference allowed is the toggle.
+2. Compare light mode with the Phase 1 baseline again. The only differences allowed are the toggle and the darker search matches.
 3. Build the app and check in the production build that dark mode loads with no security policy errors.
 4. Save the four screenshots.
 5. Update `STATUS.md` and `traceability.md`, then run the full `npm run check`.

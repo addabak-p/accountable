@@ -20,4 +20,9 @@ export default defineConfig([
     ],
     rules: { complexity: ['error', 15] },
   },
+  {
+    // Served as it is and run by the browser, so it has the browser's globals.
+    files: ['public/theme.js'],
+    languageOptions: { globals: { document: 'readonly', localStorage: 'readonly' } },
+  },
 ])

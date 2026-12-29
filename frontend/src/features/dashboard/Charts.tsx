@@ -20,8 +20,10 @@ import { money, shortMoney } from '../../lib/format'
 import { stage } from '../../lib/stages'
 import { monthLetter, monthLong, monthShort } from './summaries'
 
-const INK_MUTED = '#4C717E'
-const GRID = '#E6EDEF'
+// CSS variables, so the browser recolors these with the mode and nothing redraws.
+const INK_MUTED = 'var(--ink-muted)'
+const GRID = 'var(--line)'
+const HOLLOW = 'var(--panel)'
 const CERULEAN = stage('negotiation').color
 const MARIGOLD = stage('qualified').color
 const MARIGOLD_EDGE = stage('qualified').edge
@@ -172,14 +174,14 @@ export function RevenueChart({ months }: { months: Dashboard['monthly'] }) {
           strokeWidth={2}
           fill={`url(#${fill})`}
           isAnimationActive={false}
-          activeDot={{ r: 6, fill: CERULEAN, stroke: '#fff', strokeWidth: 2 }}
+          activeDot={{ r: 6, fill: CERULEAN, stroke: HOLLOW, strokeWidth: 2 }}
           dot={(props: { cx?: number; cy?: number; index?: number; payload?: Row }) => (
             <circle
               key={props.index}
               cx={props.cx}
               cy={props.cy}
               r={props.payload?.last ? 5 : 3.5}
-              fill={props.payload?.last ? CERULEAN : '#fff'}
+              fill={props.payload?.last ? CERULEAN : HOLLOW}
               stroke={CERULEAN}
               strokeWidth={2}
             />
@@ -200,7 +202,7 @@ export function DealsWonChart({ months }: { months: Dashboard['monthly'] }) {
         <XAxis dataKey="label" axisLine={false} tickLine={false} tick={axisTick} interval={0} tickMargin={8} />
         <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={monoTick} width={28} tickCount={5} />
         <Tooltip
-          cursor={{ fill: 'rgba(7, 59, 76, .05)' }}
+          cursor={{ fill: 'var(--chart-cursor)', stroke: 'var(--chart-cursor-line)' }}
           isAnimationActive={false}
           content={(p) => <ChartTip {...p} text={(r) => `${monthLong(r.month)}: ${r.value} won`} />}
         />

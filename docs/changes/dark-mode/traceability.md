@@ -10,41 +10,41 @@ When an item is built or its test passes, update the Status column (`planned` â†
 
 | ID | Requirement | Phase | Proof | Status |
 |---|---|---|---|---|
-| R56 | A toggle at the bottom of the rail, in the same place on every page | P2 | `ThemeToggle.test.tsx`; `c10-dark-mode.spec.ts` | planned |
-| R57 | The choice is remembered, light by default, no flash on loading | P2 | `theme.test.ts`; `c10-dark-mode.spec.ts` | planned |
-| R58 | Everything on screen follows the mode | P1, P3 | `colors.test.ts`; `c10-dark-mode.spec.ts`; by eye | planned |
-| Concern 19 | The mode is kept in the browser, and the device's setting is ignored | P2 | `theme.test.ts`; `c10-dark-mode.spec.ts` | planned |
-| Concern 20 | Black panels, with lighter floating surfaces | P1, P3 | `c10-dark-mode.spec.ts`; by eye | planned |
-| Concern 21 | Same fills in both modes, lighter text colors in dark | P1, P3 | `contrast.test.ts` | planned |
-| Criterion 10 | One click switches the whole app, and it lasts | P2, P3, P4 | `c10-dark-mode.spec.ts` | planned |
+| R56 | A toggle at the bottom of the rail, in the same place on every page | P2 | `ThemeToggle.test.tsx`; `c10-dark-mode.spec.ts` | proven |
+| R57 | The choice is remembered, light by default, no flash on loading | P2 | `theme.test.ts`; `c10-dark-mode.spec.ts` | proven |
+| R58 | Everything on screen follows the mode | P1, P3 | `colors.test.ts`; `c10-dark-mode.spec.ts`; by eye | proven |
+| Concern 19 | The mode is kept in the browser, and the device's setting is ignored | P2 | `theme.test.ts`; `c10-dark-mode.spec.ts` | proven |
+| Concern 20 | Dark panels, with lighter floating surfaces | P1, P3 | `c10-dark-mode.spec.ts`; by eye | proven |
+| Concern 21 | Same fills in both modes, lighter text colors in dark | P1, P3 | `contrast.test.ts` | proven |
+| Criterion 10 | One click switches the whole app, and it lasts | P2, P3, P4 | `c10-dark-mode.spec.ts` | proven |
 
 ## Existing, affected by this change
 
 | ID | Requirement | Phase | Proof | Status |
 |---|---|---|---|---|
-| R2 | Business data stays in SQLite, and only the mode is in the browser | P2 | `theme.test.ts`; existing `c2-crud.spec.ts` | planned |
-| R5 | Light and dark mode, 1280px and up, works at 1024px | P2, P3 | `c10-dark-mode.spec.ts` (1024px); by eye | planned |
-| R47 | Keyboard use, visible focus, "Skip to content" first | P2, P3 | existing `c1-start.spec.ts`, `keyboard.spec.ts`; `contrast.test.ts` | planned |
-| R49 | Contrast in both modes | P3 | `contrast.test.ts` | planned |
-| Concern 10 | Small text in brand colors, split into text and fill tokens | P1 | `contrast.test.ts`; baseline comparison | planned |
-| Criterion 7 | Every screen follows the brand | P1, P3 | baseline comparison; by eye | planned |
-| Criterion 9 | Checked in a real browser, in both modes | P3, P4 | checklist in `docs/STATUS.md` | planned |
-| S6 | The security policy stays as it is, with no unsafe HTML | P2, P4 | `security.spec.ts`; production build check | planned |
-| S11 | No outside requests | P2 | checked in every end-to-end test | planned |
+| R2 | Business data stays in SQLite, and only the mode is in the browser | P2 | `theme.test.ts`; existing `c2-crud.spec.ts` | proven |
+| R5 | Light and dark mode, 1280px and up, works at 1024px | P2, P3 | `c10-dark-mode.spec.ts` (1024px); by eye | proven |
+| R47 | Keyboard use, visible focus, "Skip to content" first | P2, P3 | existing `c1-start.spec.ts`, `keyboard.spec.ts`; `contrast.test.ts` | proven |
+| R49 | Contrast in both modes | P3 | `contrast.test.ts` | proven |
+| Concern 10 | Small text in brand colors, split into text and fill tokens | P1 | `contrast.test.ts`; baseline comparison | proven |
+| Criterion 7 | Every screen follows the brand | P1, P3 | baseline comparison; by eye | proven |
+| Criterion 9 | Checked in a real browser, in both modes | P3, P4 | checklist in `docs/STATUS.md` | proven |
+| S6 | The security policy stays as it is, with no unsafe HTML | P2, P4 | `security.spec.ts`; production build check | proven |
+| S11 | No outside requests | P2 | checked in every end-to-end test | proven |
 
 ## Spec sections
 
 | Section | Phase | Proof | Status |
 |---|---|---|---|
-| 2.5 Layout: the toggle in the rail | P2 | `c10-dark-mode.spec.ts`; by eye | planned |
-| 2.6 Token tables, light values | P1 | baseline comparison; `contrast.test.ts` | planned |
-| 2.6 Token tables, dark values | P3 | `contrast.test.ts`; by eye | planned |
-| 2.8 Testing | P4 | the full `npm run check` | planned |
+| 2.5 Layout: the toggle in the rail | P2 | `c10-dark-mode.spec.ts`; by eye | proven |
+| 2.6 Token tables, light values | P1 | baseline comparison; `contrast.test.ts` | proven |
+| 2.6 Token tables, dark values | P3 | `contrast.test.ts`; by eye | proven |
+| 2.8 Testing | P4 | the full `npm run check` | proven |
 
 ## Intent: success criteria
 
 | Criterion | Phase | Proof | Status |
 |---|---|---|---|
-| 1. `npm run check` passes | P4 | the full run | planned |
-| 2. End-to-end test of the toggle and a reload | P4 | `c10-dark-mode.spec.ts` | planned |
-| 3. Screenshots of the dashboard and pipeline in both modes | P4 | four PNG files in `docs/changes/dark-mode/` | planned |
+| 1. `npm run check` passes | P4 | the full run | proven |
+| 2. End-to-end test of the toggle and a reload | P4 | `c10-dark-mode.spec.ts` | proven |
+| 3. Screenshots of the dashboard and pipeline in both modes | P4 | four PNG files in `docs/changes/dark-mode/` | proven |

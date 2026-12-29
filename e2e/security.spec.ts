@@ -62,6 +62,8 @@ test('the frontend never inserts raw HTML (S6)', () => {
     }
   }
   walk(path.join(ROOT, 'frontend', 'src'))
+  walk(path.join(ROOT, 'frontend', 'public'))
+  expect(files.map((f) => path.basename(f))).toContain('theme.js')
   expect(files.length).toBeGreaterThan(20)
   const offenders = files.filter((f) => /dangerouslySetInnerHTML|\.innerHTML\s*=|insertAdjacentHTML|document\.write/.test(readFileSync(f, 'utf8')))
   expect(offenders).toEqual([])

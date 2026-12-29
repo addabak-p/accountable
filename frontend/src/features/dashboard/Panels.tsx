@@ -109,7 +109,7 @@ export function FunnelPanel({ funnel }: { funnel: Dashboard['funnel'] }) {
                       boxShadow: `inset 0 0 0 1px ${s.edge}`,
                     }}
                   >
-                    {/* On a white chip: no ink reaches 4.5:1 on every stage color (R49). */}
+                    {/* On a chip: no ink reaches 4.5:1 on every stage color (R49). */}
                     <span className="chip-label">{plural(f.count, 'deal')}</span>
                   </div>
                 </div>

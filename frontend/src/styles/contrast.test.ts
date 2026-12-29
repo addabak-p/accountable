@@ -1,6 +1,6 @@
 // R49: text contrast is at least 4.5:1, and 3:1 for large text, chart marks and
 // the focus ring. This reads the colors from tokens.css and lib/stages.ts and
-// checks every pairing the app uses, so a token change that breaks contrast
+// checks every pairing the app uses, in light and dark mode, so a token change that breaks contrast
 // fails here.
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
@@ -8,13 +8,15 @@ import { describe, expect, it } from 'vitest'
 import { STAGES } from '../lib/stages'
 
 const css = readFileSync(path.join(__dirname, 'tokens.css'), 'utf8')
-// Light mode only (R5): the first :root block.
-const light = css.slice(css.indexOf(':root'), css.indexOf('}', css.indexOf(':root')))
-const token = (name: string) => {
-  const m = light.match(new RegExp(`--${name}:\\s*(#[0-9A-Fa-f]{6})`))
-  if (!m) throw new Error(`No hex value for --${name}`)
-  return m[1]!
+const block = (selector: string) => {
+  const start = css.indexOf(`${selector} {`)
+  if (start < 0) throw new Error(`No ${selector} block in tokens.css`)
+  return css.slice(start, css.indexOf('}', start))
 }
+const light = block(':root')
+const dark = block(":root[data-theme='dark']")
+/** The blocks to look a token up in: dark mode falls back to the light value. */
+const MODES = { light: [light], dark: [dark, light] }
 
 type RGB = [number, number, number]
 const rgb = (hex: string): RGB => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as RGB
@@ -30,60 +32,102 @@ export const contrast = (a: RGB, b: RGB) => {
 /** A color laid over another at the given opacity, as the board's column tints are. */
 const over = (top: RGB, base: RGB, alpha: number): RGB => top.map((c, i) => c * alpha + base[i]! * (1 - alpha)) as RGB
 
-const WHITE = rgb('#FFFFFF')
-const surfaces = { panel: rgb(token('panel')), bg: rgb(token('bg')), wash: rgb(token('wash')) }
+/** A token's color, and how opaque it is. */
+function readToken(blocks: string[], name: string): { color: RGB; alpha: number } {
+  for (const values of blocks) {
+    const value = values.match(new RegExp(`--${name}:\\s*([^;]+);`))?.[1]
+    if (!value) continue
+    if (/^#[0-9a-f]{6}$/i.test(value)) return { color: rgb(value), alpha: 1 }
+    const parts = value.match(/^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/)
+    if (parts) return { color: parts.slice(1, 4).map(Number) as RGB, alpha: Number(parts[4]) }
+    throw new Error(`--${name} is not a color: ${value}`)
+  }
+  throw new Error(`No value for --${name}`)
+}
 
-describe('text tokens on every surface (4.5:1)', () => {
-  for (const text of ['ink', 'ink-muted', 'info-text', 'primary-text', 'secondary-text', 'alert-strong']) {
+for (const [mode, blocks] of Object.entries(MODES)) {
+  /** An opaque token. */
+  const token = (name: string) => {
+    const { color, alpha } = readToken(blocks, name)
+    if (alpha !== 1) throw new Error(`--${name} is see-through: use tokenOver`)
+    return color
+  }
+  /** A see-through token, as it looks over a color. */
+  const tokenOver = (name: string, base: RGB) => {
+    const { color, alpha } = readToken(blocks, name)
+    return over(color, base, alpha)
+  }
+
+  const surfaces = { panel: token('panel'), bg: token('bg'), wash: token('wash'), raised: token('raised') }
+  // Each board column is its stage color at 0x26 (about 15%) over the page background.
+  const columns = STAGES.map((s) => ({ name: s.name, tint: over(rgb(s.color), surfaces.bg, 0x26 / 255) }))
+
+  describe(`${mode} mode: text tokens on every surface (4.5:1)`, () => {
+    for (const text of ['ink', 'ink-muted', 'info-text', 'primary-text', 'secondary-text', 'alert-text']) {
+      for (const [name, surface] of Object.entries(surfaces)) {
+        it(`--${text} on --${name}`, () => {
+          expect(contrast(token(text), surface)).toBeGreaterThanOrEqual(4.5)
+        })
+      }
+    }
+  })
+
+  describe(`${mode} mode: text on filled backgrounds (4.5:1)`, () => {
+    const pairs: [string, RGB, RGB][] = [
+      ['white on Raspberry badges, delete buttons and error toasts', token('on-strong'), token('alert-strong')],
+      ['white on Cerulean info buttons', token('on-strong'), token('info-strong')],
+      ['white on toasts and tooltips', token('on-strong'), token('message')],
+      ['white on the rail, for the active section', token('on-strong'), token('rail')],
+      ['Sea Mist rail labels', token('mist'), token('rail')],
+      ['Midnight on Sea Green primary buttons', token('on-bright'), token('primary')],
+      ["the current stage's button", token('on-selected'), token('selected')],
+      ['the Lead badge', token('ink'), token('lead-tint')],
+      ['the Qualified badge', token('ink'), token('qualified-tint')],
+      ['the Customer badge', token('ink'), token('customer-tint')],
+      ['the legend under the pointer', token('ink'), token('legend-hover')],
+      ['the legend’s deal counts under the pointer', token('ink-muted'), token('legend-hover')],
+      ['the search highlight', token('on-highlight'), tokenOver('highlight', surfaces.raised)],
+      ['the search highlight on the chosen result', token('on-highlight'), tokenOver('highlight', surfaces.wash)],
+    ]
+    for (const [name, fg, bg] of pairs) {
+      it(name, () => expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5))
+    }
+    // The funnel's "n deals" labels sit on a chip over the stage colors.
+    for (const s of STAGES) {
+      it(`funnel label on its chip over ${s.name}`, () =>
+        expect(contrast(token('ink'), tokenOver('chart-chip', rgb(s.color)))).toBeGreaterThanOrEqual(4.5))
+    }
+  })
+
+  describe(`${mode} mode: the board's tinted columns (4.5:1)`, () => {
+    for (const { name, tint } of columns) {
+      // Column text is full ink: --ink-muted falls to about 4.0:1 on the light tints.
+      it(`text on the ${name} column`, () => expect(contrast(token('ink'), tint)).toBeGreaterThanOrEqual(4.5))
+      it(`the count on the ${name} column`, () =>
+        expect(contrast(token('ink'), tokenOver('count-chip', tint))).toBeGreaterThanOrEqual(4.5))
+    }
+  })
+
+  describe(`${mode} mode: chart marks and the focus ring (3:1)`, () => {
+    for (const s of STAGES) {
+      it(`${s.name} mark outline on a panel`, () =>
+        expect(contrast(rgb(s.edge), surfaces.panel)).toBeGreaterThanOrEqual(3))
+    }
+    it('the revenue line on a panel', () => {
+      expect(contrast(token('info'), surfaces.panel)).toBeGreaterThanOrEqual(3)
+    })
     for (const [name, surface] of Object.entries(surfaces)) {
-      it(`--${text} on --${name}`, () => {
-        expect(contrast(rgb(token(text)), surface)).toBeGreaterThanOrEqual(4.5)
+      it(`the Cerulean focus ring on --${name}`, () => {
+        expect(contrast(token('info'), surface)).toBeGreaterThanOrEqual(3)
       })
     }
-  }
-})
-
-describe('text on filled backgrounds (4.5:1)', () => {
-  const pairs: [string, RGB, RGB][] = [
-    ['white on Raspberry badges and delete buttons', WHITE, rgb(token('alert-strong'))],
-    ['white on Cerulean info buttons', WHITE, rgb(token('info-text'))],
-    ['white on Midnight toasts and tooltips', WHITE, rgb(token('ink'))],
-    ['Midnight on Sea Green primary buttons', rgb(token('ink')), rgb(token('primary'))],
-    ['Sea Mist rail labels on Midnight', rgb(token('mist')), rgb(token('ink'))],
-    ['Midnight on the Lead badge', rgb(token('ink')), rgb('#E4F0F4')],
-    ['Midnight on the Qualified badge', rgb(token('ink')), rgb('#FFF1D1')],
-    ['Midnight on the Customer badge', rgb(token('ink')), rgb('#D7F6EC')],
-    ['Midnight on the search highlight', rgb(token('ink')), over(rgb('#FFC145'), WHITE, 0.45)],
-  ]
-  for (const [name, fg, bg] of pairs) {
-    it(name, () => expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5))
-  }
-  // The funnel's "n deals" labels sit on a 90% white chip over the stage colors.
-  for (const s of STAGES) {
-    it(`funnel label on its chip over ${s.name}`, () =>
-      expect(contrast(rgb(token('ink')), over(WHITE, rgb(s.color), 0.9))).toBeGreaterThanOrEqual(4.5))
-  }
-})
-
-describe("the board's tinted columns (4.5:1)", () => {
-  // Each column is its stage color at 0x26 (about 15%) over the page background.
-  for (const s of STAGES) {
-    const tint = over(rgb(s.color), surfaces.bg, 0x26 / 255)
-    // Column text is full Midnight: --ink-muted falls to about 4.0:1 on these tints.
-    it(`Midnight text on the ${s.name} column`, () =>
-      expect(contrast(rgb(token('ink')), tint)).toBeGreaterThanOrEqual(4.5))
-  }
-})
-
-describe('chart marks and the focus ring (3:1)', () => {
-  for (const s of STAGES) {
-    it(`${s.name} mark outline on white`, () => expect(contrast(rgb(s.edge), WHITE)).toBeGreaterThanOrEqual(3))
-  }
-  it('the Cerulean focus ring on every surface', () => {
-    for (const surface of Object.values(surfaces))
-      expect(contrast(rgb(token('info')), surface)).toBeGreaterThanOrEqual(3)
+    for (const { name, tint } of columns) {
+      it(`the Cerulean focus ring on the ${name} column`, () => {
+        expect(contrast(token('info'), tint)).toBeGreaterThanOrEqual(3)
+      })
+    }
+    it('the Sea Green focus ring on the rail', () => {
+      expect(contrast(token('primary'), token('rail'))).toBeGreaterThanOrEqual(3)
+    })
   })
-  it('the Sea Green focus ring on the Midnight rail', () => {
-    expect(contrast(rgb(token('primary')), rgb(token('ink')))).toBeGreaterThanOrEqual(3)
-  })
-})
+}

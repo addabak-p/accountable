@@ -1,40 +1,69 @@
 /* Accountable design tokens (spec 2.6, brand skill, mockup D).
-   Text tokens are chosen for at least 4.5:1 contrast on white and on --bg (R49):
-   brand colors that are too light for small text get a darker "-text" or
-   "-strong" partner. The brand color itself is kept for fills, marks and dots. */
+   Text tokens are chosen for at least 4.5:1 contrast on the surfaces they are
+   used on (R49): brand colors that are too light for small text get a darker
+   "-text" partner, and a "-strong" one for fills under white text. The brand
+   color itself is kept for fills, marks and dots. */
 :root {
-  /* Surfaces */
+  color-scheme: light;
+
+  /* Surfaces and lines */
   --bg: #f0f4f5;
   --panel: #ffffff;
+  --raised: #ffffff; /* dialogs, menus, pickers and search results */
+  --message: #073b4c; /* toasts, tooltips, the move bar and the skip link */
+  --rail: #073b4c;
+  --rail-hover: rgba(205, 216, 219, 0.12);
   --wash: #f5f8f9;
   --line: #e6edef;
   --field-border: #c9d6da;
+  --scrim: rgba(4, 35, 46, 0.38);
 
-  /* Ink */
+  /* Text */
   --ink: #073b4c; /* Midnight */
   --ink-muted: #4c717e; /* Midnight at about 72% on white: 4.8:1 on --bg */
   --ink-faint: rgba(7, 59, 76, 0.45); /* icons and decoration only, never text */
-  --mist: #cdd8db; /* Sea Mist, text on Midnight */
-
-  /* Brand */
-  --primary: #06d6a0; /* Sea Green: main buttons (Midnight text), active nav, New */
-  --primary-text: #047857; /* Sea Green as text on light */
-  --secondary: #ffc145; /* Marigold: Qualified, chart series 2 */
+  --mist: #cdd8db; /* Sea Mist, text on the rail */
+  --on-bright: #073b4c; /* on Sea Green */
+  --on-strong: #ffffff; /* on the rail, --message and the "-strong" fills */
+  --primary-text: #047857; /* Sea Green as text */
   --secondary-text: #8a5a00; /* Marigold as text: duplicate warnings */
+  --info-text: #0b6e91; /* Cerulean as text: links, upcoming */
+  --alert-text: #cb3057; /* Raspberry as text: 4.6:1 on --bg */
+
+  /* Fills and marks */
+  --primary: #06d6a0; /* Sea Green: main buttons, active nav, New */
+  --secondary: #ffc145; /* Marigold: Qualified, chart series 2 */
   --tertiary: #f78c6b; /* Coral: Proposal, chart series 3 */
   --info: #118ab2; /* Cerulean: Negotiation, focus ring, outlines */
-  --info-text: #0b6e91; /* Cerulean as text and under white text: 5.8:1 */
+  --info-strong: #0b6e91; /* Cerulean under white text: 5.8:1 */
   --alert: #ef476f; /* Raspberry: chart marks and dots */
-  --alert-strong: #cb3057; /* Raspberry for text and under white text: 4.6:1 on --bg, 5.1:1 under white */
+  --alert-strong: #cb3057; /* Raspberry under white text: 5.1:1 */
   --won: #05a87d;
   --lost: #8a9ba1;
+  --selected: #073b4c; /* the current stage's button */
+  --on-selected: #ffffff;
+  --lead-tint: #e4f0f4;
+  --qualified-tint: #fff1d1;
+  --customer-tint: #d7f6ec;
+  --track: #e8eef0; /* the empty part of a probability bar */
+  --legend-hover: #ebf1f3;
+  --count-chip: rgba(255, 255, 255, 0.75);
+  --chart-chip: rgba(255, 255, 255, 0.9);
+  --chart-cursor: rgba(7, 59, 76, 0.05); /* behind the bar under the pointer */
+  --chart-cursor-line: #cccccc;
+  --highlight: rgba(255, 193, 69, 0.45);
+  --on-highlight: #073b4c; /* muted text would be 4.1:1 on the highlight */
 
-  /* Shape and depth */
+  /* Depth */
+  --shadow: 0 1px 2px rgba(7, 59, 76, 0.05), 0 6px 20px rgba(7, 59, 76, 0.06);
+  --shadow-card: 0 1px 2px rgba(7, 59, 76, 0.08);
+  --shadow-card-hover: 0 4px 14px rgba(7, 59, 76, 0.12);
+  --lift: 0 14px 34px rgba(7, 59, 76, 0.2), 0 2px 6px rgba(7, 59, 76, 0.08);
+
+  /* Shape */
   --radius-panel: 14px;
   --radius-card: 10px;
   --radius-button: 8px;
-  --shadow: 0 1px 2px rgba(7, 59, 76, 0.05), 0 6px 20px rgba(7, 59, 76, 0.06);
-  --lift: 0 14px 34px rgba(7, 59, 76, 0.2), 0 2px 6px rgba(7, 59, 76, 0.08);
 
   /* Type: 28, 22, 18, 15 and 13px, body 15px */
   --font-sans: 'Instrument Sans', system-ui, sans-serif;
@@ -49,9 +78,49 @@
   --rail-width: 88px;
 }
 
-/* Dark mode values, defined for later and not switched on (spec 2.6). */
+/* Dark mode (R58). The tokens that aren't here are the same in both modes
+   (concern 21). Shadows hardly show on dark, so floating surfaces are lighter
+   than panels instead (concern 20). */
 :root[data-theme='dark'] {
+  color-scheme: dark; /* the browser's own scrollbars and date pickers */
+
+  /* Surfaces and lines */
   --bg: #04232e;
-  --panel: #000000;
-  --ink: #cdd8db;
+  --panel: #0c2c38;
+  --raised: #133743;
+  --message: #133743;
+  --wash: #06222c;
+  --line: #23434f;
+  --field-border: #3f5f6b;
+  --scrim: rgba(0, 0, 0, 0.6);
+
+  /* Text */
+  --ink: #cdd8db; /* Sea Mist */
+  --ink-muted: #93a9b1;
+  --ink-faint: rgba(205, 216, 219, 0.45);
+  --primary-text: #5ce8c2;
+  --secondary-text: #ffd27a;
+  --info-text: #5bb8d9;
+  --alert-text: #ff8fa8;
+
+  /* Fills and marks */
+  --selected: #cdd8db;
+  --on-selected: #073b4c;
+  --lead-tint: #1d4c5e;
+  --qualified-tint: #56451a;
+  --customer-tint: #0f5343;
+  --track: #2b4c59;
+  --legend-hover: #183b48;
+  --count-chip: rgba(0, 0, 0, 0.6);
+  --chart-chip: rgba(0, 0, 0, 0.9);
+  --chart-cursor: rgba(205, 216, 219, 0.1);
+  --chart-cursor-line: #3f5f6b;
+  --highlight: rgba(255, 193, 69, 0.25);
+  --on-highlight: #cdd8db; /* muted text would be 3:1 on the highlight */
+
+  /* Depth */
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 6px 20px rgba(0, 0, 0, 0.24);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-card-hover: 0 4px 14px rgba(0, 0, 0, 0.45);
+  --lift: 0 14px 34px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3);
 }

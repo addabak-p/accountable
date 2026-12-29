@@ -42,6 +42,9 @@ Use the app end to end in Chrome, the way a salesperson would. Keep the browser'
 | 20 | `npm run seed:large`: search, sort and the board still respond instantly (then `npm run seed` to go back) | ✓ (measured in `c8-speed.spec.ts`) |✓ |
 | 21 | From another computer on the same network, http://[this computer's address]:5173 does not open | Listening addresses checked: 127.0.0.1 only. Needs a second computer |✓ |
 | 22 | `git check-ignore data/accountable.db .env` lists both | ✓ |✓ |
+| 23 | Dark mode: the moon at the bottom of the rail switches every screen to dark, and the sun switches back. The choice is still there after a refresh | ✓ (2026-12-28) |  ✓|
+| 24 | Dark mode: every screen, form, dialog, menu, toast and chart is readable, with nothing left white | ✓ (2026-12-28) | Color scheme approved 2026-12-28 |
+| 25 | Light mode looks as it did before, apart from the toggle and darker search matches | ✓ (2026-12-28, compared by screenshot) | ✓ |
 
 ## Progress
 
@@ -240,6 +243,16 @@ Use the app end to end in Chrome, the way a salesperson would. Keep the browser'
 - 2026-12-27: `docs/IMPROVE.md` added: how to improve the harness at Deploy, after the review fixes and before the merge. `AGENTS.md` points to it.
 - 2026-12-27: Dark mode, on the `dark-mode` branch: `docs/changes/dark-mode/intent.md` written, and `docs/spec.md` updated to describe the product with it (criterion 10, concerns 19–21, R56–R58, section 1.11 and the dark token values in 2.6). No code yet.
 - 2026-12-27: Dark mode plan written: `docs/changes/dark-mode/plan.md` (four phases) and `traceability.md`. The project owner moved the toggle from the top right of each page to the bottom of the rail, and the intent, spec and plan were updated to match. No code yet.
+- 2026-12-28: Dark mode built and proved: all four phases of `docs/changes/dark-mode/plan.md`. Ready for review.
+  - **Tokens:** every color is in `tokens.css` or `lib/stages.ts`, and `colors.test.ts` fails if one is written anywhere else. In 55 screenshots, light mode matches the ones taken before the change apart from the toggle and small text rendering differences that the "before" runs also have between themselves.
+  - **Toggle:** at the bottom of the rail. The rail scrolls in a window too short for it.
+  - **No flash of light:** `frontend/public/theme.js` and the two stylesheets load in the page's head. The test for it fails if the styles go back into the app's own code.
+  - **Found by eye in dark mode and fixed:** a bright outline on the Deals won chart's hover, search matches in muted text at 3.0:1, and a dragged card that was black on black.
+  - **Project owner's review (2026-12-28):** black panels and cards had too much contrast with the text. They are now `#0C2C38`, with lines, quiet fills and bar tracks adjusted to match. The owner approved the new colors, and the brand skill and intent are updated to match.
+  - **Production build:** dark mode applies before the app's code runs, with no security policy errors.
+  - **Screenshots:** the dashboard and pipeline in both modes, in `docs/changes/dark-mode/`.
+  - **Results:** `npm run check` passes: 228 pytest, 377 Vitest and 94 Playwright tests.
+  - **Light mode's one other change (project owner, 2026-12-28):** search matches in muted text are now Midnight. They were 4.1–4.2:1, under R49's 4.5:1, before dark mode too.
 
 ## Security notes
 
@@ -248,5 +261,4 @@ Use the app end to end in Chrome, the way a salesperson would. Keep the browser'
 
 ## Ideas for later
 - Purging mechanism
-- dark/light mode switch
 - Undo action

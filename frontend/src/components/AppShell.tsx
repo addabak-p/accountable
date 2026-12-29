@@ -1,8 +1,10 @@
 // The app shell (spec 2.5, mockup D): the Midnight rail with the Sea Green
-// "A" mark and five sections, and the main area on the page background.
+// "A" mark, five sections and the light and dark mode toggle, and the main area
+// on the page background.
 import { useEffect, useRef } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Icon, type IconName } from './Icon'
+import { ThemeToggle } from './ThemeToggle'
 import { Toaster } from './Toast'
 
 export const SECTIONS: { to: string; label: string; icon: IconName }[] = [
@@ -15,20 +17,23 @@ export const SECTIONS: { to: string; label: string; icon: IconName }[] = [
 
 export function Rail() {
   return (
-    <nav className="rail" aria-label="Sections">
+    <div className="rail">
       <div className="logo" aria-hidden="true">
         A
       </div>
-      {SECTIONS.map((s) => (
-        // NavLink sets aria-current="page" and the "active" class; "/" matches only itself.
-        <NavLink key={s.to} to={s.to} end={s.to === '/'}>
-          <span className="i">
-            <Icon name={s.icon} size={20} />
-          </span>
-          {s.label}
-        </NavLink>
-      ))}
-    </nav>
+      <nav aria-label="Sections">
+        {SECTIONS.map((s) => (
+          // NavLink sets aria-current="page" and the "active" class; "/" matches only itself.
+          <NavLink key={s.to} to={s.to} end={s.to === '/'}>
+            <span className="i">
+              <Icon name={s.icon} size={20} />
+            </span>
+            {s.label}
+          </NavLink>
+        ))}
+      </nav>
+      <ThemeToggle />
+    </div>
   )
 }
 

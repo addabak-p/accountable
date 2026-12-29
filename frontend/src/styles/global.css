@@ -78,8 +78,8 @@ h2 {
   left: 100px;
   top: -60px;
   z-index: 100;
-  background: var(--ink);
-  color: #fff;
+  background: var(--message);
+  color: var(--on-strong);
   padding: 10px 14px;
   border-radius: var(--radius-button);
 }
@@ -94,7 +94,7 @@ h2 {
   min-height: 100vh;
 }
 .rail {
-  background: var(--ink);
+  background: var(--rail);
   color: var(--mist);
   display: flex;
   flex-direction: column;
@@ -104,20 +104,36 @@ h2 {
   position: sticky;
   top: 0;
   height: 100vh;
+  /* A window too short for the whole rail scrolls it, so nothing overlaps or is cut off. */
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--mist) transparent;
+}
+.rail > * {
+  flex: none;
+}
+.rail nav {
+  width: 100%;
+  background: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
 }
 .rail .logo {
   width: 40px;
   height: 40px;
   border-radius: 12px;
   background: var(--primary);
-  color: var(--ink);
+  color: var(--on-bright);
   display: grid;
   place-items: center;
   font-weight: 700;
   font-size: 19px;
   margin-bottom: 18px;
 }
-.rail a {
+.rail a,
+.rail .theme-toggle {
   width: 76px;
   padding: 10px 0 8px;
   border-radius: 14px;
@@ -130,24 +146,33 @@ h2 {
   font-weight: 500;
   text-decoration: none;
 }
-.rail a .i {
+.rail .theme-toggle {
+  margin-top: auto;
+  border: 0;
+  background: transparent;
+  line-height: inherit;
+  cursor: pointer;
+}
+.rail .i {
   width: 40px;
   height: 32px;
   border-radius: 10px;
   display: grid;
   place-items: center;
 }
-.rail a:hover .i {
-  background: rgba(205, 216, 219, 0.12);
+.rail a:hover .i,
+.rail .theme-toggle:hover .i {
+  background: var(--rail-hover);
 }
 .rail a.active {
-  color: #fff;
+  color: var(--on-strong);
 }
 .rail a.active .i {
   background: var(--primary);
-  color: var(--ink);
+  color: var(--on-bright);
 }
-.rail a:focus-visible {
+.rail a:focus-visible,
+.rail .theme-toggle:focus-visible {
   outline-color: var(--primary);
 }
 
@@ -199,7 +224,7 @@ main.page:focus {
 }
 .btn.primary {
   background: var(--primary);
-  color: var(--ink);
+  color: var(--on-bright);
 }
 .btn.quiet {
   background: var(--panel);
@@ -207,12 +232,12 @@ main.page:focus {
   box-shadow: var(--shadow);
 }
 .btn.info {
-  background: var(--info-text);
-  color: #fff;
+  background: var(--info-strong);
+  color: var(--on-strong);
 }
 .btn.danger {
   background: var(--alert-strong);
-  color: #fff;
+  color: var(--on-strong);
 }
 .btn.small {
   height: 30px;
@@ -275,22 +300,22 @@ main.page:focus {
 }
 .badge.alert {
   background: var(--alert-strong);
-  color: #fff;
+  color: var(--on-strong);
 }
 .badge.info {
-  background: var(--info-text);
-  color: #fff;
+  background: var(--info-strong);
+  color: var(--on-strong);
 }
 .badge.lead {
-  background: #e4f0f4;
+  background: var(--lead-tint);
   color: var(--ink);
 }
 .badge.qualified {
-  background: #fff1d1;
+  background: var(--qualified-tint);
   color: var(--ink);
 }
 .badge.customer {
-  background: #d7f6ec;
+  background: var(--customer-tint);
   color: var(--ink);
 }
 .stage-dot {
@@ -500,7 +525,7 @@ table.data tr.spacer td {
 .scrim {
   position: fixed;
   inset: 0;
-  background: rgba(4, 35, 46, 0.38);
+  background: var(--scrim);
   z-index: 40;
 }
 .dialog {
@@ -513,7 +538,7 @@ table.data tr.spacer td {
   max-width: calc(100vw - 32px);
   max-height: calc(100vh - 48px);
   overflow: auto;
-  background: var(--panel);
+  background: var(--raised);
   border-radius: var(--radius-panel);
   box-shadow: var(--lift);
   padding: 24px;
@@ -584,11 +609,11 @@ table.data tr.spacer td {
 .field input[aria-invalid='true'],
 .field textarea[aria-invalid='true'],
 .select-trigger[aria-invalid='true'] {
-  border-color: var(--alert-strong);
+  border-color: var(--alert-text);
 }
 .field .error {
   font-size: var(--size-small);
-  color: var(--alert-strong);
+  color: var(--alert-text);
   font-weight: 500;
 }
 .field .warning {
@@ -627,12 +652,13 @@ table.data tr.spacer td {
   z-index: 60;
   width: var(--radix-popover-trigger-width);
   min-width: 260px;
-  background: var(--panel);
+  background: var(--raised);
   border-radius: 12px;
   box-shadow: var(--lift);
   padding: 8px;
 }
 .select-pop input {
+  background: var(--panel);
   width: 100%;
   height: 36px;
   border-radius: 6px;
@@ -691,8 +717,8 @@ table.data tr.spacer td {
   align-items: flex-end;
 }
 .toast {
-  background: var(--ink);
-  color: #fff;
+  background: var(--message);
+  color: var(--on-strong);
   border-radius: 10px;
   padding: 12px 14px 12px 16px;
   font-size: 14px;
@@ -716,7 +742,7 @@ table.data tr.spacer td {
   border-radius: 4px;
 }
 .toast button:focus-visible {
-  outline-color: #fff;
+  outline-color: var(--on-strong);
 }
 
 /* Loading */
@@ -893,8 +919,8 @@ fieldset.field legend {
   cursor: pointer;
 }
 .stage-control button[aria-pressed='true'] {
-  background: var(--ink);
-  color: #fff;
+  background: var(--selected);
+  color: var(--on-selected);
   font-weight: 600;
 }
 .stage-control button[aria-disabled='true'] {
@@ -1005,7 +1031,7 @@ table.history .num {
   gap: 6px;
 }
 .follow.overdue {
-  color: var(--alert-strong);
+  color: var(--alert-text);
   font-weight: 500;
 }
 .follow.upcoming {
@@ -1098,11 +1124,11 @@ table.history .num {
 .col .h .cnt {
   font-size: 12px;
   font-weight: 600;
-  background: rgba(255, 255, 255, 0.75);
+  background: var(--count-chip);
   border-radius: 999px;
   padding: 1px 9px;
 }
-/* Full Midnight on the tinted columns: muted text falls under 4.5:1 there (R49). */
+/* Full ink on the tinted columns: muted text falls under 4.5:1 there (R49). */
 .col .sum {
   padding: 6px 8px 12px;
   font-size: 12px;
@@ -1137,7 +1163,7 @@ table.history .num {
 .card {
   background: var(--panel);
   border-radius: var(--radius-card);
-  box-shadow: 0 1px 2px rgba(7, 59, 76, 0.08);
+  box-shadow: var(--shadow-card);
   padding: 12px 13px;
   display: flex;
   flex-direction: column;
@@ -1147,12 +1173,13 @@ table.history .num {
   touch-action: manipulation;
 }
 .card:hover {
-  box-shadow: 0 4px 14px rgba(7, 59, 76, 0.12);
+  box-shadow: var(--shadow-card-hover);
 }
 .card.dragging {
   opacity: 0.35;
 }
 .card.lifted {
+  background: var(--raised);
   box-shadow: var(--lift);
   cursor: grabbing;
   transform: rotate(1.5deg);
@@ -1217,7 +1244,7 @@ table.history .num {
 .meter {
   height: 6px;
   border-radius: 999px;
-  background: #e8eef0;
+  background: var(--track);
   overflow: hidden;
 }
 .meter i {
@@ -1259,7 +1286,7 @@ table.history .num {
 }
 .popmenu {
   z-index: 60;
-  background: var(--panel);
+  background: var(--raised);
   border-radius: 10px;
   box-shadow: var(--lift);
   padding: 6px;
@@ -1388,8 +1415,8 @@ table.history .num {
   margin: 0 0 12px;
   padding: 10px 14px;
   border-radius: var(--radius-button);
-  background: var(--ink);
-  color: #fff;
+  background: var(--message);
+  color: var(--on-strong);
   font-size: var(--size-small);
 }
 .kpi .cmp b {
@@ -1403,8 +1430,8 @@ table.history .num {
   margin: 0;
 }
 .chart-tip {
-  background: var(--ink);
-  color: #fff;
+  background: var(--message);
+  color: var(--on-strong);
   border-radius: 8px;
   padding: 6px 10px;
   font-size: 12px;
@@ -1461,7 +1488,7 @@ table.history .num {
   font-weight: 600;
 }
 .frow .bar .chip-label {
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--chart-chip);
   color: var(--ink);
   border-radius: 999px;
   padding: 1px 8px;
@@ -1504,7 +1531,7 @@ table.history .num {
 }
 .stack .seg:focus-visible {
   outline-offset: -3px;
-  outline-color: var(--ink);
+  outline-color: var(--on-bright);
 }
 .legend {
   list-style: none;
@@ -1525,7 +1552,7 @@ table.history .num {
   color: var(--ink);
 }
 .legend .item:hover {
-  background: #ebf1f3;
+  background: var(--legend-hover);
 }
 .legend .sw {
   width: 10px;
@@ -1634,7 +1661,7 @@ table.history .num {
   top: 46px;
   left: 0;
   width: 440px;
-  background: var(--panel);
+  background: var(--raised);
   border-radius: 12px;
   box-shadow: var(--lift);
   padding: 8px;
@@ -1699,8 +1726,8 @@ table.history .num {
   color: var(--ink-muted);
 }
 .results mark {
-  background: rgba(255, 193, 69, 0.45);
-  color: inherit;
+  background: var(--highlight);
+  color: var(--on-highlight);
   border-radius: 2px;
 }
 .results .none {

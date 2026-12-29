@@ -100,7 +100,7 @@ These are settled. Code and tests call them concerns, by number.
 19. **Where the mode is kept.** The choice of light or dark mode is a setting of the browser, not business data, so it is kept in the browser's `localStorage` and not in the database (R2).
     - It survives `npm run seed`. Another browser starts in light mode.
     - The device's own dark mode setting is ignored.
-20. **Dark surfaces.** In dark mode the page is `#04232E`, and panels and cards are black. Shadows don't show on black, so anything that floats (dialogs, menus, search results, tooltips and toasts) uses a lighter dark color, `--raised` or `--message` (2.6).
+20. **Dark surfaces.** In dark mode the page is `#04232E`, and panels and cards are slightly lighter, `#0C2C38`. Shadows hardly show on dark colors, so anything that floats (dialogs, menus, search results, tooltips and toasts) uses a lighter color still, `--raised` or `--message` (2.6).
 21. **Brand colors in dark mode.** Fills, chart marks and stage colors are the same in both modes. Brand colors used as text are darkened in light mode (concern 10) and lightened in dark mode.
 
 ## 1. Requirements
@@ -486,12 +486,13 @@ Surfaces and lines:
 | Token | Light | Dark | Use |
 |---|---|---|---|
 | `--bg` | `#F0F4F5` | `#04232E` | Page background |
-| `--panel` | `#FFFFFF` | `#000000` | Panels, cards and form fields |
-| `--raised` | `#FFFFFF` | `#133743` | Dialogs, menus, pickers and search results |
+| `--panel` | `#FFFFFF` | `#0C2C38` | Panels, cards and form fields |
+| `--raised` | `#FFFFFF` | `#133743` | Dialogs, menus, pickers, search results and a card being dragged |
 | `--message` | `#073B4C` | `#133743` | Toasts, chart tooltips, the line shown while a card is picked up, and the skip link, all with white text |
 | `--rail` | `#073B4C` | `#073B4C` | The Midnight rail |
-| `--wash` | `#F5F8F9` | `#0D1C22` | Quiet fills: row hover, icon tiles, plain badges |
-| `--line` | `#E6EDEF` | `#1B2F37` | Lines between rows, chart gridlines |
+| `--rail-hover` | `#CDD8DB` at 12% | same | Behind a rail icon under the pointer |
+| `--wash` | `#F5F8F9` | `#06222C` | Quiet fills: row hover, icon tiles, plain badges |
+| `--line` | `#E6EDEF` | `#23434F` | Lines between rows, chart gridlines |
 | `--field-border` | `#C9D6DA` | `#3F5F6B` | Form field outlines |
 | `--scrim` | `#04232E` at 38% | black at 60% | Behind a dialog |
 
@@ -504,6 +505,7 @@ Text:
 | `--ink-faint` | `#073B4C` at 45% | `#CDD8DB` at 45% | Icons and decoration, never text |
 | `--mist` | `#CDD8DB` | `#CDD8DB` | Text on the Midnight rail (Sea Mist) |
 | `--on-bright` | `#073B4C` | `#073B4C` | Midnight text and icons on Sea Green: main buttons, the logo, active nav. Also the focus ring inside the pipeline bar |
+| `--on-strong` | `#FFFFFF` | same | White text on the rail, `--message` and the `-strong` fills |
 | `--primary-text` | `#047857` | `#5CE8C2` | Sea Green as text |
 | `--secondary-text` | `#8A5A00` | `#FFD27A` | Marigold as text, duplicate warnings |
 | `--info-text` | `#0B6E91` | `#5BB8D9` | Cerulean as text: links, upcoming |
@@ -524,16 +526,28 @@ Fills and marks:
 | `--lost` | `#8A9BA1` | same | Lost stage |
 | `--selected` | `#073B4C` | `#CDD8DB` | The current stage's button on a deal |
 | `--on-selected` | `#FFFFFF` | `#073B4C` | Text on `--selected` |
-| `--lead-tint` | `#E4F0F4` | `#12323F` | Lead badge |
-| `--qualified-tint` | `#FFF1D1` | `#3D3113` | Qualified badge |
-| `--customer-tint` | `#D7F6EC` | `#0B3B2F` | Customer badge |
-| `--track` | `#E8EEF0` | `#1B2F37` | The empty part of a card's probability bar |
-| `--legend-hover` | `#EBF1F3` | `#1B2F37` | Hover on the pipeline visual's legend |
+| `--lead-tint` | `#E4F0F4` | `#1D4C5E` | Lead badge |
+| `--qualified-tint` | `#FFF1D1` | `#56451A` | Qualified badge |
+| `--customer-tint` | `#D7F6EC` | `#0F5343` | Customer badge |
+| `--track` | `#E8EEF0` | `#2B4C59` | The empty part of a card's probability bar |
+| `--legend-hover` | `#EBF1F3` | `#183B48` | Hover on the pipeline visual's legend |
 | `--count-chip` | white at 75% | black at 60% | The count in a board column's header |
 | `--chart-chip` | white at 90% | black at 90% | The chip behind a funnel label |
-| `--highlight` | `#FFC145` at 45% | `#FFC145` at 25% | Matching text in the dashboard search |
+| `--chart-cursor` | `#073B4C` at 5% | `#CDD8DB` at 10% | Behind the bar under the pointer |
+| `--chart-cursor-line` | `#CCCCCC` | `#3F5F6B` | The outline of `--chart-cursor` |
+| `--highlight` | `#FFC145` at 45% | `#FFC145` at 25% | Behind matching text in the dashboard search |
+| `--on-highlight` | `#073B4C` | `#CDD8DB` | Matching text in the dashboard search |
 
-- The stage colors are the same in both modes. Each has a darker `edge` of the same hue that outlines chart marks at 3:1 on white and on black (R49).
+Shadows:
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--shadow` | Midnight at 5% and 6% | black at 20% and 24% | Panels, quiet buttons |
+| `--shadow-card` | Midnight at 8% | black at 30% | Cards on the board |
+| `--shadow-card-hover` | Midnight at 12% | black at 45% | A card under the pointer |
+| `--lift` | Midnight at 20% and 8% | black at 50% and 30% | Floating surfaces |
+
+- The stage colors are the same in both modes. Each has a darker `edge` of the same hue that outlines chart marks at 3:1 on panels in both modes (R49).
 - Board columns are tinted with their stage color at about 15% over `--bg` in both modes.
 
 **Shapes and depth**

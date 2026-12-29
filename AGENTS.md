@@ -13,6 +13,8 @@ Read `docs/spec.md` first: it describes the whole product as it stands today.
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+When you change something after the spec or plan is written, such as at the owner's review, search `docs/spec.md` and the change's `plan.md` for every mention of it and update them all
+
 At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`
 
 ## Checks and tests

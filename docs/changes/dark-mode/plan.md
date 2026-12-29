@@ -45,8 +45,13 @@ This plan builds what `docs/changes/dark-mode/intent.md` asks for, as designed i
 | `e2e/security.spec.ts` | The check for unsafe HTML also covers `frontend/public`. |
 | `docs/changes/dark-mode/*.png` | New: `dashboard-light`, `dashboard-dark`, `pipeline-light` and `pipeline-dark`. |
 | `docs/spec.md` | Section 2.6 gains the extra tokens (shadows, rail hover), and any dark value changed at the owner's review. |
+| `.claude/skills/brand/SKILL.md` | The dark color of panels and cards, changed at the owner's review. |
 | `docs/STATUS.md` | Checklist rows for dark mode, the progress log, and "dark/light mode switch" removed from the ideas for later. |
 | `docs/changes/dark-mode/traceability.md` | Status of each ID. |
+
+### Agreed exception
+
+The `create_plan_md` skill is renamed to `create-plan-md` (`.claude/skills/create-plan-md/SKILL.md`) on this branch, although dark mode doesn't need it. The project owner agreed to this on 2026-12-29, for this change only. The scope rule in `docs/STANDARDS.md` still applies to later changes.
 
 ## 2. Order of work
 

@@ -518,7 +518,7 @@ Fills and marks:
 | `--primary` | `#06D6A0` | same | Main buttons, active nav, New stage |
 | `--secondary` | `#FFC145` | same | Qualified stage, deals-won chart |
 | `--tertiary` | `#F78C6B` | same | Proposal stage |
-| `--info` | `#118AB2` | same | Negotiation stage, revenue chart, focus ring, drop line |
+| `--info` | `#118AB2` | same | Negotiation stage, revenue chart, focus ring |
 | `--info-strong` | `#0B6E91` | same | Cerulean under white text: the Reopen button, plain information badges |
 | `--alert` | `#EF476F` | same | Raspberry, for marks and dots |
 | `--alert-strong` | `#CB3057` | same | Raspberry under white text: Late and Overdue badges, delete buttons, error toasts |
@@ -600,13 +600,13 @@ Shadows:
   - Board totals after a move, the dialogs, form checks, tables, timelines and pickers.
   - The dashboard search and chart summaries.
   - The contrast of every text, fill, chart mark and focus ring pairing, in both modes (R49).
-  - The toggle, the light default, an unrecognized saved value and a blocked `localStorage` (R56, R57).
+  - The toggle, the light default and a blocked `localStorage` (R56, R57).
 - **Security**: see 3.3.
 - **End to end (Playwright, Chrome)**, on its own ports and database. Every test starts from fresh sample data and fails on an unexpected browser console error or a request that leaves this computer. There are specs for criteria 1–6 and 10, plus:
   - keyboard-only stage changes and reopening, and keyboard use of every screen
   - dragging with real mouse steps (press, move in steps, release) between columns and within a column, then checking the new stage, the position after a refresh and the updated totals (R34, R36)
   - the board search and the dashboard search, including "n of m" counts and the keyboard keys (R54, R55)
-  - the light and dark mode toggle: light by default, on every page, remembered after a reload, and dark from the first paint (R56, R57)
+  - the light and dark mode toggle: light by default or with an unrecognized saved value, on every page, remembered after a reload, and dark from the first paint (R56, R57)
   - each delete dialog, then a check that the record is gone from every screen
   - a speed check on the large seed for criterion 8
 - **By eye (criterion 9)**: a checklist in `docs/STATUS.md` covers every section and action, each screen in both modes and the browser console, done in Chrome in two passes:

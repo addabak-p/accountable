@@ -254,6 +254,11 @@ Use the app end to end in Chrome, the way a salesperson would. Keep the browser'
   - **Screenshots:** the dashboard and pipeline in both modes, in `docs/changes/dark-mode/`.
   - **Results:** `npm run check` passes: 228 pytest, 377 Vitest and 94 Playwright tests.
   - **Light mode's one other change (project owner, 2026-12-28):** search matches in muted text are now Midnight. They were 4.1–4.2:1, under R49's 4.5:1, before dark mode too.
+- 2026-12-29: Dark mode reviewed against `docs/REVIEW.md`, then `docs/IMPROVE.md` followed. The one Important finding (the skill rename below) is settled as an agreed exception. The three nits, in `docs/spec.md` and `plan.md`, are fixed.
+  - **Happened twice, now a rule in `AGENTS.md`:** the docs fell behind the code after a late change. `docs/spec.md` had to be corrected on 2026-12-25, and in this change it still gave the drop line its old color token until the review.
+  - **Happened once, no rule yet:** an unrelated change in the branch (the `create_plan_md` skill renamed to `create-plan-md`). The project owner agreed to it for this change only, and `docs/changes/dark-mode/plan.md` records it.
+  - **Already caught by a check:** board cards too close in color to their columns, which the owner found by eye. `contrast.test.ts` now covers it.
+  - **`docs/IMPROVE.md`:** it now says where to look for earlier mistakes, and to record the ones that have happened once.
 
 ## Security notes
 
